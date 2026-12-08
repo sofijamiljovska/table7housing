@@ -26,6 +26,13 @@ two minutes per case.
 Tenant name, phone, unit and docket number are not sent to the model. The free-text
 intake statement is sent, so use made-up details only.
 
+## Google Maps (optional, by Jim)
+
+Set `GOOGLE_MAPS_API_KEY` to turn on address validation and Street View. Without it
+the console says Maps is not configured and everything else works. When on, the
+building address (never the unit) is sent to Google Maps. Offline check:
+`python FrontEnd/test_maps.py`. Not yet tried with a real key.
+
 ## Limits
 
 - Local prototype: no sign-in, nothing is saved, it listens on this computer only.

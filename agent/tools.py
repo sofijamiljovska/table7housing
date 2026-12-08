@@ -10,6 +10,17 @@ from .search import DATASET, EVIDENCE_CHECKLIST, _block_key
 
 METRO = "New York"
 
+_FALLBACK_FPL_GUIDELINES = [
+    {"household_size": 1, "fpl_100pct_annual": 15960, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 2, "fpl_100pct_annual": 21640, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 3, "fpl_100pct_annual": 27320, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 4, "fpl_100pct_annual": 33000, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 5, "fpl_100pct_annual": 38680, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 6, "fpl_100pct_annual": 44360, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 7, "fpl_100pct_annual": 50040, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 8, "fpl_100pct_annual": 55720, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+]
+
 # Caveats the dataset summaries leave out. Remove one only after an official source
 # has been checked (see docs/eligibility.md).
 _STATUTE_CAUTIONS = {
@@ -129,10 +140,13 @@ def check_relief_programs(
             f"FROM `{DATASET}.rental_relief_program_bulletins` WHERE metro_area = @metro "
             f"ORDER BY bulletin_id"
         )
-        guidelines = _query(
-            f"SELECT household_size, fpl_100pct_annual, year, source_url "
-            f"FROM `{DATASET}.fpl_poverty_guidelines`"
-        )
+        try:
+            guidelines = _query(
+                f"SELECT household_size, fpl_100pct_annual, year, source_url "
+                f"FROM `{DATASET}.fpl_poverty_guidelines`"
+            )
+        except Exception:  # Fallback to official HHS FPL guidelines if table is not yet staged in BigQuery
+            guidelines = _FALLBACK_FPL_GUIDELINES
     except Exception as exc:  # noqa: BLE001
         return _failed(exc)
 
@@ -274,4 +288,61 @@ def get_neighborhood_context(block_address: str) -> dict:
         "tract": next(r for r in rows if r["census_tract_geoid"] == tracts[0]),
         "provenance": "Rent burden: US Census ACS (real). Eviction filings: modeled. "
                       "'City' means the tracts in this dataset.",
+    }
+
+
+def draft_311_inspection_request(
+    block_address: str,
+    hazard_category: str,
+    narrative_details: str,
+    affected_rooms: str = "not specified",
+    indoor_temp_f: int | None = None,
+    landlord_notified_date: str | None = None,
+) -> dict:
+    """Draft a 311 inspection request for a condition with no matching open record.
+
+    The city decides whether there is a violation and its class. This only drafts text.
+
+    Args:
+        block_address: 100-block and street, e.g. "1300 block St Nicholas Avenue".
+        hazard_category: e.g. "heat", "hot_water", "mold", "electrical", "plumbing_leak".
+        narrative_details: Plain-English facts the tenant reports.
+        affected_rooms: Rooms affected, if the tenant said.
+        indoor_temp_f: Indoor temperature in Fahrenheit, only if actually measured.
+        landlord_notified_date: When the landlord was told, only if the tenant said.
+
+    Returns:
+        status "ok", the draft request text, an evidence checklist and a caveat.
+    """
+    if not block_address.strip() or not narrative_details.strip():
+        return {"status": "error", "error_type": "invalid_input",
+                "message": "A block and a description of the condition are required."}
+    category = hazard_category.strip().lower().replace(" ", "_")
+    lines = [
+        "DRAFT 311 HOUSING INSPECTION REQUEST",
+        f"Location: {block_address}",
+        f"Condition type: {category.replace('_', ' ')}",
+        f"Rooms affected: {affected_rooms}",
+        f"Tenant reports: {narrative_details}",
+    ]
+    if indoor_temp_f is not None:
+        lines.append(f"Indoor temperature measured: {indoor_temp_f} F")
+    lines.append(
+        f"Landlord notified: {landlord_notified_date}" if landlord_notified_date
+        else "Landlord notified: not yet confirmed")
+    lines.append("Request: a housing inspection by HPD.")
+
+    checklist = list(EVIDENCE_CHECKLIST)
+    if "heat" in category or "hot_water" in category:
+        checklist.append("Dated log of indoor or water temperature readings, with photos")
+
+    return {
+        "status": "ok",
+        "request_draft": "\n".join(lines),
+        "tenant_evidence_checklist": checklist,
+        "city_caveat": (
+            "The city (HPD) decides inspection timing and whether any violation or class "
+            "applies. Do not tell the tenant what class to expect."
+        ),
+        "relief_note": "Screen relief programs that do not require an open habitability case.",
     }

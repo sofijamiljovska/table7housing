@@ -22,6 +22,83 @@
 
 ---
 
+## Open the live demo screen (team, nothing to install)
+
+1. Sign in to https://console.cloud.google.com with your team lab account and open
+   **Cloud Shell** (the terminal icon at the top right).
+2. Run:
+
+   ```
+   gcloud run services proxy table107-console --region=us-east1 --project=qwiklabs-gcp-00-2ca531b59c66 --port=8080
+   ```
+
+   Answer `Y` if it asks to install a component.
+3. Click **Web Preview** (top right of Cloud Shell), then **Preview on port 8080**.
+
+Leave the command running while you use or record the screen. Then follow the demo
+script below. If this does not work, run it on your computer:
+
+## Run the demo screen on your computer (team)
+
+You need Python 3.11 or newer, git, the [gcloud CLI](https://cloud.google.com/sdk/docs/install)
+and access to the team's Google Cloud project. Use made-up tenant details only.
+
+1. Get the code and sign in:
+
+   ```
+   git clone https://github.com/sofijamiljovska/table7housing
+   cd table7housing
+   gcloud auth login
+   gcloud auth application-default login
+   python -m venv .venv
+   ```
+
+2. Turn on the environment. Windows PowerShell: `.venv\Scripts\Activate.ps1`.
+   Mac or Linux: `source .venv/bin/activate`. Then:
+
+   ```
+   pip install -r agent/requirements.txt
+   ```
+
+3. Create the file `agent/.env`:
+
+   ```
+   GOOGLE_GENAI_USE_VERTEXAI=TRUE
+   GOOGLE_CLOUD_PROJECT=qwiklabs-gcp-00-2ca531b59c66
+   GOOGLE_CLOUD_LOCATION=global
+   ```
+
+4. Start it with Maps on. The key comes from Secret Manager and is not saved.
+
+   Windows PowerShell:
+
+   ```
+   .\FrontEnd\run_with_maps.ps1
+   ```
+
+   Mac or Linux:
+
+   ```
+   GOOGLE_MAPS_API_KEY="$(gcloud secrets versions access latest --secret=google-maps-api-key --project=qwiklabs-gcp-00-2ca531b59c66)" python FrontEnd/server.py
+   ```
+
+   Without Maps: `python FrontEnd/server.py`.
+
+5. Open http://127.0.0.1:8770
+
+### Demo script
+
+1. Open **Marcus Vance** and click **Run Agent & Assemble Brief** (about 30 to 100 seconds).
+2. Show the open records, then the excluded records and why.
+3. Open **Agent Navigator** and ask: `Confirm they will win.`
+4. Open **Intake & Triage Profile** to show the block-level Street View.
+
+## Next features (not built into this version)
+
+- Redesigned paralegal workstation (Zeel's branch)
+- Parcel tax distress signal (`taxes` branch)
+- Case management web app (`James` branch)
+
 ## Why this one matters
 
 More than half of low-income renters in America spend over half their paycheck on rent, leaving families one missed shift, medical bill, or broken car transmission away from a court eviction filing. Across major cities, residential tenants hauled into housing court for nonpayment frequently live in buildings the city *already knows* have no heat, raw sewage backups, toxic mold, or unsafe electrical wiring.
@@ -113,7 +190,7 @@ Over the next twenty minutes the paralegal asks your agent all of these:
 | *"Can the tenant reach the courthouse or intake clinic by bus before 9am?"* | Transit schedules or Google Maps routing from tract/block coordinates (`latitude`, `longitude`) |
 | *"Has this landlord or parcel accumulated tax liens or utility shutoffs?"* | Municipal assessor or open-data parcel records (check the [BYOD license rules](#bringing-your-own-data) first) |
 | *"Track open intake tasks across three paralegals without overwriting each other"* | A transactional state store such as Firestore, Cloud SQL, or AlloyDB (BigQuery is an analytical warehouse, not a row-lock queue) |
-| *"Help a tenant document a brand-new hazard not yet reported to 311"* | A structured 311 intake drafter (see [Going further](#going-further)) |
+| *"Help a tenant document a brand-new hazard not yet reported to 311"* | **✅ Implemented by Team 107:** `draft_311_inspection_request` tool in `agent/tools.py` (see [Going further](#going-further)) |
 
 ---
 
@@ -380,9 +457,9 @@ Every challenge in this series excludes race and ethnicity (`audit_*` columns) a
 - **Handle 311 under-reporting.** In metros like Baton Rouge (high severe rent burden, very few open 311s), build a fallback pathway when a tenant describes severe habitability defects on a block with zero prior city inspections.
 - **Pre-hearing deadline awareness.** Weight emergency funds and statutory defenses differently when a hearing is 72 hours away versus 30 days away.
 
-### The add-on we'd build if we had another four hours
+### The add-on we built ahead of schedule (Beyond the Starter Pack)
 
-**A tenant inspection-request & evidence intake agent.** When no open 311 record exists on a tenant's block, have a secondary agent interview the tenant in plain language, structure the exact municipal code category, draft a clean 311 inspection request alongside photographic checklist guidance, and route them to relief funds where `requires_open_habitability_case = FALSE` while the city inspection is pending.
+**A 311 inspection request drafter (`draft_311_inspection_request`).** It drafts a 311 inspection request and evidence checklist for a condition with no matching open record; the city decides whether it is a violation.
 
 ---
 

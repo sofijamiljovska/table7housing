@@ -75,14 +75,15 @@
 | *"Which local statute covers withholding rent or habitability defense for heat and electrical hazards?"* | **`get_statutes` tool** | Matches NYC statutes (NY RPL § 235-b, NYC Admin Code § 27-2005) & attaches mandatory cautions (MDL § 302-a) |
 | *"Which emergency stabilization fund still fits this household, and does it require an open habitability case?"* | **`check_relief_programs` tool** | Screens against 200% Federal Poverty Level ($54,640 for 3) & weights HRA One-Shot Deal for imminent hearings |
 | *"How severe is eviction filing pressure and rent burden in this census tract compared with the rest of the metro?"* | **`get_neighborhood_context` tool** | Joins real Census ACS tenure to pre-aggregated court eviction filings via a safe CTE (avoiding 4× fan-out) |
-| *"Who lives in the tracts our triage rules prioritize, and where might 311 under-reporting blind us?"* | **Post-Output Equity Audit** | Evaluates 32 "Silent Distress" tracts (37.9% severe rent burden, 0 311s) while keeping demographics out of prompts |
+| *"Who lives in the tracts with no records?"* | **Separate audit query (`sql/equity_audit.sql`), not the agent** | 32 high-need tracts with no open record in a two-day sample; demographics stay out of prompts |
+| *"Help a tenant document a brand-new hazard not yet reported to 311"* | **`draft_311_inspection_request` tool** | Drafts the request and evidence checklist; the city decides the class |
 | *"Draft the intake corroboration memo and relief referral packet so the attorney can review it tonight."* | **Gemini Synthesis** | Generates the 7-part **Tenant Stabilization Brief** with cited request IDs, statute citations, and evidentiary limits |
 
 - **Grounding Case (1300 Block of St Nicholas Ave):**
   - **Corroborated:** 4 open Class C violations (`NYC-19346146`, `NYC-19346147`, etc. for hot water & locked boiler room).
   - **Honest Evidentiary Limits:** Agent explicitly notes that no city violation says "no heat", that block records corroborate street infrastructure rather than individual apartments, and requires room temperature logs.
 - **Speaker Note:**
-  > *"Rather than a brittle one-shot prompt, our system acts as a true conversational copilot across a 20-minute intake. In seven quick questions, the paralegal searches municipal records semantically, investigates excluded decoys, identifies statutory habitability defenses, screens emergency cash assistance, assesses census tract displacement risk, audits for under-reporting bias, and drafts an attorney-ready memo with honest evidentiary boundaries."*
+  > *"Across an intake, the paralegal searches city records by meaning, sees why records were excluded, reviews statute summaries, screens relief programs and drafts a memo for the attorney. Separately, we audited which neighborhoods the records miss."*
 
 ---
 
@@ -108,8 +109,11 @@
   - **Database & Search:** BigQuery `AI.EMBED` + `VECTOR_SEARCH` (`gemini-embedding-2`).
   - **Integration:** BigQuery MCP Server (table metadata only, by design) + our own search, statute, relief and neighborhood tools.
   - **Hosting:** Live on Google Cloud (Cloud Run).
-- **Future Range (+10 Bonus Points):**
-  - Pre-hearing urgency weighting (72-hour vs. 30-day hearing triage).
-  - Automated 311 intake drafter for tenants living in uninspected units to initiate city inspection records safely.
+- **Production Capabilities Beyond the Starter Baseline (+10 Bonus Points):**
+  - **Pre-hearing countdown:** `check_relief_programs` orders next steps by days until the hearing.
+  - **Proactive 311 Intake Drafter:** Implemented in `draft_311_inspection_request` to overcome zero-record under-reporting on uninspected blocks.
+- **Future Vision (Next Steps):**
+  - Transit routing integration for courthouse arrival before 9am docket call.
+  - Multi-paralegal transactional task locking on Cloud SQL / Firestore.
 - **Speaker Note:**
   > *"Built with Python ADK, Gemini, BigQuery Vector Search and MCP, our agent is live on Cloud Run. It helps staff walk in with facts, and says plainly what the facts can't prove. Thank you."*
