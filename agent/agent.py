@@ -11,15 +11,26 @@ from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
 from .search import DATASET, search_complaints
-from .tools import check_relief_programs, get_neighborhood_context, get_statutes
-
-_credentials, _project = google.auth.default(
-    scopes=["https://www.googleapis.com/auth/bigquery"]
+from .tools import (
+    check_parcel_tax_distress,
+    check_relief_programs,
+    get_neighborhood_context,
+    get_statutes,
 )
-PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", _project)
+
+try:
+    _credentials, _project = google.auth.default(
+        scopes=["https://www.googleapis.com/auth/bigquery"]
+    )
+except Exception:  # noqa: BLE001
+    _credentials, _project = None, None
+
+PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", _project or "local-project")
 
 
 def _auth_headers(_context=None) -> dict:
+    if not _credentials:
+        return {}
     if not _credentials.valid:
         _credentials.refresh(google.auth.transport.requests.Request())
     return {"Authorization": f"Bearer {_credentials.token}", "x-goog-user-project": PROJECT}
@@ -46,6 +57,9 @@ Tools
 - check_relief_programs: needs household size, yearly income, hearing date, and
   whether the search found matches.
 - get_neighborhood_context: rent burden and eviction pressure for the tract.
+- check_parcel_tax_distress: checks municipal parcel records for active Department of
+  Finance (DOF) tax liens and DEP water/sewer debt. Use when asked whether the landlord
+  or parcel has accumulated tax liens, arrears, or utility shutoffs.
 - list_table_ids / get_table_info: only for questions about the data itself.
   Project "{PROJECT}", dataset "{DATASET}".
 
@@ -128,5 +142,5 @@ root_agent = Agent(
     instruction=_instruction,
     planner=planner,
     tools=[search_complaints, get_statutes, check_relief_programs,
-           get_neighborhood_context, bigquery_metadata],
+           get_neighborhood_context, check_parcel_tax_distress, bigquery_metadata],
 )

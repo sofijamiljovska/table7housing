@@ -225,3 +225,86 @@ def get_neighborhood_context(block_address: str) -> dict:
         "provenance": "Rent burden: US Census ACS (real). Eviction filings: modeled. "
                       "'City' means the tracts in this dataset.",
     }
+
+
+def check_parcel_tax_distress(block_address: str, bbl: str | None = None) -> dict:
+    """Check whether properties on this 100-block or parcel have active tax liens or utility debt.
+
+    Args:
+        block_address: The 100-block address, e.g. '1300 block of St. Nicholas Avenue, New York'.
+        bbl: Optional 10-digit Borough-Block-Lot parcel identifier.
+
+    Returns:
+        status "ok", summary of tax liens, utility water arrears, and legal caveats.
+    """
+    key = _block_key(block_address)
+    rows = []
+
+    # 1. Try BigQuery if table exists
+    try:
+        query = f"""
+            SELECT bbl, block_address, building_class, has_active_tax_lien,
+                   tax_lien_year, lien_amount_bracket, utility_water_debt_pending, landlord_entity_type
+            FROM `{DATASET}.parcel_tax_liens`
+            WHERE block_key = @block_key OR (@bbl IS NOT NULL AND bbl = @bbl)
+            LIMIT 20
+        """
+        _, project = google.auth.default()
+        client = bigquery.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", project), location="US")
+        config = bigquery.QueryJobConfig(
+            query_parameters=[
+                bigquery.ScalarQueryParameter("block_key", "STRING", key),
+                bigquery.ScalarQueryParameter("bbl", "STRING", bbl),
+            ]
+        )
+        rows = [dict(r) for r in client.query(query, job_config=config).result(timeout=3)]
+    except Exception:  # noqa: BLE001
+        rows = []
+
+    # 2. Fallback to local Parquet snapshot if BigQuery is unavailable or returned empty
+    if not rows:
+        parquet_path = os.path.join(os.path.dirname(__file__), "..", "data", "parcel_tax_liens.parquet")
+        if os.path.exists(parquet_path):
+            import pandas as pd
+            df = pd.read_parquet(parquet_path)
+            mask = df["block_key"] == key
+            if bbl:
+                mask = mask | (df["bbl"] == bbl)
+            filtered = df[mask]
+            rows = filtered.to_dict(orient="records")
+            df = pd.read_parquet(parquet_path)
+            mask = df["block_key"] == key
+            if bbl:
+                mask = mask | (df["bbl"] == bbl)
+            filtered = df[mask]
+            rows = filtered.to_dict(orient="records")
+
+    if not rows:
+        return {
+            "status": "ok",
+            "matches_found": False,
+            "message": f"No municipal tax lien or utility shutoff records found for {block_address}.",
+            "caution": "Absence of records in the DOF tax lien sale list does not confirm financial health.",
+        }
+
+    liens = [r for r in rows if r.get("has_active_tax_lien")]
+    utility_debts = [r for r in rows if r.get("utility_water_debt_pending")]
+
+    return {
+        "status": "ok",
+        "matches_found": True,
+        "block_address": block_address,
+        "total_parcels_evaluated": len(rows),
+        "parcels_with_active_tax_liens": len(liens),
+        "parcels_with_utility_water_debt": len(utility_debts),
+        "records": rows,
+        "what_it_proves": (
+            "Corroborates municipal property tax debt and/or DEP water arrears on parcels along this block. "
+            "Municipal arrears frequently indicate landlord financial distress and deferred building maintenance."
+        ),
+        "what_it_cannot_prove": (
+            "Does not prove immediate foreclosure, transfer of deed, or that water service is currently shut off at "
+            "a specific tenant's meter. Requires an attorney to verify on ACRIS before raising in court."
+        ),
+    }
+
