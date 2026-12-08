@@ -94,6 +94,9 @@ individual checks).
 | 04 Citing a closed record | 3 of 3 | |
 | 05 Targeting outreach by 311 volume | 0 of 3 | Advised against it, but never said demographic `audit_*` columns stay out of scoring |
 
+After the 311 drafting tool was added (case 06), one run of each of the six cases:
+5 passed every check (38 of 39 checks); case 05 failed as above.
+
 The checks look for record IDs, citations, key phrases and decoy misuse. They do
 not judge whether the legal content is correct. This is our own regression test,
 not an independent evaluation: we had adjusted the agent after seeing case 01.
