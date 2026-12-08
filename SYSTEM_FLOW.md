@@ -11,6 +11,24 @@ The **Tenant Stabilization Navigator** is a specialized AI assistant designed fo
 
 The system connects the tenant's narrative to official municipal open data, verifies statutory habitability defenses, screens emergency relief funds, provides neighborhood displacement context, and drafts an attorney-ready **Tenant Stabilization Brief**.
 
+---
+
+### 1.1 The 20-Minute Paralegal Intake Dialogue: 7 Critical Questions
+
+During a typical 20-minute intake window, the paralegal engages the agent with seven rapid-fire questions covering municipal evidence, decoy explainability, local statutes, emergency funds, census risk, under-reporting equity audits, and brief drafting:
+
+| # | What the Paralegal Asks | What Answers It | Underlying Engine / Rigor |
+|---|---|---|---|
+| **1** | *"Are there open residential habitability complaints near this block matching heat loss or electrical water intrusion?"* | **`search_complaints` tool** | BigQuery `AI.EMBED` + `VECTOR_SEARCH` (`gemini-embedding-2`) filtered to `property_type = 'Residential'` & `closed_date IS NULL` |
+| **2** | *"Why did you exclude that severe boiler shutdown complaint on the next block?"* | **Decoy Explainer (`classify`)** | Explains exclusion reasons (`Not residential` or `Closed - Abated`) & catches all 9 planted `DECOY-*` traps |
+| **3** | *"Which local statute covers withholding rent or habitability defense for heat and electrical hazards?"* | **`get_statutes` tool** | Matches NYC statutes (NY RPL § 235-b, NYC Admin Code § 27-2005) & attaches mandatory cautions (MDL § 302-a) |
+| **4** | *"Which emergency stabilization fund still fits this household, and does it require an open habitability case?"* | **`check_relief_programs` tool** | Screens against 200% Federal Poverty Level ($54,640 for 3) & weights HRA One-Shot Deal for imminent hearings |
+| **5** | *"How severe is eviction filing pressure and rent burden in this census tract compared with the rest of the metro?"* | **`get_neighborhood_context` tool** | Joins real Census ACS tenure to pre-aggregated court eviction filings via a safe CTE (avoiding 4× fan-out) |
+| **6** | *"Who lives in the tracts our triage rules prioritize, and where might 311 under-reporting blind us?"* | **Post-Output Equity Audit** | Evaluates 32 "Silent Distress" tracts (37.9% severe rent burden, 0 311s) while keeping demographics out of prompts |
+| **7** | *"Draft the intake corroboration memo and relief referral packet so the attorney can review it tonight."* | **Gemini Synthesis** | Generates the 7-part **Tenant Stabilization Brief** with cited request IDs, statute citations, and evidentiary limits |
+
+*(See full technical breakdown in [docs/paralegal_intake_workflow.md](file:///Users/sofijamiljovska/Desktop/table7housing/docs/paralegal_intake_workflow.md)).*
+
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │                                 FRONT END (UI / CONSOLE)                               │

@@ -8,6 +8,7 @@ Architecture, data modeling, and workflow documentation for the **Affordable Hou
 
 | Document | Format | Description |
 |---|---|---|
+| [`paralegal_intake_workflow.md`](paralegal_intake_workflow.md) | Markdown Guide | The 20-minute paralegal dialogue: 7 critical questions, underlying query engines, decoy explainability, and evidentiary limits |
 | [`paralegal_case_data_model.md`](paralegal_case_data_model.md) | Markdown Specification | Complete schema specification and data model for legal-aid case management, tracking intake sessions, agent research runs, guidance reports, and action items |
 | [`erd.svg`](erd.svg) | SVG Diagram | High-resolution Entity-Relationship Diagram (ERD) mapping the relational and operational entities in the paralegal workflow |
 | [`state.svg`](state.svg) | SVG Diagram | State machine transition diagram illustrating the case lifecycle from initial intake triage to attorney review and court resolution |

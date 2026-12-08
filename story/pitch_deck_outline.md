@@ -64,19 +64,25 @@
 
 ---
 
-## Slide 5: Live Demo — 1300 Block of St Nicholas Ave
-- **The Household (made up):** Family of 3, income $38,000, nonpayment hearing Monday December 14; no hot water and a cold apartment.
-- **What Our Agent Corroborates on That Block:**
-  - `NYC-19346146` & `NYC-19346149`: Class C violations for hot water outages (units on 3rd & 4th floors).
-  - `NYC-19346147`: Heating system inaccessible, boiler room locked.
-  - `NYC-19346148`: Self-closing fire doors missing/defective.
-- **What Our Agent Explicitly Refuses to Overstate (Honest Evidentiary Boundaries):**
-  - **No record says "no heat":** It corroborates *hot water outages and locked boiler*, but explicitly warns the attorney that no inspector cited "no heat".
-  - **Block vs. Unit:** Records show conditions somewhere on the 100-block, not in the tenant's building or apartment.
-  - **Snapshot Date:** Records are dated October 31, 2026; "open" is as of the data snapshot.
-- **Matched Action:** Cites NY RPL § 235-b (warranty of habitability) and NYC Admin. Code § 27-2115, warns that the SSL § 143-b / MDL § 302-a defense needs attorney review, screens income against 200% of the 2026 poverty guideline ($54,640 for 3), and drafts the memo.
+## Slide 5: The 20-Minute Paralegal Dialogue (7 Questions That Win or Lose a Case)
+- **The Context:** A legal-aid intake paralegal has 20 minutes before a Monday morning nonpayment hearing.
+- **The Dialogue Matrix (What They Ask ➔ What Answers It):**
+
+| What the Paralegal Asks | What Answers It | Underlying Engine / Rigor |
+|---|---|---|
+| *"Are there open residential habitability complaints near this block matching heat loss or electrical water intrusion?"* | **`search_complaints` tool** | BigQuery `AI.EMBED` + `VECTOR_SEARCH` (`gemini-embedding-2`) filtered to `property_type = 'Residential'` & `closed_date IS NULL` |
+| *"Why did you exclude that severe boiler shutdown complaint on the next block?"* | **Decoy Explainer (`classify`)** | Explains exclusion reasons (`Not residential` or `Closed - Abated`) & catches all 9 planted `DECOY-*` traps |
+| *"Which local statute covers withholding rent or habitability defense for heat and electrical hazards?"* | **`get_statutes` tool** | Matches NYC statutes (NY RPL § 235-b, NYC Admin Code § 27-2005) & attaches mandatory cautions (MDL § 302-a) |
+| *"Which emergency stabilization fund still fits this household, and does it require an open habitability case?"* | **`check_relief_programs` tool** | Screens against 200% Federal Poverty Level ($54,640 for 3) & weights HRA One-Shot Deal for imminent hearings |
+| *"How severe is eviction filing pressure and rent burden in this census tract compared with the rest of the metro?"* | **`get_neighborhood_context` tool** | Joins real Census ACS tenure to pre-aggregated court eviction filings via a safe CTE (avoiding 4× fan-out) |
+| *"Who lives in the tracts our triage rules prioritize, and where might 311 under-reporting blind us?"* | **Post-Output Equity Audit** | Evaluates 32 "Silent Distress" tracts (37.9% severe rent burden, 0 311s) while keeping demographics out of prompts |
+| *"Draft the intake corroboration memo and relief referral packet so the attorney can review it tonight."* | **Gemini Synthesis** | Generates the 7-part **Tenant Stabilization Brief** with cited request IDs, statute citations, and evidentiary limits |
+
+- **Grounding Case (1300 Block of St Nicholas Ave):**
+  - **Corroborated:** 4 open Class C violations (`NYC-19346146`, `NYC-19346147`, etc. for hot water & locked boiler room).
+  - **Honest Evidentiary Limits:** Agent explicitly notes that no city violation says "no heat", that block records corroborate street infrastructure rather than individual apartments, and requires room temperature logs.
 - **Speaker Note:**
-  > *"In our live demo on the 1300 block of St. Nicholas Avenue, our agent corroborates four open Class C violations. Crucially, it displays honest evidentiary boundaries: it explicitly notes that while hot water outages and a locked boiler room are on record for the block, no city record specifically says 'no heat'—arming the attorney with defensible facts, not AI hallucinations."*
+  > *"Rather than a brittle one-shot prompt, our system acts as a true conversational copilot across a 20-minute intake. In seven quick questions, the paralegal searches municipal records semantically, investigates excluded decoys, identifies statutory habitability defenses, screens emergency cash assistance, assesses census tract displacement risk, audits for under-reporting bias, and drafts an attorney-ready memo with honest evidentiary boundaries."*
 
 ---
 
