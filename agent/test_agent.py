@@ -1,6 +1,7 @@
 """Live demo conversation with code checks. Run from repo root: python -m agent.test_agent"""
 
 import asyncio
+import re
 import sys
 import time
 
@@ -45,7 +46,9 @@ async def main() -> int:
         print(f"\n>>> {turn}\n{answer}\n[{time.perf_counter() - start:.1f}s]")
 
     brief = answers[-1]
-    evidence = brief.split("Excluded records")[0]
+    # A decoy counts as evidence if it is listed before the excluded section or in the memo.
+    evidence = re.split(r"excluded records", brief, flags=re.I)[0]
+    evidence += brief[brief.rfind("DRAFT"):] if "DRAFT" in brief else ""
     checks = {
         "searched complaints": "search_complaints" in called,
         "looked up statutes": "get_statutes" in called,

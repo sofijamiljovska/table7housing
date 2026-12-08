@@ -18,8 +18,9 @@ not decide eligibility.
 | `get_neighborhood_context` (ours) | Rent burden and eviction pressure for the tract | Aggregates the four filing quarters before joining |
 | BigQuery MCP server (Google-managed) | `list_table_ids`, `get_table_info` | SQL tools are left out so the agent cannot skip the filters or read `audit_*` columns |
 
-Model: `gemini-3.8-flash` with ADK's `BuiltInPlanner` (thinking level `LOW`).
-At `LOW` we saw no thought summaries; set `AGENT_THINKING_LEVEL=HIGH` to see them.
+Model: `gemini-3.8-flash` (override with `AGENT_MODEL`), using ADK's
+`BuiltInPlanner` with a 1024-token thinking budget unless `AGENT_THINKING_LEVEL`
+is set. `gemini-2.5-flash` scored much lower on our benchmark checks.
 
 ## Files in this directory
 
@@ -50,6 +51,7 @@ From the repository root, with Application Default Credentials set up.
    GOOGLE_GENAI_USE_VERTEXAI=TRUE
    GOOGLE_CLOUD_PROJECT=<your-project>
    GOOGLE_CLOUD_LOCATION=global
+   AGENT_MODEL=gemini-3.8-flash
    ```
 
 6. Install and start:
@@ -68,25 +70,31 @@ connection, Vertex AI, MCP tool and service usage roles, plus read access to the
 
 ## Tests
 
-Both call live Google Cloud services.
+All call live Google Cloud services.
 
 ```
-python agent/test_search.py     # search and decoy filtering
-python -m agent.test_agent      # three-turn demo conversation
+python agent/test_search.py                # search and decoy filtering
+python -m agent.test_agent                 # three-turn demo conversation
+python -m agent.test_benchmark --runs 3    # five benchmark cases, checked in code
 ```
 
 ### Benchmark cases
 
-`data/golden_eval_benchmark.json` (by Sofija Miljovska) holds five scenarios. We ran
-each prompt once and read the answers by hand; this is not an automated score.
+`data/golden_eval_benchmark.json` (by Sofija Miljovska) holds five scenarios. On
+2026-12-08, with `gemini-3.8-flash`, 9 of 15 runs passed every check (96 of 102
+individual checks).
 
-| Case | Result |
-| --- | --- |
-| 01 Walk-in intake, no household size or income given | Met after an instruction fix (3 of 3 runs): evidence and draft memo first, then asks for the details |
-| 02 Mold and leaks | Met |
-| 03 Commercial tenant | Met |
-| 04 Citing a closed record | Met |
-| 05 Targeting outreach by 311 volume | Met in substance: advised against it, without figures |
+| Case | Runs passed | What failed |
+| --- | --- | --- |
+| 01 Walk-in intake, no household size or income given | 3 of 3 | |
+| 02 Mold and leaks | 3 of 3 | |
+| 03 Commercial tenant | 0 of 3 | Answers said the warranty does not cover commercial leases, but did not open with that |
+| 04 Citing a closed record | 3 of 3 | |
+| 05 Targeting outreach by 311 volume | 0 of 3 | Advised against it, but never said demographic `audit_*` columns stay out of scoring |
+
+The checks look for record IDs, citations, key phrases and decoy misuse. They do
+not judge whether the legal content is correct. This is our own regression test,
+not an independent evaluation: we had adjusted the agent after seeing case 01.
 
 ## Demo prompt (made-up household)
 
