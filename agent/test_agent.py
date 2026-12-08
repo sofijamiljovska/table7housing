@@ -40,7 +40,7 @@ async def main() -> int:
                 if resp.response.get("status") == "error":
                     print("TOOL ERROR", resp.name, resp.response)
             if event.is_final_response() and event.content and event.content.parts:
-                answer = "".join(p.text or "" for p in event.content.parts)
+                answer = "".join(p.text or "" for p in event.content.parts if not p.thought)
         answers.append(answer)
         print(f"\n>>> {turn}\n{answer}\n[{time.perf_counter() - start:.1f}s]")
 

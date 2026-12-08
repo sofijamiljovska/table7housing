@@ -6,7 +6,9 @@ from datetime import date
 import google.auth
 import google.auth.transport.requests
 from google.adk.agents import Agent
+from google.adk.planners import BuiltInPlanner
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
+from google.genai import types
 
 from .search import DATASET, search_complaints
 from .tools import check_relief_programs, get_neighborhood_context, get_statutes
@@ -76,11 +78,21 @@ When asked for the brief or memo, use these headings:
 """
 
 
+# Gemini's built-in thinking. Thought summaries are shown separately from the answer.
+planner = BuiltInPlanner(
+    thinking_config=types.ThinkingConfig(
+        include_thoughts=True,
+        thinking_level=os.getenv("AGENT_THINKING_LEVEL", "LOW"),
+    )
+)
+
+
 root_agent = Agent(
     name="stabilization_navigator",
     model=os.getenv("AGENT_MODEL", "gemini-3.8-flash"),
     description="Helps legal-aid intake staff assemble a Tenant Stabilization Brief.",
     instruction=_instruction,
+    planner=planner,
     tools=[search_complaints, get_statutes, check_relief_programs,
            get_neighborhood_context, bigquery_metadata],
 )
