@@ -33,6 +33,12 @@ except Exception as _e:
     live = None
     print(f"Warning: live agent bridge not loaded ({_e}). Running in mock/offline mode.")
 
+try:
+    from agent.tools import draft_311_inspection_request
+except Exception as _te:
+    draft_311_inspection_request = None
+    print(f"Warning: draft_311 tool not loaded ({_te}).")
+
 import maps
 
 # Street View JPEG bytes per case_id, kept out of the case JSON.
@@ -537,8 +543,18 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             if live:
                 brief, greeting = live.research(case)
             else:
+                first_allegation = (case.get("allegations", ["habitability"])[0].lower().replace("no_", "").replace("_", " "))
+                offline_311 = None
+                if draft_311_inspection_request:
+                    offline_311 = draft_311_inspection_request(
+                        block_address=case.get("block_address", "NYC block"),
+                        hazard_category=first_allegation,
+                        narrative_details=case.get("intake_narrative", ""),
+                        affected_rooms="living areas / apartment"
+                    )
                 brief, greeting = {
                     "status": "ok",
+                    "draft_311": offline_311,
                     "corroborating_records": [],
                     "excluded_records": [],
                     "statutes": [],
@@ -550,6 +566,53 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             case["agent_brief"] = brief
             case["chat_history"] = [{"role": "assistant", "text": greeting}]
             self._send_json(case)
+            return
+
+        # POST /api/cases/<id>/draft-311 - Draft formal 311 housing inspection request
+        if re.match(r"^/api/cases/[^/]+/draft-311$", path):
+            case_id = path.split("/")[3]
+            case = next((c for c in CASES if c["case_id"] == case_id), None)
+            if not case:
+                self._send_json({"error": "Case not found"}, status=HTTPStatus.NOT_FOUND)
+                return
+
+            hazard_cat = payload.get("hazard_category") or (
+                case.get("allegations", ["habitability"])[0].lower().replace("no_", "").replace("_", " ")
+            )
+            narrative = payload.get("narrative_details") or case.get("intake_narrative", "")
+            affected_rooms = payload.get("affected_rooms", "Living areas / apartment")
+            indoor_temp = payload.get("indoor_temp_f")
+            landlord_date = payload.get("landlord_notified_date")
+
+            if draft_311_inspection_request:
+                try:
+                    temp_val = int(indoor_temp) if indoor_temp is not None and str(indoor_temp).strip().lstrip("-").isdigit() else None
+                except Exception:
+                    temp_val = None
+                draft_res = draft_311_inspection_request(
+                    block_address=case.get("block_address", "NYC block"),
+                    hazard_category=hazard_cat,
+                    narrative_details=narrative,
+                    affected_rooms=affected_rooms,
+                    indoor_temp_f=temp_val,
+                    landlord_notified_date=landlord_date
+                )
+            else:
+                draft_res = {
+                    "status": "ok",
+                    "request_draft": f"DRAFT 311 HOUSING INSPECTION REQUEST\nLocation: {case.get('block_address', 'NYC')}\nCondition: {hazard_cat}\nRooms: {affected_rooms}\nTenant reports: {narrative}",
+                    "tenant_evidence_checklist": [
+                        "Date- and time-stamped photos or video of condition",
+                        "Copies or screenshots of repair requests sent to landlord",
+                        "Lease or court papers showing tenant unit"
+                    ],
+                    "city_caveat": "The city (HPD) decides inspection timing and whether any violation applies."
+                }
+
+            case["draft_311"] = draft_res
+            if case.get("agent_brief") and isinstance(case["agent_brief"], dict):
+                case["agent_brief"]["draft_311"] = draft_res
+            self._send_json(draft_res)
             return
 
         # POST /api/cases/<id>/chat - Copilot Chat Turn

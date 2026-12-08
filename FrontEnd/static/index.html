@@ -287,6 +287,12 @@
             <span id="detailAcceptText">Assign To Me</span>
           </button>
 
+          <!-- Draft 311 Inspection Request Button -->
+          <button id="detailDraft311Btn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold rounded-lg border border-amber-300 shadow-xs transition" title="Draft NYC 311 / HPD Housing Inspection Request">
+            <i class="ph-bold ph-file-text text-amber-700"></i>
+            <span>Draft 311 Request</span>
+          </button>
+
           <!-- Run Agent Research Button -->
           <button id="detailRunAgentBtn" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg shadow-xs transition">
             <i class="ph-bold ph-sparkle"></i>
@@ -435,6 +441,29 @@
             <div class="space-y-2">
               <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">5. Neighborhood Compounding Risk (Census Tract)</h4>
               <div id="neighborhoodContextView" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Section 6: Proactive 311 Housing Inspection Request & Evidence Checklist -->
+            <div id="draft311Section" class="space-y-2 pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span>6. Municipal 311 Housing Inspection Request (HPD Filing Packet)</span>
+                </h4>
+                <div class="flex items-center space-x-2">
+                  <button id="triggerModal311Btn" class="inline-flex items-center space-x-1 px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition">
+                    <i class="ph-bold ph-pencil-simple"></i>
+                    <span>Edit Details</span>
+                  </button>
+                  <button id="copy311DraftBtn" class="inline-flex items-center space-x-1.5 px-3 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold rounded-lg border border-amber-300 transition">
+                    <i class="ph-bold ph-copy"></i>
+                    <span>Copy 311 Packet</span>
+                  </button>
+                </div>
+              </div>
+              <div id="draft311Container">
                 <!-- Populated by JS -->
               </div>
             </div>
@@ -1021,6 +1050,117 @@
           <div class="pt-2 border-t border-slate-200 flex items-center justify-end space-x-2">
             <button type="button" id="cancelDrawerBtn" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition">Cancel</button>
             <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-bold shadow-xs transition">Add to Queue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- 4B. DRAFT 311 HOUSING INSPECTION REQUEST MODAL                   -->
+  <!-- ================================================================= -->
+  <div id="draft311Modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <!-- Backdrop -->
+    <div id="draft311Backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col text-xs">
+        
+        <!-- Modal Header -->
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">
+              <i class="ph-bold ph-file-text"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold tracking-tight">Draft Municipal 311 Housing Inspection Request</h2>
+              <p class="text-[11px] text-slate-400">Generates formal HPD inspection request & tenant evidence checklist</p>
+            </div>
+          </div>
+          <button type="button" id="closeDraft311Btn" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
+            <i class="ph-bold ph-x text-base"></i>
+          </button>
+        </div>
+
+        <!-- Official Caveat Banner -->
+        <div class="px-5 py-3 bg-amber-50 border-b border-amber-200 text-amber-900 text-[11px] flex items-start space-x-2">
+          <i class="ph-bold ph-shield-warning text-amber-700 text-sm mt-0.5 shrink-0"></i>
+          <p>
+            <strong>Official Rule:</strong> The municipal agency (HPD) decides inspection timing, confirms whether a violation exists, and assigns its class (Class A, B, or C). Legal aid staff never predicts or promises violation classes to the tenant.
+          </p>
+        </div>
+
+        <!-- Form Body -->
+        <form id="draft311Form" class="p-5 space-y-4 overflow-y-auto max-h-[75vh]">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Target 100-Block Address (Coarsened)</label>
+              <input type="text" id="draft311BlockInput" readonly class="w-full bg-slate-100 border border-slate-300 rounded-lg p-2 font-mono text-slate-700 cursor-not-allowed">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Hazard / Condition Category *</label>
+              <select id="draft311CategorySelect" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 font-medium focus:ring-2 focus:ring-amber-500">
+                <option value="heat">No Heat / Inadequate Heating</option>
+                <option value="hot_water">No Hot Water / Defective Water Heater</option>
+                <option value="mold">Visible Toxic Black Mold & Moisture</option>
+                <option value="lead_paint">Peeling Lead Paint (Child in Household)</option>
+                <option value="plumbing_leak">Active Plumbing Leak / Ceiling Water Damage</option>
+                <option value="cooking_gas">Cooking Gas Shutoff</option>
+                <option value="electrical">Exposed Electrical Wiring / Fire Hazard</option>
+                <option value="vermin">Severe Rodent / Cockroach Infestation</option>
+                <option value="locked_boiler">Boiler Room Locked / Inaccessible</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Rooms Affected</label>
+              <input type="text" id="draft311RoomsInput" placeholder="e.g. Living room, bathroom, child bedroom" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Measured Temp (°F, if heat)</label>
+              <input type="number" id="draft311TempInput" placeholder="e.g. 52" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Date Landlord / Super Was Notified</label>
+            <input type="text" id="draft311LandlordDateInput" placeholder="e.g. Nov 24, 2026 via text to super" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-amber-500">
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tenant Statement / Narrative Details *</label>
+            <textarea id="draft311NarrativeInput" rows="3" required class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-amber-500" placeholder="Describe the physical condition, duration, and landlord's lack of repair..."></textarea>
+          </div>
+
+          <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-200">
+            <button type="button" id="cancelDraft311Btn" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition">Cancel</button>
+            <button type="submit" id="submitDraft311Btn" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold flex items-center space-x-1.5 shadow-sm transition">
+              <i class="ph-bold ph-sparkle"></i>
+              <span>Generate 311 Request Draft</span>
+            </button>
+          </div>
+
+          <!-- Live Result Container (Hidden until generated) -->
+          <div id="draft311ResultSection" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Generated 311 Inspection Request Packet</span>
+              </span>
+              <button type="button" id="copyGenerated311Btn" class="inline-flex items-center space-x-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded font-semibold border border-amber-300 text-xs transition">
+                <i class="ph-bold ph-copy"></i>
+                <span>Copy Draft Text</span>
+              </button>
+            </div>
+            <pre id="draft311OutputPre" class="p-3 bg-slate-900 text-amber-300 font-mono text-[11px] rounded-lg overflow-x-auto whitespace-pre-wrap select-text leading-relaxed"></pre>
+            
+            <!-- Checklist Preview -->
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+              <span class="font-bold text-slate-800 text-[11px]">Tenant Evidence Gathering Checklist:</span>
+              <ul id="draft311ChecklistUl" class="list-disc pl-4 space-y-1 text-slate-600 text-[11px]"></ul>
+            </div>
           </div>
         </form>
       </div>
@@ -1686,6 +1826,68 @@
         </div>
       `;
 
+      // 6. 311 Inspection Request & Evidence Checklist
+      const d311Container = document.getElementById("draft311Container");
+      if (d311Container) {
+        if (brief.draft_311 && brief.draft_311.request_draft) {
+          const d = brief.draft_311;
+          const checklistHtml = (d.tenant_evidence_checklist || []).map(item => `
+            <li class="flex items-start space-x-2 text-slate-700">
+              <i class="ph-bold ph-check-square text-amber-600 mt-0.5 shrink-0"></i>
+              <span>${item}</span>
+            </li>
+          `).join("");
+
+          d311Container.innerHTML = `
+            <div class="space-y-3">
+              <div class="p-3 bg-amber-50/60 border border-amber-200 rounded-lg">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-amber-900 text-xs flex items-center space-x-1.5">
+                    <i class="ph-bold ph-file-text text-amber-700"></i>
+                    <span>HPD Municipal 311 Inspection Request (Ready to File)</span>
+                  </span>
+                  <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-200 uppercase">Draft Ready</span>
+                </div>
+                <pre class="p-3 bg-slate-900 text-amber-200 font-mono text-[11px] rounded-lg overflow-x-auto whitespace-pre-wrap leading-relaxed select-text mt-2">${d.request_draft}</pre>
+              </div>
+
+              <!-- Evidence Checklist -->
+              <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-bold text-slate-800 text-xs flex items-center space-x-1.5">
+                    <i class="ph-bold ph-list-checks text-emerald-600"></i>
+                    <span>Required Tenant Evidence Gathering Checklist</span>
+                  </span>
+                  <span class="text-[11px] text-slate-500">${(d.tenant_evidence_checklist || []).length} items</span>
+                </div>
+                <ul class="space-y-1.5 text-xs pl-1">
+                  ${checklistHtml}
+                </ul>
+              </div>
+
+              <!-- Official Caveat -->
+              <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-[11px] flex items-start space-x-2">
+                <i class="ph-bold ph-info text-slate-500 text-xs mt-0.5 shrink-0"></i>
+                <p>${d.city_caveat || "Only HPD conducts inspections and assigns formal violation classes."}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          d311Container.innerHTML = `
+            <div class="p-3 bg-slate-50 border border-dashed border-slate-300 rounded-lg flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-slate-700 text-xs">No 311 housing inspection request drafted yet.</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">If this block lacks open municipal violations, draft an inspection filing and evidence checklist for the tenant.</p>
+              </div>
+              <button onclick="openDraft311Modal()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-xs flex items-center space-x-1 shadow-xs transition shrink-0 ml-3">
+                <i class="ph-bold ph-sparkle"></i>
+                <span>Draft 311 Request</span>
+              </button>
+            </div>
+          `;
+        }
+      }
+
       // 7. Draft Memo
       document.getElementById("draftMemoContent").textContent = brief.draft_memo;
     }
@@ -2175,6 +2377,143 @@
       const unitInput = document.getElementById("intakeUnit");
       if (unitInput) unitInput.value = "Apt 1";
       if (coarsenPreview) coarsenPreview.textContent = clean;
+    }
+
+    // =================================================================
+    // DRAFT 311 HOUSING INSPECTION REQUEST MODAL LOGIC
+    // =================================================================
+    const draft311Modal = document.getElementById("draft311Modal");
+    const draft311Backdrop = document.getElementById("draft311Backdrop");
+    const closeDraft311Btn = document.getElementById("closeDraft311Btn");
+    const cancelDraft311Btn = document.getElementById("cancelDraft311Btn");
+    const detailDraft311Btn = document.getElementById("detailDraft311Btn");
+    const triggerModal311Btn = document.getElementById("triggerModal311Btn");
+    const copy311DraftBtn = document.getElementById("copy311DraftBtn");
+    const copyGenerated311Btn = document.getElementById("copyGenerated311Btn");
+    const draft311Form = document.getElementById("draft311Form");
+
+    function openDraft311Modal() {
+      if (!selectedCaseId) return;
+      const c = cases.find(item => item.case_id === selectedCaseId);
+      if (!c) return;
+
+      document.getElementById("draft311BlockInput").value = c.block_address || "";
+      
+      const select = document.getElementById("draft311CategorySelect");
+      const allegationsStr = (c.allegations || []).join(" ").toLowerCase() + " " + (c.intake_narrative || "").toLowerCase();
+      if (allegationsStr.includes("hot water")) select.value = "hot_water";
+      else if (allegationsStr.includes("heat") || allegationsStr.includes("radiator") || allegationsStr.includes("freez")) select.value = "heat";
+      else if (allegationsStr.includes("mold")) select.value = "mold";
+      else if (allegationsStr.includes("lead")) select.value = "lead_paint";
+      else if (allegationsStr.includes("leak") || allegationsStr.includes("plumb") || allegationsStr.includes("ceiling")) select.value = "plumbing_leak";
+      else if (allegationsStr.includes("gas")) select.value = "cooking_gas";
+      else if (allegationsStr.includes("electric")) select.value = "electrical";
+      else if (allegationsStr.includes("roach") || allegationsStr.includes("mice") || allegationsStr.includes("rat")) select.value = "vermin";
+      else if (allegationsStr.includes("boiler")) select.value = "locked_boiler";
+
+      document.getElementById("draft311RoomsInput").value = "Living room, bedroom, bathroom";
+      document.getElementById("draft311TempInput").value = select.value === "heat" ? "52" : "";
+      document.getElementById("draft311LandlordDateInput").value = "Written notice sent to landlord / super";
+      document.getElementById("draft311NarrativeInput").value = (c.intake_narrative || "").split("TRANSLATED INTAKE (English):").pop().trim();
+
+      if (c.draft_311 && c.draft_311.request_draft) {
+        showDraft311Result(c.draft_311);
+      } else {
+        document.getElementById("draft311ResultSection").classList.add("hidden");
+      }
+
+      draft311Modal.classList.remove("hidden");
+    }
+
+    function closeDraft311Modal() {
+      draft311Modal.classList.add("hidden");
+    }
+
+    function showDraft311Result(res) {
+      document.getElementById("draft311OutputPre").textContent = res.request_draft;
+      const ul = document.getElementById("draft311ChecklistUl");
+      ul.innerHTML = (res.tenant_evidence_checklist || []).map(item => `<li>${item}</li>`).join("");
+      document.getElementById("draft311ResultSection").classList.remove("hidden");
+    }
+
+    if (detailDraft311Btn) detailDraft311Btn.addEventListener("click", openDraft311Modal);
+    if (triggerModal311Btn) triggerModal311Btn.addEventListener("click", openDraft311Modal);
+    if (closeDraft311Btn) closeDraft311Btn.addEventListener("click", closeDraft311Modal);
+    if (cancelDraft311Btn) cancelDraft311Btn.addEventListener("click", closeDraft311Modal);
+    if (draft311Backdrop) draft311Backdrop.addEventListener("click", closeDraft311Modal);
+
+    if (draft311Form) {
+      draft311Form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!selectedCaseId) return;
+        const submitBtn = document.getElementById("submitDraft311Btn");
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i><span>Drafting...</span>`;
+
+        try {
+          const payload = {
+            hazard_category: document.getElementById("draft311CategorySelect").value,
+            affected_rooms: document.getElementById("draft311RoomsInput").value,
+            indoor_temp_f: document.getElementById("draft311TempInput").value || null,
+            landlord_notified_date: document.getElementById("draft311LandlordDateInput").value,
+            narrative_details: document.getElementById("draft311NarrativeInput").value
+          };
+
+          const res = await fetch(`/api/cases/${selectedCaseId}/draft-311`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.status === "ok") {
+            showDraft311Result(data);
+            const c = cases.find(item => item.case_id === selectedCaseId);
+            if (c) {
+              c.draft_311 = data;
+              if (c.agent_brief) {
+                c.agent_brief.draft_311 = data;
+                renderBrief(c.agent_brief);
+              }
+            }
+          } else {
+            alert("Draft 311 error: " + (data.message || "Failed to draft request"));
+          }
+        } catch (err) {
+          alert("Error drafting 311 request: " + err);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i class="ph-bold ph-sparkle"></i><span>Generate 311 Request Draft</span>`;
+        }
+      });
+    }
+
+    function copyToClipboard(text, btnElement, defaultLabel) {
+      navigator.clipboard.writeText(text).then(() => {
+        btnElement.innerHTML = `<i class="ph-bold ph-check text-emerald-600"></i><span>Copied!</span>`;
+        setTimeout(() => {
+          btnElement.innerHTML = `<i class="ph-bold ph-copy"></i><span>${defaultLabel}</span>`;
+        }, 2000);
+      });
+    }
+
+    if (copyGenerated311Btn) {
+      copyGenerated311Btn.addEventListener("click", () => {
+        const text = document.getElementById("draft311OutputPre").textContent;
+        copyToClipboard(text, copyGenerated311Btn, "Copy Draft Text");
+      });
+    }
+
+    if (copy311DraftBtn) {
+      copy311DraftBtn.addEventListener("click", () => {
+        const c = cases.find(item => item.case_id === selectedCaseId);
+        if (c && c.draft_311 && c.draft_311.request_draft) {
+          const checklistText = (c.draft_311.tenant_evidence_checklist || []).map((x, i) => `  [ ] ${i+1}. ${x}`).join("\n");
+          const fullPacket = `${c.draft_311.request_draft}\n\nEVIDENCE CHECKLIST FOR TENANT:\n${checklistText}\n\nNOTE: ${c.draft_311.city_caveat || ""}`;
+          copyToClipboard(fullPacket, copy311DraftBtn, "Copy 311 Packet");
+        } else {
+          openDraft311Modal();
+        }
+      });
     }
 
     // Initial Load

@@ -27,6 +27,7 @@ from agent.agent import root_agent  # noqa: E402
 from agent.search import search_complaints  # noqa: E402
 from agent.tools import (  # noqa: E402
     check_relief_programs,
+    draft_311_inspection_request,
     get_neighborhood_context,
     get_statutes,
 )
@@ -119,8 +120,22 @@ def research(case: dict) -> tuple[dict, str]:
     if failed:
         caveat.insert(0, f"COULD NOT CHECK: {', '.join(failed)}.")
 
+    draft_311 = None
+    if not matches:
+        first_allegation = (case.get("allegations", ["habitability_defect"])[0]
+                            .lower().replace("no_", "").replace("_", " "))
+        draft_res = draft_311_inspection_request(
+            block_address=case.get("block_address", block),
+            hazard_category=first_allegation,
+            narrative_details=_problem(case),
+            affected_rooms="living areas / apartment",
+        )
+        if draft_res.get("status") == "ok":
+            draft_311 = draft_res
+
     brief = {
         "status": "ok",
+        "draft_311": draft_311,
         "corroborating_records": [
             {"request_id": e(r["request_id"]), "block": e(r["block_address"]),
              "class": e(r["inspection_status"]), "status": e(r["inspection_status"]),

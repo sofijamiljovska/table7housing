@@ -18,16 +18,21 @@ from .tools import (
     get_statutes,
 )
 
-_credentials, _project = google.auth.default(
-    scopes=["https://www.googleapis.com/auth/bigquery"]
-)
-PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", _project)
+try:
+    _credentials, _project = google.auth.default(
+        scopes=["https://www.googleapis.com/auth/bigquery"]
+    )
+except Exception:
+    _credentials, _project = None, None
+PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", _project or "mock-project")
 
 
 def _auth_headers(_context=None) -> dict:
-    if not _credentials.valid:
-        _credentials.refresh(google.auth.transport.requests.Request())
-    return {"Authorization": f"Bearer {_credentials.token}", "x-goog-user-project": PROJECT}
+    if _credentials is not None:
+        if not _credentials.valid:
+            _credentials.refresh(google.auth.transport.requests.Request())
+        return {"Authorization": f"Bearer {_credentials.token}", "x-goog-user-project": PROJECT}
+    return {}
 
 
 # Google-managed BigQuery MCP server, limited to metadata. SQL tools are left out on
