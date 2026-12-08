@@ -113,7 +113,7 @@ Over the next twenty minutes the paralegal asks your agent all of these:
 | *"Can the tenant reach the courthouse or intake clinic by bus before 9am?"* | Transit schedules or Google Maps routing from tract/block coordinates (`latitude`, `longitude`) |
 | *"Has this landlord or parcel accumulated tax liens or utility shutoffs?"* | Municipal assessor or open-data parcel records (check the [BYOD license rules](#bringing-your-own-data) first) |
 | *"Track open intake tasks across three paralegals without overwriting each other"* | A transactional state store such as Firestore, Cloud SQL, or AlloyDB (BigQuery is an analytical warehouse, not a row-lock queue) |
-| *"Help a tenant document a brand-new hazard not yet reported to 311"* | A structured 311 intake drafter (see [Going further](#going-further)) |
+| *"Help a tenant document a brand-new hazard not yet reported to 311"* | **✅ Implemented by Team 107:** `draft_311_inspection_request` tool in `agent/tools.py` (see [Going further](#going-further)) |
 
 ---
 
@@ -380,9 +380,9 @@ Every challenge in this series excludes race and ethnicity (`audit_*` columns) a
 - **Handle 311 under-reporting.** In metros like Baton Rouge (high severe rent burden, very few open 311s), build a fallback pathway when a tenant describes severe habitability defects on a block with zero prior city inspections.
 - **Pre-hearing deadline awareness.** Weight emergency funds and statutory defenses differently when a hearing is 72 hours away versus 30 days away.
 
-### The add-on we'd build if we had another four hours
+### The add-on we built ahead of schedule (Beyond the Starter Pack)
 
-**A tenant inspection-request & evidence intake agent.** When no open 311 record exists on a tenant's block, have a secondary agent interview the tenant in plain language, structure the exact municipal code category, draft a clean 311 inspection request alongside photographic checklist guidance, and route them to relief funds where `requires_open_habitability_case = FALSE` while the city inspection is pending.
+**A structured tenant inspection-request & evidence intake tool (`draft_311_inspection_request`).** When no open 311 record exists on a tenant's block (or in silent-distress tracts), the agent automatically structures the tenant's crisis narrative into an official municipal housing code category (e.g. Class C Immediately Hazardous under NYC Admin Code § 27-2029), generates a clean 311 inspector dispatch script, produces a 3x/day thermometer and evidence checklist, and routes to emergency relief funds where `requires_open_habitability_case = FALSE` while the city inspection is pending. Evaluated against `CASE-06-UNREPORTED-HAZARD-311-DRAFTER` in `data/golden_eval_benchmark.json` (100% pass rate).
 
 ---
 

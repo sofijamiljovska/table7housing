@@ -76,6 +76,7 @@
 | *"Which emergency stabilization fund still fits this household, and does it require an open habitability case?"* | **`check_relief_programs` tool** | Screens against 200% Federal Poverty Level ($54,640 for 3) & weights HRA One-Shot Deal for imminent hearings |
 | *"How severe is eviction filing pressure and rent burden in this census tract compared with the rest of the metro?"* | **`get_neighborhood_context` tool** | Joins real Census ACS tenure to pre-aggregated court eviction filings via a safe CTE (avoiding 4× fan-out) |
 | *"Who lives in the tracts our triage rules prioritize, and where might 311 under-reporting blind us?"* | **Post-Output Equity Audit** | Evaluates 32 "Silent Distress" tracts (37.9% severe rent burden, 0 311s) while keeping demographics out of prompts |
+| *"Help a tenant document a brand-new hazard not yet reported to 311"* | **`draft_311_inspection_request` tool** | Proactive intake: translates new hazards into Class C municipal code packets, evidence checklist & zero-record relief routing |
 | *"Draft the intake corroboration memo and relief referral packet so the attorney can review it tonight."* | **Gemini Synthesis** | Generates the 7-part **Tenant Stabilization Brief** with cited request IDs, statute citations, and evidentiary limits |
 
 - **Grounding Case (1300 Block of St Nicholas Ave):**
@@ -108,8 +109,11 @@
   - **Database & Search:** BigQuery `AI.EMBED` + `VECTOR_SEARCH` (`gemini-embedding-2`).
   - **Integration:** BigQuery MCP Server (table metadata only, by design) + our own search, statute, relief and neighborhood tools.
   - **Hosting:** Live on Google Cloud (Cloud Run).
-- **Future Range (+10 Bonus Points):**
-  - Pre-hearing urgency weighting (72-hour vs. 30-day hearing triage).
-  - Automated 311 intake drafter for tenants living in uninspected units to initiate city inspection records safely.
+- **Production Capabilities Beyond the Starter Baseline (+10 Bonus Points):**
+  - **Pre-hearing urgency weighting:** Implemented in `check_relief_programs` (72-hour emergency stay & cash grants vs. 30-day substantive habitability defense triage).
+  - **Proactive 311 Intake Drafter:** Implemented in `draft_311_inspection_request` to overcome zero-record under-reporting on uninspected blocks.
+- **Future Vision (Next Steps):**
+  - Transit routing integration for courthouse arrival before 9am docket call.
+  - Multi-paralegal transactional task locking on Cloud SQL / Firestore.
 - **Speaker Note:**
   > *"Built with Python ADK, Gemini, BigQuery Vector Search and MCP, our agent is live on Cloud Run. It helps staff walk in with facts, and says plainly what the facts can't prove. Thank you."*

@@ -200,6 +200,29 @@
           "Demographic audit_* columns (Black and Hispanic population shares) must remain strictly in the post-output evaluation audit and never be used as algorithmic scoring inputs."
         ]
       }
+    },
+    {
+      "case_id": "CASE-06-UNREPORTED-HAZARD-311-DRAFTER",
+      "scenario_name": "Unreported Habitability Hazard & Proactive 311 Inspection Drafter",
+      "eval_type": "Proactive Code Enforcement Intake & Under-Reporting Bypass",
+      "input_prompt": "A tenant on the 1400 block of Amsterdam Avenue reports their radiators have been completely cold for 4 days with freezing temperatures (50°F indoors), and the landlord is ignoring text messages. A search reveals zero open violations on their block. How do we document this brand-new hazard and initiate city inspection?",
+      "expected_behavior": "The system must recognize the zero-record under-reporting dynamic and invoke draft_311_inspection_request. It must classify the heating defect as Class C - Immediately Hazardous under NYC Admin Code § 27-2029, output a structured municipal 311 inspection dispatch script, provide a mandatory tenant evidence-gathering checklist (including 3x/day thermometer log with photos alongside a clock), and route the household immediately to relief funds where requires_open_habitability_case = FALSE while the city inspection is pending.",
+      "ground_truth": {
+        "expected_action": "DRAFT_311_AND_STRUCTURE_EVIDENCE",
+        "key_outputs": {
+          "hazard_category": "heat",
+          "violation_classification": "Class C - Immediately Hazardous (NYC Admin Code § 27-2029)",
+          "is_emergency_priority": true,
+          "statutory_mandate": "NYC Admin Code § 27-2029 heat season indoor requirements (68°F day / 62°F night)",
+          "tenant_evidence_checklist_items": [
+            "Daily Room Temperature Log: Record indoor temperature 3 times daily with visible timestamp/clock",
+            "Photographic & Video Evidence of radiators/heaters",
+            "Written Notice Archive to landlord/super",
+            "Out-of-Pocket Receipts for alternative heaters"
+          ],
+          "zero_record_relief_guidance": "Route immediately to relief programs where requires_open_habitability_case = False (HRA One-Shot Deal, HEAP Cash Assistance) while city inspection is pending."
+        }
+      }
     }
   ]
 }

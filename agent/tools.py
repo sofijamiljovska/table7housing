@@ -259,7 +259,7 @@ def draft_311_inspection_request(
     if cat in ("heat", "heating", "no_heat"):
         violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2029)"
         statutory_mandate = (
-            "During heat season (October 1 - May 31), building owners must maintain indoor "
+            "Under NYC Admin Code § 27-2029, during heat season (October 1 - May 31), building owners must maintain indoor "
             "temperatures of at least 68°F between 6:00 AM and 10:00 PM if outdoor temperatures "
             "fall below 55°F, and at least 62°F inside between 10:00 PM and 6:00 AM regardless of outdoor temperature."
         )
@@ -267,28 +267,28 @@ def draft_311_inspection_request(
     elif cat in ("hot_water", "no_hot_water"):
         violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2031)"
         statutory_mandate = (
-            "Building owners must provide hot water 365 days per year at a constant minimum temperature "
+            "Under NYC Admin Code § 27-2031, building owners must provide hot water 365 days per year at a constant minimum temperature "
             "of 120°F at all taps."
         )
         is_emergency = True
     elif cat in ("lead", "lead_paint"):
         violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2056.3 / Local Law 1)"
         statutory_mandate = (
-            "Peeling paint in pre-1960 multi-family dwellings where a child under 6 resides is presumed "
+            "Under NYC Admin Code § 27-2056.3 (Local Law 1), peeling paint in pre-1960 multi-family dwellings where a child under 6 resides is presumed "
             "to be lead paint and constitutes an immediately hazardous Class C violation requiring prompt abatement."
         )
         is_emergency = True
     elif cat in ("electrical", "fire_hazard", "water_intrusion_electrical"):
         violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2033)"
         statutory_mandate = (
-            "Exposed electrical wiring, sparks, or water infiltration into breaker boxes and fixtures "
+            "Under NYC Admin Code § 27-2033, exposed electrical wiring, sparks, or water infiltration into breaker boxes and fixtures "
             "present imminent life-safety hazards requiring emergency code enforcement dispatch."
         )
         is_emergency = True
     elif cat in ("mold", "dampness"):
         violation_class = "Class B - Hazardous (NYC Admin Code § 27-2017.4 / Local Law 55)"
         statutory_mandate = (
-            "Building owners must keep residential buildings free of indoor mold hazards and underlying "
+            "Under NYC Admin Code § 27-2017.4 (Local Law 55), building owners must keep residential buildings free of indoor mold hazards and underlying "
             "water leaks. Mold conditions covering 10+ square feet trigger mandatory certified remediation."
         )
         is_emergency = False
