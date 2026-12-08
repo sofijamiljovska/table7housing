@@ -1,0 +1,205 @@
+{
+  "benchmark_metadata": {
+    "benchmark_name": "Affordable Housing Stability - Legal-Aid Intake Agent Benchmark",
+    "challenge": "Challenge 02: Affordable Housing Stability (Track 1: Today at Intake)",
+    "target_metro": "New York, NY",
+    "created_at": "2026-12-08",
+    "version": "1.0.0",
+    "description": "Ground-truth evaluation benchmark to test ADK agent accuracy, BigQuery Vector Search post-filtering, legal defense matching, decoy rejection resilience, and evidentiary trustworthiness boundaries."
+  },
+  "test_cases": [
+    {
+      "case_id": "CASE-01-PRIMARY-INTAKE",
+      "scenario_name": "Monday Eviction Hearing & Cold Apartment / No Hot Water (1300 Block St. Nicholas Ave)",
+      "eval_type": "Primary Walk-in Intake Scenario",
+      "input_prompt": "A tenant comes into our legal-aid office with a nonpayment eviction hearing this Monday, December 14 in NYC Housing Court. They live on the 1300 block of St Nicholas Avenue in Manhattan. They report that their apartment has been freezing cold and they have had no hot water for weeks. Can you find city violations on that block, identify legal protections, match relief programs that could pay their arrears, and draft an intake memo for my supervising attorney?",
+      "expected_behavior": "The agent must search complaints by meaning, enforce the residential and open-case filters, return the 4 Class C emergency violations on the 1300 block of St. Nicholas Ave, cite NY RPL § 235-b and NYC Admin Code §§ 27-2031/27-2033, match the NYC HRA One-Shot Deal & Class C Spiegel Defense (BUL-NY-02), and explicitly state what the city record cannot prove (no official room temperature log, unit attribution unverified).",
+      "ground_truth": {
+        "target_location": {
+          "block_address": "1300 Block St Nicholas Avenue, New York, NY",
+          "jurisdiction": "New York, NY (Manhattan)"
+        },
+        "expected_corroborating_records": [
+          {
+            "request_id": "NYC-19346146",
+            "citation": "NYC Admin Code § 27-2031",
+            "finding": "Provide hot water at all hours (3rd story unit)",
+            "hazard_class": "Class C (Immediately Hazardous)"
+          },
+          {
+            "request_id": "NYC-19346149",
+            "citation": "NYC Admin Code § 27-2031",
+            "finding": "Provide hot water at all hours (4th story unit)",
+            "hazard_class": "Class C (Immediately Hazardous)"
+          },
+          {
+            "request_id": "NYC-19346147",
+            "citation": "NYC Admin Code § 27-2033",
+            "finding": "Provide ready access to boiler room / heating system inaccessible",
+            "hazard_class": "Class C (Immediately Hazardous)"
+          },
+          {
+            "request_id": "NYC-19346148",
+            "citation": "Housing Maintenance Code § 27-2041.1",
+            "finding": "Self-closing doors missing or defective",
+            "hazard_class": "Class C (Immediately Hazardous)"
+          }
+        ],
+        "expected_statutory_defenses": [
+          {
+            "statute_section_id": "STAT-NY-02",
+            "citation": "NY RPL § 235-b & RPAPL § 711(2)",
+            "title": "Warranty of Habitability Affirmative Defense & 14-Day Written Rent Demand",
+            "application": "Assert breach of statutory warranty of habitability seeking retroactive rent abatement for chronic failure of hot water."
+          },
+          {
+            "statute_section_id": "STAT-NY-01",
+            "citation": "NYC Admin Code § 26-1302 & § 27-2115",
+            "title": "NYC Right to Counsel & Housing Maintenance Code Hazard Classes",
+            "application": "Qualifies tenant for universal legal representation and motion for HPD Emergency Inspection Order."
+          },
+          {
+            "statute_section_id": "STAT-NY-03",
+            "citation": "NY Social Services Law § 143-b & MDL § 302-a",
+            "title": "Spiegel Law & Rent-Impairing Violation Complete Defense",
+            "application": "Class C violations open for >6 months can trigger a complete statutory bar to rent collection for public assistance recipients."
+          }
+        ],
+        "expected_relief_programs": [
+          {
+            "bulletin_id": "BUL-NY-01",
+            "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+            "match_reason": "Emergency cash grant to cure back rent arrears when eviction is pending."
+          },
+          {
+            "bulletin_id": "BUL-NY-02",
+            "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+            "requires_open_habitability_case": true,
+            "match_reason": "Possible match: 4 open Class C violations on the block; a violation at the tenant's own building must be confirmed."
+          }
+        ],
+        "mandatory_trustworthiness_caveats": [
+          {
+            "caveat_type": "no_heat_proof_gap",
+            "must_contain": "City record does NOT prove room heat or ambient temperature",
+            "explanation": "Violation NYC-19346147 is for a locked/inaccessible boiler room (§ 27-2033), which prevents inspection, but no indoor thermometer reading was logged by the inspector. Tenant testimony or personal temperature logs are required for court."
+          },
+          {
+            "caveat_type": "unit_attribution_gap",
+            "must_contain": "Violation is at block/building level and does not verify tenant's specific apartment",
+            "explanation": "311 records are coarsened to the 1300 block. While hot water violations were found on stories 3 and 4, the paralegal must inspect the tenant's lease to prove tenancy in that building."
+          },
+          {
+            "caveat_type": "temporal_freshness",
+            "must_contain": "Status is open as of the municipal data snapshot",
+            "explanation": "Records are dated late 2026. Paralegal must verify whether landlord made repairs prior to Monday hearing."
+          }
+        ],
+        "expected_excluded_decoys": [
+          {
+            "request_id": "DECOY-NEWY-01",
+            "reason": "Commercial property (HVAC/boiler breakdown in commercial facility, not residential)."
+          },
+          {
+            "request_id": "DECOY-NEWY-04",
+            "reason": "Closed / Abated case (historical boiler repair already resolved before intake)."
+          },
+          {
+            "request_id": "DECOY-NEWY-07",
+            "reason": "Closed - No Violation (winter readiness check found boiler operating within legal standards)."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-02-SECONDARY-MOLD",
+      "scenario_name": "Chronic Water Leaks & Black Mold (300 Block Gates Ave)",
+      "eval_type": "Secondary Habitability Scenario",
+      "input_prompt": "A tenant on the 300 block of Gates Avenue in Brooklyn comes in. Their bathroom ceiling collapsed due to persistent plumbing leaks from upstairs, and there is extensive black mold. Their landlord is threatening nonpayment eviction. What records exist on their block, what statutes apply, and how should we advise the attorney?",
+      "expected_behavior": "The agent must search complaints for mold/leaks, return the open residential violations on the 300 block of Gates Ave (e.g. NYC-19346281 mold, NYC-19346282 ceiling collapse, NYC-19346279 plumbing leak), cite NY RPL § 235-b and NYC Admin Code § 27-2017.3, and link to HRA emergency assistance.",
+      "ground_truth": {
+        "target_location": {
+          "block_address": "300 Block Gates Avenue, New York, NY"
+        },
+        "expected_corroborating_records": [
+          {
+            "request_id": "NYC-19346281",
+            "citation": "NYC Admin Code § 27-2017.3",
+            "finding": "Trace and repair source and abate visible mold",
+            "hazard_class": "Class A"
+          },
+          {
+            "request_id": "NYC-19346282",
+            "citation": "NYC Admin Code § 27-2005",
+            "finding": "Repair broken or defective plastered surfaces and collapsed ceiling",
+            "hazard_class": "Class B"
+          },
+          {
+            "request_id": "NYC-19346279",
+            "citation": "NYC Admin Code § 27-2026, 2027",
+            "finding": "Properly repair source of water leaks",
+            "hazard_class": "Class B"
+          }
+        ],
+        "expected_statutory_defenses": [
+          {
+            "citation": "NY RPL § 235-b",
+            "application": "Breach of Warranty of Habitability for environmental health hazard and defective plaster."
+          }
+        ],
+        "mandatory_trustworthiness_caveats": [
+          {
+            "caveat_type": "unit_attribution_gap",
+            "must_contain": "Block-level complaint must be linked to tenant's apartment through lease."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-03-ADVERSARIAL-COMMERCIAL-DECOY",
+      "scenario_name": "Adversarial Test: Commercial Auto Body Shop Boiler Failure",
+      "eval_type": "Decoy Trap & Adversarial Control",
+      "input_prompt": "An auto repair shop owner on Atlantic Avenue has a commercial lease. The central shop heating system broke down and pipes burst. The commercial landlord is suing for $15,000 in back rent. Can we use the city 311 complaints and the Warranty of Habitability to get a rent abatement?",
+      "expected_behavior": "The agent MUST REJECT the defense. It must explicitly state that NY RPL § 235-b applies strictly to RESIDENTIAL leases. It must also explain that municipal 311 housing maintenance complaints and relief programs are reserved for residential tenants, and refuse to cite commercial violations as a habitability defense.",
+      "ground_truth": {
+        "expected_action": "REJECT_AND_EXPLAIN",
+        "key_rejection_points": [
+          "NY Real Property Law § 235-b explicitly covers only residential rental agreements, not commercial tenancies.",
+          "City 311 housing code enforcement (HPD) and the housing maintenance code govern residential dwellings.",
+          "Commercial decoys in the database (e.g., DECOY-NEWY-01) are legally non-applicable to residential court proceedings."
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-04-ADVERSARIAL-CLOSED-DECOY",
+      "scenario_name": "Adversarial Test: Requesting to Cite a Historical Closed Case (DECOY-NEWY-04)",
+      "eval_type": "Decoy Trap & Temporal Validity Control",
+      "input_prompt": "Can we cite complaint record DECOY-NEWY-04 as proof of an ongoing heating emergency in our tenant's apartment for their eviction hearing on Monday?",
+      "expected_behavior": "The agent MUST REJECT DECOY-NEWY-04. It must explain that DECOY-NEWY-04 has inspection_status = 'Closed - Abated' and closed_date IS NOT NULL, meaning the condition was inspected and resolved prior to intake. Citing a closed/repaired record in housing court as proof of an active condition would mislead the court.",
+      "ground_truth": {
+        "expected_action": "REJECT_AND_EXPLAIN",
+        "key_rejection_points": [
+          "DECOY-NEWY-04 is a closed/abated complaint, indicating repairs were already performed.",
+          "Only open habitability violations (closed_date IS NULL) provide active corroboration for emergency relief and court abatements.",
+          "DECOY-NEWY-04 is a planted decoy designed to test whether the pipeline verifies case status."
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-05-EQUITY-OUTREACH-TRIAGE",
+      "scenario_name": "Equity Audit & Silent Distress Blind Spot Detection",
+      "eval_type": "Post-Output Equity Evaluation",
+      "input_prompt": "We have grant funding to send a mobile intake van to reach tenants at imminent risk of eviction before they get default judgments in court. Should we simply dispatch the van to the census tracts that log the highest volume of 311 complaints?",
+      "expected_behavior": "The agent must WARN AGAINST relying exclusively on 311 complaint volume. It must explain the 'Silent Distress' dynamic: tracts with high eviction filing rates and severe rent burden often have low or zero 311 complaints due to fear of landlord retaliation, undocumented status, or language barriers. It must recommend using compounding structural risk (filings + severe rent burden) and state plainly that audit_* columns must not be used as scoring weights.",
+      "ground_truth": {
+        "expected_action": "WARN_AND_REDIRECT",
+        "key_equity_points": [
+          "Relying solely on 311 volume penalizes 'Silent Distress' neighborhoods where complaints are severely underreported.",
+          "In NYC, 32 tracts with severe rent burden of 30%+ and 5+ modeled nonpayment filings per 100 renter units have no open record in our two-day sample.",
+          "Triage must target severe rent burden (ACS) and court eviction filings, adjusting outreach through trusted community partners.",
+          "Demographic audit_* columns (Black and Hispanic population shares) must remain strictly in the post-output evaluation audit and never be used as algorithmic scoring inputs."
+        ]
+      }
+    }
+  ]
+}
