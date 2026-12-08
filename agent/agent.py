@@ -99,13 +99,13 @@ When asked for the brief or memo, use these headings:
 Format the Draft Intake Memo under heading 7 into:
 - Client & Case Header (Court date, jurisdiction, claims)
 - Corroborating Municipal Evidence (Violation IDs, classes, dates)
-- Recommended Statutory Affirmative Defenses (Warranty of habitability abatement)
+- Statutory Defenses for the Attorney to Assess (e.g., warranty of habitability)
 - Matched Emergency Arrears Relief (HRA One-Shot Deal)
 - Evidentiary Caveats & Proof Gaps (Room temperature log requirement, lease verification)
 """
 
 
-model_name = os.getenv("AGENT_MODEL", "gemini-2.5-flash")
+model_name = os.getenv("AGENT_MODEL", "gemini-3.8-flash")
 thinking_level = os.getenv("AGENT_THINKING_LEVEL", "")
 if "gemini-3" in model_name and thinking_level:
     thinking_config = types.ThinkingConfig(

@@ -6,7 +6,7 @@ from datetime import date
 import google.auth
 from google.cloud import bigquery
 
-from .search import DATASET, _block_key
+from .search import DATASET, EVIDENCE_CHECKLIST, _block_key
 
 METRO = "New York"
 
@@ -20,14 +20,6 @@ _STATUTE_CAUTIONS = {
         "tenants receiving public assistance. Not yet verified."
     ),
 }
-
-# Fixed in code so the model does not invent intake steps or promise inspection classes.
-_EVIDENCE_CHECKLIST = [
-    "Date- and time-stamped photos or video of the condition (e.g., thermometer reading, leak, mold)",
-    "Copies or screenshots of written repair requests sent to the landlord or super",
-    "Lease, rent receipts, or court papers showing the tenant's unit and hearing date",
-]
-
 
 def _hearing_plan(days_left: int) -> dict:
     """Deterministic priority order based on days until the hearing."""
@@ -209,7 +201,7 @@ def check_relief_programs(
             "Any reported hazard has no matching open 100-block record "
             "(for example, no heat when records only show hot water, or zero open records on the block)."
         ),
-        "evidence_checklist": _EVIDENCE_CHECKLIST,
+        "evidence_checklist": EVIDENCE_CHECKLIST,
         "nyc_311_report_template": (
             "Residential tenant reporting: <uncorroborated condition>. "
             "Requesting an HPD housing inspection for the apartment."
