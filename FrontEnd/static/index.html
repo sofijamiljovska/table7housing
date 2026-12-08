@@ -48,7 +48,7 @@
 </head>
 <body class="h-full flex flex-col font-sans text-slate-800 antialiased select-none">
   <div role="note" style="background:#fde68a;color:#451a03;padding:6px 12px;font-size:13px;font-weight:700;text-align:center;flex:none">
-    DESIGN MOCKUP: not connected to the agent. Tenants, briefs and chat answers are scripted samples; some record numbers and findings are not real.
+    PROTOTYPE with made-up tenants. Records, programs, memo and chat come from the live agent. Not legal advice.
   </div>
 
   <!-- ================================================================= -->
@@ -311,7 +311,7 @@
         <div>
           <p class="text-slate-400 font-medium">Income & Poverty Screen</p>
           <p id="ribbonIncome" class="font-bold text-slate-800 mt-0.5 text-xs">$38,000 / yr (3 pers)</p>
-          <p class="text-[11px] text-emerald-700 font-medium">&le; 200% FPL ($53,300 Cap)</p>
+          <p class="text-[11px] text-emerald-700 font-medium">Income screen: see relief programs in the brief</p>
         </div>
         <div>
           <p class="text-slate-400 font-medium">Rent Arrears / Claims</p>
@@ -353,7 +353,7 @@
             <div>
               <h3 class="text-base font-bold text-slate-900">Case Open — Ready for Agent Research</h3>
               <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                This intake is queued for legal review. Run the AI Agent pipeline to query the 12 BigQuery municipal tables, match verified Class C violations on the 100-block, filter commercial/closed decoys, and assemble the 7-Part Stabilization Brief.
+                This intake is queued for legal review. Run the agent to search open city records on the 100-block, leave out commercial and closed records, and draft the brief. It takes about a minute.
               </p>
             </div>
             <button id="emptyStateRunBtn" class="inline-flex items-center space-x-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg shadow-xs transition">
@@ -381,9 +381,9 @@
                 <div class="flex items-center justify-between">
                   <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>1. Corroborating Class C Records</span>
+                    <span>1. Open Records on the Block</span>
                   </h4>
-                  <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Admissible</span>
+                  <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">For attorney review</span>
                 </div>
                 <div id="corroboratingList" class="space-y-2">
                   <!-- Populated by JS -->
@@ -472,7 +472,7 @@
               Statutory Habitability Defenses
             </button>
             <button class="quick-prompt px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium transition">
-              Draft OSC Affirmation Defense
+              What can the record not prove?
             </button>
           </div>
 
@@ -1138,7 +1138,7 @@
 
       const runIcon = detailRunAgentBtn.querySelector("i");
       if (runIcon) runIcon.className = "ph-bold ph-spinner animate-spin";
-      detailRunAgentBtnText.textContent = "Querying BigQuery...";
+      detailRunAgentBtnText.textContent = "Agent working (about 1 min)...";
 
       const emptyIcon = emptyStateRunBtn.querySelector("i");
       if (emptyIcon) emptyIcon.className = "ph-bold ph-spinner animate-spin";
@@ -1234,9 +1234,9 @@
             </div>
             <p class="text-xs text-slate-800 mt-1">${r.description || r.complaint_narrative}</p>
           </div>
-          <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ml-2">Verified</span>
+          <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ml-2">Open record</span>
         </div>
-      `).join("");
+      `).join("") || '<p class="text-xs text-slate-500">No open city record on this block.</p>';
 
       // 2. Excluded Records
       const exclContainer = document.getElementById("excludedList");
@@ -1315,9 +1315,11 @@
               ? "bg-slate-900 text-white rounded-br-none shadow-xs" 
               : "bg-white text-slate-800 border border-slate-200 rounded-bl-none shadow-xs"
           }">
-            ${m.text}
           </div>
         `;
+        // Plain text only: messages come from the user and the model.
+        msgDiv.firstElementChild.textContent = m.text;
+        msgDiv.firstElementChild.classList.add("whitespace-pre-wrap");
         chatMessagesContainer.appendChild(msgDiv);
       });
       chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;

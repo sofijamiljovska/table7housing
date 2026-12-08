@@ -15,7 +15,7 @@ import re
 import sys
 from datetime import datetime, date, timedelta
 from http import HTTPStatus
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 # Ensure local imports work reliably
@@ -23,9 +23,8 @@ repo_root = os.path.dirname(os.path.abspath(__file__))
 if repo_root not in sys.path:
     sys.path.insert(0, repo_root)
 
-from agent.sanitizer import coarsen_address
-from agent.pipeline import generate_case_brief
-from agent.navigator_chat import generate_navigator_response
+from sanitizer import coarsen_address
+import live
 
 # Seeded Cases matching Team 107 Washington Heights & NYC Metro scenarios
 CASES = [
@@ -178,17 +177,11 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
         self.wfile.write(body)
 
     def do_OPTIONS(self):
         self.send_response(HTTPStatus.NO_CONTENT)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
     def do_GET(self):
@@ -321,19 +314,11 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 self._send_json({"error": "Case not found"}, status=HTTPStatus.NOT_FOUND)
                 return
 
-            # Execute pipeline to generate verified 7-part Tenant Stabilization Brief
-            brief = generate_case_brief(case)
+            # Real tools and agent: see live.py
+            brief, greeting = live.research(case)
             case["has_agent_run"] = True
             case["agent_brief"] = brief
-            
-            if not case.get("chat_history"):
-                block = case.get("block_address")
-                case["chat_history"] = [
-                    {
-                        "role": "assistant",
-                        "text": f"Agent research complete for {block}. I corroborated 4 open Class C violations and screened eligibility for the NYC HRA Emergency One-Shot Deal. How would you like to prepare for the supervising attorney?"
-                    }
-                ]
+            case["chat_history"] = [{"role": "assistant", "text": greeting}]
             self._send_json(case)
             return
 
@@ -355,8 +340,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 "text": user_msg
             })
 
-            # Grounded legal aid response using case context, violations, and statutory standards
-            ai_reply = generate_navigator_response(case, user_msg)
+            ai_reply = live.chat(case, user_msg)
 
             case["chat_history"].append({
                 "role": "assistant",
@@ -385,13 +369,13 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
         self._send_json({"error": "Endpoint not found"}, status=HTTPStatus.NOT_FOUND)
 
 
-def run_server(port=8000):
-    server_address = ("", port)
-    httpd = HTTPServer(server_address, NavigatorRequestHandler)
+def run_server(port=8770):
+    server_address = ("127.0.0.1", port)
+    httpd = ThreadingHTTPServer(server_address, NavigatorRequestHandler)
     print(f"🚀 Paralegal Navigator Console running at http://localhost:{port}")
     httpd.serve_forever()
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8000))
+    port = int(os.environ.get("PORT", 8770))
     run_server(port)
