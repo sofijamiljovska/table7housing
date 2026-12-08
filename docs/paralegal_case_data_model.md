@@ -1,29 +1,38 @@
-# Paralegal 311 Case-Tracking Data Model
+# Paralegal 311 Case-Tracking Data Model (Snowflake Unified PoC)
 
 **Project:** Affordable Housing Stability & Eviction Prevention Navigator (`A4I2026-challenge-housing`)  
-**Scope:** Transactional (OLTP) schema design, Entity-Relationship (ER) specification, and external AI agent integration contract for legal-aid paralegals tracking, assigning, and responding to tenant intake cases.
+**Scope:** Hackathon PoC unified data model, schema specification, and AI agent integration contract running **100% on Snowflake**. Covers both operational case tracking (OLTP-lite) and housing/311 analytical data (OLAP) in a single Snowflake database.
 
 ---
 
-## 1. System Boundary & Workflow
-
-Our system is the **Paralegal Case-Management & Intake Portal** (transactional OLTP store — e.g., Cloud SQL PostgreSQL, AlloyDB, or Firestore). We do **not** own the external AI agent or the BigQuery analytical warehouse (`a4i_housing`).
+## 1. Database
 
 ```text
-Tenant Intake ──► [Our Case Store] ──(sanitized payload)──► [External AI Agent] ──► BigQuery / Big Data
-                         ▲                                           │
-                         └────(priority, guidance, citations, tasks)─┘
-                                             │
-                                             ▼
-                                   Paralegal Review & Response
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                              SNOWFLAKE (A4I_HOUSING)                                   │
+│                                                                                        │
+│   ┌─────────────────────────────────────┐    ┌─────────────────────────────────────┐   │
+│   │        SCHEMA: CASE_MGMT            │    │       SCHEMA: MUNICIPAL_DATA        │   │
+│   │        (Operational Web Data)       │    │       (Open Data & Analytics)       │   │
+│   │                                     │    │                                     │   │
+│   │  • PARALEGALS                       │    │  • MUNICIPAL_311_COMPLAINTS         │   │
+│   │  • BUILDING_OWNERS                  │    │  • BUILDINGS_REGISTRY               │   │
+│   │  • CASES                            │    │  • HOUSING_COURT_CALENDAR           │   │
+│   │  • CASE_OCCUPANTS (PII)             │    │  • ACS_TRACT_TENURE                 │   │
+│   │  • CASE_COMPLAINT_REASONS           │    │  • RELIEF_PROGRAMS                  │   │
+│   │  • CASE_NOTES                       │    │                                     │   │
+│   │  • AGENT_RESEARCH_RUNS              │    │                                     │   │
+│   │  • AGENT_GUIDANCE_REPORTS           │    │                                     │   │
+│   │  • CASE_ACTION_ITEMS                │    │                                     │   │
+│   └──────────────────▲──────────────────┘    └──────────────────┬──────────────────┘   │
+│                      │ Read / Write                             │ Read Only            │
+└──────────────────────┼──────────────────────────────────────────┼──────────────────────┘
+                       │                                          │
+       ┌───────────────┴───────────────┐          ┌───────────────┴───────────────┐
+       │     Paralegal Web Console     │          │    AI Research Agent Worker   │
+       │ (Streamlit in Snowflake / App)│          │  (Python ADK / Cortex / REST) │
+       └───────────────────────────────┘          └───────────────────────────────┘
 ```
-
-### Ownership & Governance Boundaries
-
-| Layer | Owner | Responsibilities | Data / Privacy Rule |
-|---|---|---|---|
-| **Paralegal Case Store (this schema)** | **Our team** | Intake capture, case lifecycle, paralegal assignments, unit-level PII (`case_occupants`, `building_owners`, exact `unit_number`, `street_address`), async agent run tracking, guidance storage, priority management, and paralegal action items. | Unit-level PII stays strictly inside our operational store. Only sanitized, block-level payloads are dispatched to the external AI agent. |
-| **External AI Agent + BigQuery** | **External team** | Receives sanitized intake payload, resolves building/property attributes (`buildings`, tract/parcel context) from BigQuery (`a4i_housing`) and other big-data sources, determines recommended priority, and returns structured guidance, corroborating findings, legal references, relief options, and suggested tasks. | Treated as an asynchronous external service via a versioned JSON contract (`agent_research_runs` / `agent_guidance_reports`). Building entities live in BigQuery; our relational schema has zero hard dependencies on BigQuery internal table/column schemas. |
 
 ---
 
@@ -34,7 +43,7 @@ erDiagram
     PARALEGALS ||--o{ CASES : "assigned_paralegal_id (primary)"
     PARALEGALS ||--o{ CASE_ASSIGNMENTS : "assigned_to / assigned_by"
     PARALEGALS ||--o{ CASE_NOTES : "authored_by"
-    PARALEGALS ||--o{ AGENT_RESEARCH_RUNS : "triggered_by (optional)"
+    PARALEGALS ||--o{ AGENT_RESEARCH_RUNS : "triggered_by"
     PARALEGALS ||--o{ AGENT_GUIDANCE_REPORTS : "reviewed_by"
     PARALEGALS ||--o{ CASE_ACTION_ITEMS : "assigned_to"
 
@@ -53,543 +62,464 @@ erDiagram
     AGENT_GUIDANCE_REPORTS ||--o{ CASE_ACTION_ITEMS : "suggests"
 
     PARALEGALS {
-        uuid paralegal_id PK
-        string email UK
-        string full_name
-        string role
-        string metro_area
+        varchar paralegal_id PK
+        varchar email UK
+        varchar full_name
+        varchar role
+        varchar metro_area
         boolean is_active
-        int max_active_caseload
-        timestamp created_at
-    }
-
-    BUILDING_OWNERS {
-        uuid owner_id PK
-        string owner_type
-        string legal_name
-        string management_company
-        string contact_phone
-        string contact_email
-        string mailing_address
-        timestamp created_at
-        timestamp updated_at
+        number max_active_caseload
+        timestamp_tz created_at
     }
 
     CASES {
-        uuid case_id PK
-        string case_number UK
-        uuid owner_id FK
-        uuid assigned_paralegal_id FK
-        uuid latest_research_run_id FK
-        string bq_building_id
-        string street_address
-        string block_address
-        string city
-        string state_code
-        string postal_code
-        string metro_area
-        string unit_number
-        string case_status
-        string research_status
-        string priority
-        string priority_source
-        text priority_rationale
+        varchar case_id PK
+        varchar case_number UK
+        varchar owner_id FK
+        varchar assigned_paralegal_id FK
+        varchar latest_research_run_id FK
+        varchar building_id
+        varchar street_address
+        varchar block_address
+        varchar city
+        varchar state_code
+        varchar postal_code
+        varchar metro_area
+        varchar unit_number
+        varchar case_status
+        varchar research_status
+        varchar priority
+        varchar priority_source
+        varchar priority_rationale
         date intake_date
-        datetime court_date
-        string court_case_number
-        string court_name_and_room
-        string notice_type
-        decimal monthly_rent_usd
-        decimal rent_arrears_usd
-        int months_in_arrears
+        timestamp_tz court_date
+        varchar court_case_number
+        varchar court_name_and_room
+        varchar notice_type
+        number monthly_rent_usd
+        number rent_arrears_usd
+        number months_in_arrears
         boolean rent_escrow_eligible
-        string lease_type
-        text intake_summary_text
-        int version
-        timestamp created_at
-        timestamp updated_at
-        timestamp closed_at
+        varchar lease_type
+        varchar intake_summary_text
+        number version
+        timestamp_tz created_at
+        timestamp_tz updated_at
+        timestamp_tz closed_at
     }
 
     CASE_ASSIGNMENTS {
-        uuid assignment_id PK
-        uuid case_id FK
-        uuid paralegal_id FK
-        uuid assigned_by_paralegal_id FK
-        string handoff_reason
-        timestamp assigned_at
-        timestamp unassigned_at
+        varchar assignment_id PK
+        varchar case_id FK
+        varchar paralegal_id FK
+        varchar assigned_by_paralegal_id FK
+        varchar handoff_reason
+        timestamp_tz assigned_at
+        timestamp_tz unassigned_at
     }
 
     CASE_OCCUPANTS {
-        uuid occupant_id PK
-        uuid case_id FK
-        string full_name
-        string role_in_household
+        varchar occupant_id PK
+        varchar case_id FK
+        varchar full_name
+        varchar role_in_household
         boolean is_leaseholder
         boolean is_minor
         boolean has_vulnerability_flag
-        string preferred_language
-        string phone
-        string email
-        timestamp created_at
+        varchar preferred_language
+        varchar phone
+        varchar email
+        timestamp_tz created_at
     }
 
     LEGAL_COMPLAINT_REASONS {
-        string reason_code PK
-        string display_name
-        string legal_category
-        string default_severity
+        varchar reason_code PK
+        varchar display_name
+        varchar legal_category
+        varchar default_severity
         boolean unlocks_habitability_defense
-        text description
+        varchar description
     }
 
     CASE_COMPLAINT_REASONS {
-        uuid case_id PK, FK
-        string reason_code PK, FK
+        varchar case_id PK, FK
+        varchar reason_code PK, FK
         date first_observed_date
         boolean is_ongoing
-        text condition_details
+        varchar condition_details
     }
 
     CASE_NOTES {
-        uuid note_id PK
-        uuid case_id FK
-        uuid author_paralegal_id FK
-        string note_type
-        text body
-        timestamp created_at
+        varchar note_id PK
+        varchar case_id FK
+        varchar author_paralegal_id FK
+        varchar note_type
+        varchar body
+        timestamp_tz created_at
     }
 
     AGENT_RESEARCH_RUNS {
-        uuid run_id PK
-        uuid case_id FK
-        uuid triggered_by_paralegal_id FK
-        string trigger_type
-        string external_job_id
-        string agent_version
-        string status
-        json sanitized_request_payload
-        text error_message
-        timestamp created_at
-        timestamp started_at
-        timestamp completed_at
+        varchar run_id PK
+        varchar case_id FK
+        varchar triggered_by_paralegal_id FK
+        varchar trigger_type
+        varchar external_job_id
+        varchar agent_version
+        varchar status
+        variant sanitized_request_payload
+        varchar error_message
+        timestamp_tz created_at
+        timestamp_tz started_at
+        timestamp_tz completed_at
     }
 
     AGENT_GUIDANCE_REPORTS {
-        uuid report_id PK
-        uuid run_id FK, UK
-        uuid case_id FK
+        varchar report_id PK
+        varchar run_id FK, UK
+        varchar case_id FK
         boolean is_latest
-        string recommended_priority
-        text priority_rationale
-        text executive_summary
-        text guidance_markdown
-        text evidentiary_caveats
-        json corroborated_findings
-        json legal_references
-        json relief_options
-        json neighborhood_context
-        string review_status
-        uuid reviewed_by_paralegal_id FK
-        timestamp reviewed_at
-        text review_notes
-        timestamp created_at
+        varchar recommended_priority
+        varchar priority_rationale
+        varchar executive_summary
+        varchar guidance_markdown
+        varchar evidentiary_caveats
+        variant corroborated_findings
+        variant legal_references
+        variant relief_options
+        variant neighborhood_context
+        varchar review_status
+        varchar reviewed_by_paralegal_id FK
+        timestamp_tz reviewed_at
+        varchar review_notes
+        timestamp_tz created_at
     }
 
     CASE_ACTION_ITEMS {
-        uuid action_item_id PK
-        uuid case_id FK
-        uuid source_report_id FK
-        uuid assigned_paralegal_id FK
-        string source
-        string category
-        string title
-        text details
-        string status
+        varchar action_item_id PK
+        varchar case_id FK
+        varchar source_report_id FK
+        varchar assigned_paralegal_id FK
+        varchar source
+        varchar category
+        varchar title
+        varchar details
+        varchar status
         date due_date
-        timestamp completed_at
-        timestamp created_at
+        timestamp_tz completed_at
+        timestamp_tz created_at
     }
 ```
 
 ---
 
-## 3. Core Operational Entities
+## 3. Snowflake DDL Specification (`CASE_MGMT` Schema)
 
-### 3.1 `paralegals`
-Legal-aid staff users who own, triage, and respond to intake cases.
+> [!NOTE]
+> In Snowflake, `PRIMARY KEY` and `FOREIGN KEY` constraints are **informational (NOT ENFORCED)**. For a hackathon PoC, we declare them for documentation, BI clarity, and optimizer hints, while business logic and transactional integrity are enforced by clean application-layer writes or `MERGE` statements.
 
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `paralegal_id` | `UUID` | No | **PK** |
-| `email` | `VARCHAR(255)` | No | **UNIQUE**; login / identity key |
-| `full_name` | `VARCHAR(150)` | No | Staff display name |
-| `role` | `VARCHAR(32)` | No | Enum: `paralegal`, `supervising_attorney`, `intake_coordinator` |
-| `metro_area` | `VARCHAR(64)` | No | Scopes staff queue to metro (e.g., `San Francisco`, `Chicago`, `New York`, `Austin`, `Baton Rouge`, `Cincinnati`) |
-| `is_active` | `BOOLEAN` | No | Default `TRUE`; soft-disable prevents new assignments |
-| `max_active_caseload` | `INTEGER` | Yes | Optional workload guardrail for intake routing |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
+```sql
+CREATE DATABASE IF NOT EXISTS A4I_HOUSING;
+CREATE SCHEMA IF NOT EXISTS A4I_HOUSING.CASE_MGMT;
+USE SCHEMA A4I_HOUSING.CASE_MGMT;
 
-**Indexes:** `(metro_area, is_active)` for active-staff assignment pickers.
+-- 3.1 Paralegals Staff Table
+CREATE TABLE IF NOT EXISTS paralegals (
+    paralegal_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    full_name VARCHAR(150) NOT NULL,
+    role VARCHAR(32) NOT NULL, -- 'paralegal', 'supervising_attorney', 'intake_coordinator'
+    metro_area VARCHAR(64) NOT NULL, -- 'New York', 'San Francisco', 'Chicago'
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    max_active_caseload NUMBER(4,0) DEFAULT 25,
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
 
----
+-- 3.2 Normalized Landlords & Property Owners
+CREATE TABLE IF NOT EXISTS building_owners (
+    owner_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    owner_type VARCHAR(32) NOT NULL, -- 'individual', 'llc_corporation', 'public_housing_authority'
+    legal_name VARCHAR(255) NOT NULL,
+    management_company VARCHAR(255),
+    contact_phone VARCHAR(32),
+    contact_email VARCHAR(255),
+    mailing_address VARCHAR(500),
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    updated_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
 
-### 3.2 `building_owners`
-Normalized landlord, LLC, or property management entity associated with one or more cases. Normalizing owners allows paralegals to spot repeat-offender landlords across multiple cases.
+-- 3.3 Core Cases Table
+CREATE TABLE IF NOT EXISTS cases (
+    case_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    case_number VARCHAR(32) NOT NULL UNIQUE, -- e.g. 'NYC-2026-00107'
+    owner_id VARCHAR(36) REFERENCES building_owners(owner_id),
+    assigned_paralegal_id VARCHAR(36) REFERENCES paralegals(paralegal_id),
+    latest_research_run_id VARCHAR(36),
+    building_id VARCHAR(128), -- links to MUNICIPAL_DATA.BUILDINGS_REGISTRY
+    street_address VARCHAR(255) NOT NULL, -- PII kept in CASE_MGMT
+    block_address VARCHAR(255) NOT NULL,  -- Coarsened 100-block (e.g. '1300 Block St Nicholas Ave')
+    city VARCHAR(100) NOT NULL,
+    state_code VARCHAR(2) NOT NULL,
+    postal_code VARCHAR(10),
+    metro_area VARCHAR(64) NOT NULL,
+    unit_number VARCHAR(32) NOT NULL,
+    case_status VARCHAR(32) NOT NULL DEFAULT 'new_intake',
+    research_status VARCHAR(24) NOT NULL DEFAULT 'pending', -- 'pending', 'in_progress', 'guidance_ready', 'failed', 'stale'
+    priority VARCHAR(16) NOT NULL DEFAULT 'medium',          -- 'critical', 'high', 'medium', 'low'
+    priority_source VARCHAR(24) NOT NULL DEFAULT 'intake_default', -- 'intake_default', 'ai_agent', 'paralegal_override'
+    priority_rationale VARCHAR(1000),
+    intake_date DATE NOT NULL DEFAULT CURRENT_DATE(),
+    court_date TIMESTAMP_TZ,
+    court_case_number VARCHAR(64),
+    court_name_and_room VARCHAR(150),
+    notice_type VARCHAR(48), -- '3_day_nonpayment', '14_day_nonpayment', 'holdover_no_fault', etc.
+    monthly_rent_usd NUMBER(10,2),
+    rent_arrears_usd NUMBER(10,2),
+    months_in_arrears NUMBER(4,0),
+    rent_escrow_eligible BOOLEAN DEFAULT FALSE,
+    lease_type VARCHAR(32),
+    intake_summary_text VARCHAR(4000) NOT NULL,
+    version NUMBER(10,0) NOT NULL DEFAULT 1, -- Optimistic concurrency counter
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    updated_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    closed_at TIMESTAMP_TZ
+);
 
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `owner_id` | `UUID` | No | **PK** |
-| `owner_type` | `VARCHAR(32)` | No | Enum: `individual`, `llc_corporation`, `public_housing_authority`, `nonprofit`, `unknown` |
-| `legal_name` | `VARCHAR(255)` | No | Individual or corporate legal name on lease / property record |
-| `management_company` | `VARCHAR(255)` | Yes | Third-party property manager, if distinct from owner |
-| `contact_phone` | `VARCHAR(32)` | Yes | Landlord or management contact number |
-| `contact_email` | `VARCHAR(255)` | Yes | Landlord or management email |
-| `mailing_address` | `VARCHAR(500)` | Yes | Notice/service mailing address |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-| `updated_at` | `TIMESTAMPTZ` | No | Updated on modification |
+-- 3.4 Case Assignments History
+CREATE TABLE IF NOT EXISTS case_assignments (
+    assignment_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    case_id VARCHAR(36) NOT NULL REFERENCES cases(case_id),
+    paralegal_id VARCHAR(36) NOT NULL REFERENCES paralegals(paralegal_id),
+    assigned_by_paralegal_id VARCHAR(36) REFERENCES paralegals(paralegal_id),
+    handoff_reason VARCHAR(255),
+    assigned_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    unassigned_at TIMESTAMP_TZ
+);
 
-**Indexes:** `(legal_name)` for landlord lookup and repeat-case detection.
+-- 3.5 Household Occupants (PII)
+CREATE TABLE IF NOT EXISTS case_occupants (
+    occupant_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    case_id VARCHAR(36) NOT NULL REFERENCES cases(case_id),
+    full_name VARCHAR(150) NOT NULL,
+    role_in_household VARCHAR(32) NOT NULL DEFAULT 'primary_tenant',
+    is_leaseholder BOOLEAN NOT NULL DEFAULT FALSE,
+    is_minor BOOLEAN NOT NULL DEFAULT FALSE,
+    has_vulnerability_flag BOOLEAN NOT NULL DEFAULT FALSE,
+    preferred_language VARCHAR(64) DEFAULT 'English',
+    phone VARCHAR(32),
+    email VARCHAR(255),
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
 
----
+-- 3.6 Legal Habitability Taxonomy & Join Table
+CREATE TABLE IF NOT EXISTS legal_complaint_reasons (
+    reason_code VARCHAR(48) PRIMARY KEY,
+    display_name VARCHAR(120) NOT NULL,
+    legal_category VARCHAR(48) NOT NULL,
+    default_severity VARCHAR(16) NOT NULL,
+    unlocks_habitability_defense BOOLEAN NOT NULL DEFAULT TRUE,
+    description VARCHAR(1000) NOT NULL
+);
 
-### 3.3 `cases`
-Core unit-level legal-aid intake record tracked by a primary paralegal and enriched by the external AI agent. Building/property reference data comes from BigQuery (`a4i_housing`), while unit-level and exact street address PII remain internal to this table.
+CREATE TABLE IF NOT EXISTS case_complaint_reasons (
+    case_id VARCHAR(36) NOT NULL REFERENCES cases(case_id),
+    reason_code VARCHAR(48) NOT NULL REFERENCES legal_complaint_reasons(reason_code),
+    first_observed_date DATE,
+    is_ongoing BOOLEAN NOT NULL DEFAULT TRUE,
+    condition_details VARCHAR(2000),
+    PRIMARY KEY (case_id, reason_code)
+);
 
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `case_id` | `UUID` | No | **PK** |
-| `case_number` | `VARCHAR(32)` | No | **UNIQUE** human-readable ID (e.g., `SF-2026-00412`) |
-| `owner_id` | `UUID` | Yes | **FK** → `building_owners.owner_id` (nullable if owner is unknown at walk-in intake) |
-| `assigned_paralegal_id` | `UUID` | Yes | **FK** → `paralegals.paralegal_id` (single primary assignee; nullable during initial intake) |
-| `latest_research_run_id` | `UUID` | Yes | **FK** → `agent_research_runs.run_id` (quick pointer to most recent AI research run) |
-| `bq_building_id` | `VARCHAR(128)` | Yes | External building/property identifier from BigQuery `a4i_housing` (no local FK) |
-| `street_address` | `VARCHAR(255)` | No | Exact building street address (kept internal; not dispatched to external research agent) |
-| `block_address` | `VARCHAR(255)` | No | 100-block coarsened address (e.g., `400 Block Market St`) safe to send to external AI agent |
-| `city` | `VARCHAR(100)` | No | Municipality name |
-| `state_code` | `CHAR(2)` | No | Two-letter USPS state code |
-| `postal_code` | `VARCHAR(10)` | Yes | 5-digit or ZIP+4 |
-| `metro_area` | `VARCHAR(64)` | No | Target metropolitan area |
-| `unit_number` | `VARCHAR(32)` | No | Apartment / unit identifier (e.g., `Apt 3B`; kept internal) |
-| `case_status` | `VARCHAR(32)` | No | Controlled lifecycle enum (see Section 5) |
-| `research_status` | `VARCHAR(24)` | No | Enum: `pending`, `in_progress`, `guidance_ready`, `failed`, `stale` |
-| `priority` | `VARCHAR(16)` | No | Enum: `critical`, `high`, `medium`, `low` (effective active priority) |
-| `priority_source` | `VARCHAR(24)` | No | Enum: `intake_default`, `ai_agent`, `paralegal_override` |
-| `priority_rationale` | `TEXT` | Yes | Concise explanation for the active priority (written by AI agent or paralegal override) |
-| `intake_date` | `DATE` | No | Date tenant arrived or inquiry opened |
-| `court_date` | `TIMESTAMPTZ` | Yes | Next scheduled housing court hearing date/time |
-| `court_case_number` | `VARCHAR(64)` | Yes | Official civil/housing court docket number |
-| `court_name_and_room` | `VARCHAR(150)` | Yes | Courthouse and department/room |
-| `notice_type` | `VARCHAR(48)` | Yes | Enum: `3_day_nonpayment`, `14_day_nonpayment`, `holdover_no_fault`, `nuisance_cure_or_quit`, `summons_unlawful_detainer`, `none_preemptive` |
-| `monthly_rent_usd` | `NUMERIC(10,2)` | Yes | Contract monthly rent (`>= 0`) |
-| `rent_arrears_usd` | `NUMERIC(10,2)` | Yes | Total claimed or verified back rent (`>= 0`) |
-| `months_in_arrears` | `INTEGER` | Yes | Number of unpaid rent months (`>= 0`) |
-| `rent_escrow_eligible` | `BOOLEAN` | Yes | Paralegal/attorney assessment of statutory rent-escrow eligibility |
-| `lease_type` | `VARCHAR(32)` | Yes | Enum: `fixed_term`, `month_to_month`, `subsidized_voucher`, `rent_controlled`, `informal_oral` |
-| `intake_summary_text` | `TEXT` | No | Free-form initial intake narrative describing the tenant's crisis and conditions |
-| `version` | `INTEGER` | No | Default `1`; optimistic concurrency lock incremented on every update |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-| `updated_at` | `TIMESTAMPTZ` | No | Updated on every write |
-| `closed_at` | `TIMESTAMPTZ` | Yes | Populated when `case_status` enters `resolved` or `closed_withdrawn` |
+-- 3.7 Paralegal Case Notes
+CREATE TABLE IF NOT EXISTS case_notes (
+    note_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    case_id VARCHAR(36) NOT NULL REFERENCES cases(case_id),
+    author_paralegal_id VARCHAR(36) NOT NULL REFERENCES paralegals(paralegal_id),
+    note_type VARCHAR(32) NOT NULL DEFAULT 'general',
+    body VARCHAR(4000) NOT NULL,
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
 
-**Priority Override Rule:** When an AI agent run finishes and returns `recommended_priority`, our system updates `cases.priority`, `cases.priority_rationale`, and sets `priority_source = 'ai_agent'` **only if** `priority_source != 'paralegal_override'`. If a paralegal has manually overridden priority, the agent's recommendation is still saved on `agent_guidance_reports.recommended_priority` for review without clobbering the paralegal's decision.
+-- 3.8 AI Research Runs (Dispatched Jobs)
+CREATE TABLE IF NOT EXISTS agent_research_runs (
+    run_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    case_id VARCHAR(36) NOT NULL REFERENCES cases(case_id),
+    triggered_by_paralegal_id VARCHAR(36) REFERENCES paralegals(paralegal_id),
+    trigger_type VARCHAR(32) NOT NULL DEFAULT 'auto_on_intake',
+    external_job_id VARCHAR(128),
+    agent_version VARCHAR(64) DEFAULT 'v1.0-poc',
+    status VARCHAR(24) NOT NULL DEFAULT 'queued', -- 'queued', 'running', 'completed', 'failed'
+    sanitized_request_payload VARIANT NOT NULL,   -- Native Snowflake JSON VARIANT
+    error_message VARCHAR(2000),
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    started_at TIMESTAMP_TZ,
+    completed_at TIMESTAMP_TZ
+);
 
-**Indexes:**
-- `(assigned_paralegal_id, case_status, priority, court_date)` — paralegal active work queue.
-- `(case_status, research_status, priority, court_date)` — clinic-wide triage board.
-- `(bq_building_id)` — multi-unit hazard lookup for the same BigQuery building.
-- `(metro_area, block_address)` — block-level hazard grouping when `bq_building_id` is not yet linked.
-- `(owner_id)` — repeat-offender landlord lookup across cases.
+-- 3.9 AI Guidance Reports (Agent Results & Citations)
+CREATE TABLE IF NOT EXISTS agent_guidance_reports (
+    report_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    run_id VARCHAR(36) NOT NULL UNIQUE REFERENCES agent_research_runs(run_id),
+    case_id VARCHAR(36) NOT NULL REFERENCES cases(case_id),
+    is_latest BOOLEAN NOT NULL DEFAULT TRUE,
+    recommended_priority VARCHAR(16) NOT NULL,
+    priority_rationale VARCHAR(1000) NOT NULL,
+    executive_summary VARCHAR(2000) NOT NULL,
+    guidance_markdown VARCHAR(16777216) NOT NULL, -- Full memo text (up to 16MB in Snowflake)
+    evidentiary_caveats VARCHAR(2000) NOT NULL,
+    corroborated_findings VARIANT,               -- Array of 311 violation records + decoys
+    legal_references VARIANT,                    -- Array of statutory citations
+    relief_options VARIANT,                      -- Array of rental stabilization programs
+    neighborhood_context VARIANT,                -- Census tract & eviction stats
+    review_status VARCHAR(24) NOT NULL DEFAULT 'pending_review', -- 'pending_review', 'accepted', 'rejected'
+    reviewed_by_paralegal_id VARCHAR(36) REFERENCES paralegals(paralegal_id),
+    reviewed_at TIMESTAMP_TZ,
+    review_notes VARCHAR(2000),
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
 
----
-
-### 3.4 `case_assignments`
-Append-only audit log of primary paralegal assignments and handoffs.
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `assignment_id` | `UUID` | No | **PK** |
-| `case_id` | `UUID` | No | **FK** → `cases.case_id` |
-| `paralegal_id` | `UUID` | No | **FK** → `paralegals.paralegal_id` (assignee) |
-| `assigned_by_paralegal_id` | `UUID` | Yes | **FK** → `paralegals.paralegal_id` (assignor; null if auto-routed) |
-| `handoff_reason` | `VARCHAR(255)` | Yes | Reason for reassignment (e.g., `shift_handoff`, `language_match`, `caseload_balance`, `court_coverage`) |
-| `assigned_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-| `unassigned_at` | `TIMESTAMPTZ` | Yes | `NULL` for the single currently active assignment |
-
-**Invariant:** Partial unique index `UNIQUE (case_id) WHERE unassigned_at IS NULL`, synchronized with `cases.assigned_paralegal_id`.
-
----
-
-### 3.5 `case_occupants`
-Household members residing in the affected unit.
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `occupant_id` | `UUID` | No | **PK** |
-| `case_id` | `UUID` | No | **FK** → `cases.case_id` |
-| `full_name` | `VARCHAR(150)` | No | Occupant name (internal PII; never sent to external agent) |
-| `role_in_household` | `VARCHAR(32)` | No | Enum: `primary_tenant`, `co_tenant`, `minor_dependent`, `adult_dependent`, `subtenant` |
-| `is_leaseholder` | `BOOLEAN` | No | Default `FALSE` |
-| `is_minor` | `BOOLEAN` | No | Default `FALSE` |
-| `has_vulnerability_flag` | `BOOLEAN` | No | Default `FALSE` (e.g., elderly, disability, medical device requiring power) |
-| `preferred_language` | `VARCHAR(64)` | Yes | Language needed for intake, interpreter, or outreach |
-| `phone` | `VARCHAR(32)` | Yes | Direct phone |
-| `email` | `VARCHAR(255)` | Yes | Direct email |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-
-**Indexes:** `(case_id)`.
-
----
-
-### 3.6 `legal_complaint_reasons` & `case_complaint_reasons`
-Controlled vocabulary of legally recognized habitability and tenant-protection grounds, joined many-to-many to `cases`.
-
-#### `legal_complaint_reasons` (Reference Lookup)
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `reason_code` | `VARCHAR(48)` | No | **PK** |
-| `display_name` | `VARCHAR(120)` | No | Human-readable label |
-| `legal_category` | `VARCHAR(48)` | No | Enum: `implied_warranty_habitability`, `life_safety_code`, `anti_retaliation`, `unlawful_eviction_practice` |
-| `default_severity` | `VARCHAR(16)` | No | Enum: `emergency`, `urgent`, `standard` |
-| `unlocks_habitability_defense` | `BOOLEAN` | No | Whether corroboration supports statutory habitability / rent-escrow defenses |
-| `description` | `TEXT` | No | Legal scope and examples |
-
-#### Seed Taxonomy
-
-| `reason_code` | `display_name` | `legal_category` | `default_severity` | `unlocks_habitability_defense` |
-|---|---|---|---|---|
-| `NO_HEAT_HOT_WATER` | Lack of Heat or Hot Water | `implied_warranty_habitability` | `emergency` | `TRUE` |
-| `MOLD_WATER_INTRUSION` | Severe Mold or Active Water Intrusion | `implied_warranty_habitability` | `urgent` | `TRUE` |
-| `SEWAGE_PLUMBING` | Raw Sewage Backup or Plumbing Failure | `implied_warranty_habitability` | `emergency` | `TRUE` |
-| `ELECTRICAL_HAZARD` | Exposed Wiring / Electrical Arcing / Water on Panel | `life_safety_code` | `emergency` | `TRUE` |
-| `PEST_VERMIN` | Severe Rodent or Pest Infestation | `implied_warranty_habitability` | `urgent` | `TRUE` |
-| `STRUCTURAL_FIRE_SAFETY` | Structural Defect, Broken Locks, or Fire/Egress Hazard | `life_safety_code` | `emergency` | `TRUE` |
-| `RETALIATION_HARASSMENT` | Landlord Retaliation After Code Report | `anti_retaliation` | `urgent` | `FALSE` |
-| `UNLAWFUL_LOCKOUT_UTILITY_SHUTOFF` | Constructive Eviction / Illegal Lockout or Utility Shutoff | `unlawful_eviction_practice` | `emergency` | `TRUE` |
-
-#### `case_complaint_reasons` (Join Table)
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `case_id` | `UUID` | No | **PK, FK** → `cases.case_id` |
-| `reason_code` | `VARCHAR(48)` | No | **PK, FK** → `legal_complaint_reasons.reason_code` |
-| `first_observed_date` | `DATE` | Yes | When the tenant reports the hazard began |
-| `is_ongoing` | `BOOLEAN` | No | Default `TRUE` |
-| `condition_details` | `TEXT` | Yes | Free-form details for this specific legal ground |
-
----
-
-### 3.7 `case_notes`
-Append-only free-form text log for ongoing paralegal communications and work, separate from the initial `cases.intake_summary_text`.
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `note_id` | `UUID` | No | **PK** |
-| `case_id` | `UUID` | No | **FK** → `cases.case_id` |
-| `author_paralegal_id` | `UUID` | No | **FK** → `paralegals.paralegal_id` |
-| `note_type` | `VARCHAR(32)` | No | Enum: `intake`, `tenant_call`, `inspector_update`, `landlord_contact`, `court_prep`, `attorney_review`, `general` |
-| `body` | `TEXT` | No | Free-form text content |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-
-**Indexes:** `(case_id, created_at DESC)`.
-
----
-
-## 4. AI Agent Research & Paralegal Guidance Entities
-
-These three tables decouple our operational schema from the external AI agent and BigQuery while giving paralegals full visibility into agent execution, versioned guidance, and actionable follow-up tasks.
-
-### 4.1 `agent_research_runs`
-Tracks every asynchronous invocation of the external AI research agent for a case (auto-triggered on intake, retried on failure, or re-run when case facts change).
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `run_id` | `UUID` | No | **PK** |
-| `case_id` | `UUID` | No | **FK** → `cases.case_id` |
-| `triggered_by_paralegal_id` | `UUID` | Yes | **FK** → `paralegals.paralegal_id` (`NULL` when auto-triggered at intake) |
-| `trigger_type` | `VARCHAR(32)` | No | Enum: `auto_on_intake`, `manual_rerun`, `case_updated`, `retry` |
-| `external_job_id` | `VARCHAR(128)` | Yes | Correlation ID returned by the external AI agent service (e.g., ADK session ID / Cloud Run execution ID) |
-| `agent_version` | `VARCHAR(64)` | Yes | Model/agent version reported by the external service for auditability |
-| `status` | `VARCHAR(24)` | No | Enum: `queued`, `running`, `completed`, `failed`, `timed_out`, `superseded` |
-| `sanitized_request_payload` | `JSONB` | No | Exact PII-free payload dispatched to the external AI agent |
-| `error_message` | `TEXT` | Yes | Failure/timeout details when `status IN ('failed', 'timed_out')` |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-| `started_at` | `TIMESTAMPTZ` | Yes | Timestamp agent began processing |
-| `completed_at` | `TIMESTAMPTZ` | Yes | Timestamp agent returned results or failed |
-
-**Indexes:** `(case_id, created_at DESC)`, `(status)` for monitoring active/stuck runs.
-
----
-
-### 4.2 `agent_guidance_reports`
-Stores the structured research output, priority recommendation, citations, and paralegal guidance returned by a completed `agent_research_runs` execution.
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `report_id` | `UUID` | No | **PK** |
-| `run_id` | `UUID` | No | **FK, UNIQUE** → `agent_research_runs.run_id` |
-| `case_id` | `UUID` | No | **FK** → `cases.case_id` |
-| `is_latest` | `BOOLEAN` | No | Default `TRUE`; flipped to `FALSE` when a newer completed report arrives for the same case |
-| `recommended_priority` | `VARCHAR(16)` | No | Enum: `critical`, `high`, `medium`, `low` |
-| `priority_rationale` | `TEXT` | No | Why the agent assigned this priority (e.g., hearing in 72h + active heat/electrical hazard) |
-| `executive_summary` | `TEXT` | No | Short summary for the paralegal triage card |
-| `guidance_markdown` | `TEXT` | No | Full paralegal guidance & drafted intake corroboration memo |
-| `evidentiary_caveats` | `TEXT` | No | Explicit boundaries reported by the agent (e.g., 100-block 311 match vs. unit-level proof; modeled neighborhood baselines) |
-| `corroborated_findings` | `JSONB` | Yes | Array of external 311 / public-record findings returned by the agent (including both corroborated matches and excluded near-misses/reasons) |
-| `legal_references` | `JSONB` | Yes | Array of applicable statutes/ordinances returned by the agent (citations, titles, deadlines) |
-| `relief_options` | `JSONB` | Yes | Array of rental relief programs returned by the agent (program names, eligibility fit, habitability requirement, intake URLs) |
-| `neighborhood_context` | `JSONB` | Yes | Optional tract/neighborhood context summary returned by the agent |
-| `review_status` | `VARCHAR(24)` | No | Enum: `pending_review`, `accepted`, `partially_accepted`, `rejected` |
-| `reviewed_by_paralegal_id` | `UUID` | Yes | **FK** → `paralegals.paralegal_id` |
-| `reviewed_at` | `TIMESTAMPTZ` | Yes | Timestamp of paralegal sign-off |
-| `review_notes` | `TEXT` | Yes | Paralegal notes on what was accepted or adjusted |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-
-**Invariant:** Partial unique index `UNIQUE (case_id) WHERE is_latest = TRUE`.
-
----
-
-### 4.3 `case_action_items`
-Trackable follow-up checklist for the paralegal, seeded automatically from the AI agent's suggested next steps or created manually by staff.
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `action_item_id` | `UUID` | No | **PK** |
-| `case_id` | `UUID` | No | **FK** → `cases.case_id` |
-| `source_report_id` | `UUID` | Yes | **FK** → `agent_guidance_reports.report_id` (`NULL` if manually created by a paralegal) |
-| `assigned_paralegal_id` | `UUID` | Yes | **FK** → `paralegals.paralegal_id` |
-| `source` | `VARCHAR(16)` | No | Enum: `ai_agent`, `paralegal` |
-| `category` | `VARCHAR(32)` | No | Enum: `verify_311`, `file_new_311`, `apply_relief_fund`, `court_filing`, `tenant_followup`, `attorney_escalation`, `other` |
-| `title` | `VARCHAR(200)` | No | Short actionable step (e.g., *"Submit Emergency Habitability Relief referral before Friday"*) |
-| `details` | `TEXT` | Yes | Supporting instructions, links, or checklist context |
-| `status` | `VARCHAR(24)` | No | Enum: `open`, `in_progress`, `completed`, `dismissed` |
-| `due_date` | `DATE` | Yes | Target completion date (often anchored to `cases.court_date`) |
-| `completed_at` | `TIMESTAMPTZ` | Yes | Populated when `status = 'completed'` |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-
-**Indexes:** `(case_id, status, due_date)`, `(assigned_paralegal_id, status, due_date)`.
-
----
-
-## 5. Case Status State Machine
-
-```mermaid
-stateDiagram-v2
-    [*] --> new_intake
-    new_intake --> agent_researching : Auto-spin up AI agent
-    agent_researching --> ready_for_triage : Agent returns guidance & priority
-    agent_researching --> research_failed : Agent error / timeout
-    research_failed --> agent_researching : Retry agent run
-    research_failed --> ready_for_triage : Paralegal proceeds manually
-    ready_for_triage --> in_progress : Paralegal assigned & reviewing
-    in_progress --> agent_researching : New facts added (re-run agent)
-    in_progress --> attorney_review : Escalate brief for attorney review
-    in_progress --> hearing_scheduled : Prepare court defense
-    attorney_review --> hearing_scheduled : Approved for hearing
-    attorney_review --> resolved : Settled / relief secured
-    hearing_scheduled --> resolved : Judgment / settlement / dismissal
-    new_intake --> closed_withdrawn : Tenant withdrew / out of scope
-    ready_for_triage --> closed_withdrawn : Tenant withdrew / unreachable
-    in_progress --> closed_withdrawn : Tenant withdrew
-    resolved --> [*]
-    closed_withdrawn --> [*]
+-- 3.10 Paralegal Action Checklist
+CREATE TABLE IF NOT EXISTS case_action_items (
+    action_item_id VARCHAR(36) DEFAULT UUID_STRING() PRIMARY KEY,
+    case_id VARCHAR(36) NOT NULL REFERENCES cases(case_id),
+    source_report_id VARCHAR(36) REFERENCES agent_guidance_reports(report_id),
+    assigned_paralegal_id VARCHAR(36) REFERENCES paralegals(paralegal_id),
+    source VARCHAR(16) NOT NULL DEFAULT 'ai_agent', -- 'ai_agent', 'paralegal'
+    category VARCHAR(32) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    details VARCHAR(2000),
+    status VARCHAR(24) NOT NULL DEFAULT 'open',     -- 'open', 'in_progress', 'completed', 'dismissed'
+    due_date DATE,
+    completed_at TIMESTAMP_TZ,
+    created_at TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
 ```
 
 ---
 
-## 6. External AI Agent Integration Contract
+## 4. Querying Semi-Structured Data in Snowflake (`VARIANT`)
 
-Because we do not own the AI agent or BigQuery, communication between our case store and the external AI agent uses a strict, PII-safe JSON contract.
+One of the biggest advantages of Snowflake for this PoC is handling structured guidance and citations via `VARIANT` without complex serialization:
 
-### 6.1 Outbound Dispatch Payload (`agent_research_runs.sanitized_request_payload`)
-Sent when a case is created or re-run. Excludes `case_occupants` names/contacts, `building_owners` contacts, exact `street_address`, and `unit_number`:
-
-```json
-{
-  "run_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-  "case_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-  "metro_area": "San Francisco",
-  "state_code": "CA",
-  "block_address": "400 Block Eddy St",
-  "bq_building_id": "bq-sf-400-eddy",
-  "legal_complaint_reasons": ["NO_HEAT_HOT_WATER", "ELECTRICAL_HAZARD"],
-  "court_date": "2026-12-14T09:00:00-08:00",
-  "notice_type": "3_day_nonpayment",
-  "monthly_rent_usd": 1850.00,
-  "rent_arrears_usd": 3700.00,
-  "household_has_minors": true,
-  "household_has_vulnerability": false,
-  "scrubbed_intake_narrative": "Radiators have been ice cold for two weeks and water from upstairs is dripping near the kitchen fuse box. Nonpayment hearing Monday."
-}
+### 4.1 Direct Dot-Notation Lookups
+```sql
+-- Read executive summary, priority, and first relief option URL
+SELECT 
+    r.report_id,
+    r.recommended_priority,
+    r.relief_options[0]:program_name::STRING AS primary_relief_program,
+    r.relief_options[0]:intake_url::STRING AS relief_intake_url
+FROM agent_guidance_reports r
+WHERE r.case_id = :case_id AND r.is_latest = TRUE;
 ```
 
-### 6.2 Inbound Guidance Payload (Persisted to `agent_guidance_reports` + `cases` + `case_action_items`)
-
-```json
-{
-  "run_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-  "agent_version": "housing-navigator-v1.2",
-  "recommended_priority": "critical",
-  "priority_rationale": "Hearing in < 72h combined with active residential heat and electrical water-intrusion hazards.",
-  "executive_summary": "Two open residential 311 heat/electrical complaints corroborate block conditions; household qualifies for habitability-contingent relief.",
-  "guidance_markdown": "## Intake Corroboration Memo\n...",
-  "evidentiary_caveats": "311 records corroborate 100-block conditions, not unit-level inspections. Tract eviction counts are modeled baselines.",
-  "corroborated_findings": [
-    {
-      "external_id": "311-SF-88412",
-      "disposition": "corroborated",
-      "block_address": "400 Block Eddy St",
-      "status": "Open - Assigned",
-      "summary": "No heat and water leaking near electrical panel"
-    },
-    {
-      "external_id": "DECOY-SF-01",
-      "disposition": "excluded",
-      "exclusion_reason": "Commercial property (warehouse); ineligible for residential habitability relief"
-    }
-  ],
-  "legal_references": [
-    {
-      "citation": "Cal. Civ. Code § 1941.1",
-      "title": "Implied Warranty of Habitability",
-      "summary": "Requires functional heating and safe electrical wiring."
-    }
-  ],
-  "relief_options": [
-    {
-      "program_name": "SF Emergency Habitability Stabilization Fund",
-      "requires_open_habitability_case": true,
-      "eligibility_assessment": "likely_eligible",
-      "intake_url": "https://example.org/sf-relief"
-    }
-  ],
-  "neighborhood_context": {
-    "census_tract_geoid": "06075012501",
-    "severe_rent_burden_pct": 24.8,
-    "annual_modeled_eviction_filings": 64
-  },
-  "suggested_action_items": [
-    {
-      "category": "apply_relief_fund",
-      "title": "Submit SF Emergency Habitability Stabilization Fund referral",
-      "due_date": "2026-12-11"
-    },
-    {
-      "category": "court_filing",
-      "title": "Attach 100-block 311 corroboration and unit photos to Monday defense packet",
-      "due_date": "2026-12-13"
-    }
-  ]
-}
+### 4.2 Flattening Corroborated 311 Records
+```sql
+-- Unpack findings directly in SQL to populate a triage UI table
+SELECT 
+    r.case_id,
+    f.value:external_id::STRING AS request_id,
+    f.value:disposition::STRING AS disposition,
+    f.value:summary::STRING AS violation_summary,
+    f.value:exclusion_reason::STRING AS exclusion_reason
+FROM agent_guidance_reports r,
+LATERAL FLATTEN(input => r.corroborated_findings) f
+WHERE r.case_id = :case_id AND r.is_latest = TRUE;
 ```
 
 ---
 
-## 7. Key Operational Guardrails
+## 5. Hackathon Operational Patterns (Handling Constraints & Concurrency)
 
-1. **Stale Guidance Detection:** Whenever a paralegal updates key case facts (`legal_complaint_reasons`, `court_date`, `intake_summary_text`, `street_address`, `block_address`, or `bq_building_id`), set `cases.research_status = 'stale'` so the UI prompts a one-click re-run of the external AI agent.
-2. **Optimistic Concurrency Control:** Every `UPDATE cases ... WHERE case_id = :id AND version = :expected_version` increments `version = version + 1`, preventing paralegals or background agent callbacks from silently overwriting each other's edits.
-3. **Human-in-the-Loop Authority:** The external AI agent advises — it never auto-closes cases, auto-denies eligibility, or overwrites a `paralegal_override` priority. Paralegals explicitly review `agent_guidance_reports` (`review_status`) and manage `case_action_items`.
-4. **Repeat-Building & Repeat-Owner Visibility:** Grouping `cases` by `bq_building_id` (or `(metro_area, block_address)`) and `cases.owner_id` surfaces systemic building crises and repeat-offender landlords immediately during triage.
+Because Snowflake is an analytical data platform handling web operational data for this PoC, follow these five battle-tested patterns:
+
+### 5.1 Enforcing "Single Latest Report" Without Partial Unique Indexes
+Since Snowflake does not support partial unique indexes (`WHERE is_latest = TRUE`), wrap report insertion in a simple 2-statement step:
+```sql
+-- Step 1: Demote any previous report for this case
+UPDATE agent_guidance_reports
+SET is_latest = FALSE
+WHERE case_id = :case_id AND is_latest = TRUE;
+
+-- Step 2: Insert new report with is_latest = TRUE
+INSERT INTO agent_guidance_reports (
+    report_id, run_id, case_id, is_latest, recommended_priority,
+    priority_rationale, executive_summary, guidance_markdown,
+    evidentiary_caveats, corroborated_findings, legal_references,
+    relief_options, neighborhood_context
+) VALUES (
+    UUID_STRING(), :run_id, :case_id, TRUE, :recommended_priority,
+    :priority_rationale, :executive_summary, :guidance_markdown,
+    :evidentiary_caveats, PARSE_JSON(:corroborated_findings),
+    PARSE_JSON(:legal_references), PARSE_JSON(:relief_options),
+    PARSE_JSON(:neighborhood_context)
+);
+```
+
+### 5.2 Optimistic Concurrency Control (OCC)
+Prevent paralegal edits and background agent worker callbacks from clobbering each other:
+```sql
+UPDATE cases
+SET 
+    case_status = :new_status,
+    priority = :new_priority,
+    priority_rationale = :new_rationale,
+    version = version + 1,
+    updated_at = CURRENT_TIMESTAMP()
+WHERE case_id = :case_id AND version = :expected_version;
+```
+*Application check:* If `cursor.rowcount == 0`, return `HTTP 409 Conflict` (someone else updated the case; refresh and retry).
+
+### 5.3 Low-Latency Performance & Warehouse Sizing
+For demo responsiveness:
+1. **Warehouse Size:** Use an `X-Small` standard warehouse (`WAREHOUSE_SIZE = 'XSMALL'`).
+2. **Auto-Suspend Timing:** Set `AUTO_SUSPEND = 300` (5 minutes) so the warehouse stays warm and cached while judging or presenting the demo.
+3. **Query Result Cache:** Repeated triage board loads hitting the same status filters will return in `< 25ms` via Snowflake's automatic query result cache.
+
+### 5.4 Privacy & PII Boundary Inside Snowflake
+Keep PII compliant within the single database:
+- `CASE_MGMT.CASE_OCCUPANTS` and `cases.street_address` hold sensitive tenant PII.
+- When triggering the AI agent, the web app or agent worker selects only the sanitized block-level fields:
+  ```sql
+  SELECT 
+      case_id,
+      metro_area,
+      state_code,
+      block_address,  -- '1300 Block St Nicholas Ave' (100-block coarsened)
+      building_id,
+      intake_summary_text,
+      court_date,
+      notice_type,
+      monthly_rent_usd,
+      rent_arrears_usd
+  FROM cases
+  WHERE case_id = :case_id;
+  ```
+- Tenant names, phone numbers, email addresses, and exact unit numbers are never passed into AI agent prompts or LLM embeddings.
+
+---
+
+## 6. Seed Data for Hackathon Demo
+
+Pre-seeded habitability categories for the New York demo scenario (`legal_complaint_reasons`):
+
+```sql
+INSERT INTO legal_complaint_reasons (reason_code, display_name, legal_category, default_severity, unlocks_habitability_defense, description)
+VALUES 
+('NO_HEAT_HOT_WATER', 'Lack of Heat or Hot Water', 'implied_warranty_habitability', 'emergency', TRUE, 'NYC Admin Code § 27-2029 requires heat minimums between Oct 1 and May 31, and constant hot water.'),
+('MOLD_WATER_INTRUSION', 'Severe Mold or Active Water Intrusion', 'implied_warranty_habitability', 'urgent', TRUE, 'NYC Local Law 55 of 2018 requires landlords to remediate indoor mold and water leaks.'),
+('SEWAGE_PLUMBING', 'Plumbing Failure or Sewage Backup', 'implied_warranty_habitability', 'emergency', TRUE, 'Hazardous waste or lack of functional sanitary plumbing.'),
+('ELECTRICAL_HAZARD', 'Exposed Wiring or Electrical Fire Danger', 'life_safety_code', 'emergency', TRUE, 'Conditions causing arcing, shock, or water dripping onto electrical boxes.'),
+('RETALIATION_HARASSMENT', 'Landlord Retaliation After Code Report', 'anti_retaliation', 'urgent', FALSE, 'Actions taken by landlord within 6 months of tenant filing a 311 housing complaint.');
+```
+
+---
+
+## 7. Next Steps for Implementation
+
+1. **Deploy Tables:** Execute Section 3 DDL directly in your Snowflake worksheet or migration script (`scripts/setup_snowflake.sql`).
+2. **Wire AI Agent:** Connect your Python agent via `snowflake-connector-python` or Snowflake Cortex Search to execute semantic matching on `MUNICIPAL_DATA.MUNICIPAL_311_COMPLAINTS`.
+3. **Run Demo Flow:** 
+   - Intake: Create case at `1300 Block St Nicholas Ave`.
+   - Run: Trigger `agent_research_runs`.
+   - Corroborate: Match 4 Class C violations (hot water / locked boiler room) while noting lack of proof for "no heat".
+   - Review: Paralegal triage in the UI.
