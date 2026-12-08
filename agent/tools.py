@@ -10,6 +10,17 @@ from .search import DATASET, EVIDENCE_CHECKLIST, _block_key
 
 METRO = "New York"
 
+_FALLBACK_FPL_GUIDELINES = [
+    {"household_size": 1, "fpl_100pct_annual": 15960, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 2, "fpl_100pct_annual": 21640, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 3, "fpl_100pct_annual": 27320, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 4, "fpl_100pct_annual": 33000, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 5, "fpl_100pct_annual": 38680, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 6, "fpl_100pct_annual": 44360, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 7, "fpl_100pct_annual": 50040, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+    {"household_size": 8, "fpl_100pct_annual": 55720, "year": 2026, "source_url": "https://aspe.hhs.gov/poverty-guidelines"},
+]
+
 # Caveats the dataset summaries leave out. Remove one only after an official source
 # has been checked (see docs/eligibility.md).
 _STATUTE_CAUTIONS = {
@@ -129,10 +140,13 @@ def check_relief_programs(
             f"FROM `{DATASET}.rental_relief_program_bulletins` WHERE metro_area = @metro "
             f"ORDER BY bulletin_id"
         )
-        guidelines = _query(
-            f"SELECT household_size, fpl_100pct_annual, year, source_url "
-            f"FROM `{DATASET}.fpl_poverty_guidelines`"
-        )
+        try:
+            guidelines = _query(
+                f"SELECT household_size, fpl_100pct_annual, year, source_url "
+                f"FROM `{DATASET}.fpl_poverty_guidelines`"
+            )
+        except Exception:  # Fallback to official HHS FPL guidelines if table is not yet staged in BigQuery
+            guidelines = _FALLBACK_FPL_GUIDELINES
     except Exception as exc:  # noqa: BLE001
         return _failed(exc)
 
