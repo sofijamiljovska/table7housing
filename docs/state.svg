@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1259.0200000000002 934.8999999999999" width="1259.0200000000002" height="934.8999999999999" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="_start" data-to="new_intake" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="971.6260833333334,262.40000000000003 971.6260833333334,316.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="new_intake" data-to="agent_researching" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Auto-spin up AI agent" points="953.5194166666668,353.3 953.5194166666668,383.30000000000007 890.3763333333334,383.30000000000007 890.3763333333334,439.6000000000001 331.6393333333334,439.6000000000001 331.6393333333334,463.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="agent_researching" data-to="ready_for_triage" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Agent returns guidance &amp; priority" points="279.61800000000005,463.6000000000001 279.61800000000005,242.10000000000002 481.08658333333324,242.10000000000002 481.08658333333324,206.10000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="agent_researching" data-to="research_failed" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Agent error / timeout" points="253.60733333333337,463.6000000000001 253.60733333333337,427.6000000000001 186.11800000000005,427.6000000000001 186.11800000000005,294.70000000000005 150.90875000000005,294.70000000000005 150.90875000000005,76.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="research_failed" data-to="agent_researching" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Retry agent run" points="116.70925,76.9 116.70925,395.3 81.5,395.3 81.5,439.6000000000001 227.5966666666667,439.6000000000001 227.5966666666667,463.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="research_failed" data-to="ready_for_triage" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Paralegal proceeds manually" points="185.1082500000001,76.9 185.1082500000001,88.9 516.7680833333333,88.9 516.7680833333332,169.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ready_for_triage" data-to="in_progress" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Paralegal assigned &amp; reviewing" points="516.7680833333332,206.10000000000002 516.7680833333333,316.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="in_progress" data-to="agent_researching" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="New facts added (re-run agent)" points="481.9530833333333,353.3 481.9530833333333,371.30000000000007 366.61800000000005,371.30000000000007 366.61800000000005,427.6000000000001 305.62866666666673,427.6000000000001 305.62866666666673,463.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="in_progress" data-to="attorney_review" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Escalate brief for attorney review" points="505.1630833333333,353.3 505.1630833333333,395.30000000000007 536.734,395.30000000000007 536.734,463.6000000000001 559.634,463.6000000000001 559.634,463.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="in_progress" data-to="hearing_scheduled" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Prepare court defense" points="528.3730833333333,353.3 528.3730833333333,383.30000000000007 704.2003333333334,383.30000000000007 704.2003333333334,516.2 738.9266666666667,516.2 738.9266666666667,616.8 726.3120000000001,616.8 726.3120000000001,628.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="attorney_review" data-to="hearing_scheduled" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Approved for hearing" points="582.6806666666666,500.5 582.6806666666666,548.5 673.7966666666667,548.5 673.7966666666669,628.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="attorney_review" data-to="resolved" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Settled / relief secured" points="536.5873333333334,500.5 536.5873333333334,769.9999999999999 596.9181666666667,769.9999999999999 596.9181666666667,781.9999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="hearing_scheduled" data-to="resolved" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Judgment / settlement / dismissal" points="700.0543333333335,665.6999999999999 700.0543333333334,769.9999999999999 628.6855,769.9999999999999 628.6855,781.9999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="new_intake" data-to="closed_withdrawn" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Tenant withdrew / out of scope" points="989.7327500000001,353.3 989.7327500000001,383.30000000000007 1029.9423333333334,383.30000000000007 1029.9423333333334,463.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ready_for_triage" data-to="closed_withdrawn" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Tenant withdrew / unreachable" points="552.4495833333332,206.10000000000002 552.4495833333332,222.40000000000003 1142.622,222.40000000000003 1142.622,451.6000000000001 1067.1058333333335,451.6000000000001 1067.1058333333335,463.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="in_progress" data-to="closed_withdrawn" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Tenant withdrew" points="551.5830833333333,353.3 551.5830833333333,371.30000000000007 781.6003333333334,371.30000000000007 781.6003333333334,451.6000000000001 992.7788333333334,451.6000000000001 992.7788333333334,463.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="resolved" data-to="_end" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="612.8018333333334,818.8999999999999 612.8018333333334,866.8999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="closed_withdrawn" data-to="_end2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1029.9423333333334,500.50000000000006 1029.9423333333334,548.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="new_intake" data-to="agent_researching" data-label="Auto-spin up AI agent">
+  <rect x="832.3763333333334" y="402.30000000000007" width="115.066" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="889.9093333333334" y="417.45000000000005" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Auto-spin up AI agent</text>
+</g>
+<g class="edge-label" data-from="agent_researching" data-to="ready_for_triage" data-label="Agent returns guidance &amp; priority">
+  <rect x="193.11800000000005" y="334.00000000000006" width="172.09" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="279.16300000000007" y="349.15000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Agent returns guidance &amp; priority</text>
+</g>
+<g class="edge-label" data-from="agent_researching" data-to="research_failed" data-label="Agent error / timeout">
+  <rect x="130.11800000000005" y="301.70000000000005" width="111.50200000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="185.86900000000009" y="316.85" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Agent error / timeout</text>
+</g>
+<g class="edge-label" data-from="research_failed" data-to="agent_researching" data-label="Retry agent run">
+  <rect x="36" y="402.30000000000007" width="90.11800000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="81.05900000000001" y="417.45000000000005" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Retry agent run</text>
+</g>
+<g class="edge-label" data-from="research_failed" data-to="ready_for_triage" data-label="Paralegal proceeds manually">
+  <rect x="438.7680833333333" y="95.9" width="155.458" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="516.4970833333333" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Paralegal proceeds manually</text>
+</g>
+<g class="edge-label" data-from="ready_for_triage" data-to="in_progress" data-label="Paralegal assigned &amp; reviewing">
+  <rect x="433.76808333333327" y="249.1" width="165.55600000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="516.5460833333333" y="264.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Paralegal assigned &amp; reviewing</text>
+</g>
+<g class="edge-label" data-from="in_progress" data-to="agent_researching" data-label="New facts added (re-run agent)">
+  <rect x="286.61800000000005" y="378.30000000000007" width="159.61600000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="366.42600000000004" y="393.45000000000005" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">New facts added (re-run agent)</text>
+</g>
+<g class="edge-label" data-from="in_progress" data-to="attorney_review" data-label="Escalate brief for attorney review">
+  <rect x="450.2340000000001" y="402.30000000000007" width="172.09000000000006" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="536.2790000000001" y="417.45000000000005" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Escalate brief for attorney review</text>
+</g>
+<g class="edge-label" data-from="in_progress" data-to="hearing_scheduled" data-label="Prepare court defense">
+  <rect x="676.4266666666667" y="523.2" width="124.57000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="738.7116666666667" y="538.35" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Prepare court defense</text>
+</g>
+<g class="edge-label" data-from="attorney_review" data-to="hearing_scheduled" data-label="Approved for hearing">
+  <rect x="614.2966666666667" y="555.5" width="118.63000000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="673.6116666666668" y="570.65" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Approved for hearing</text>
+</g>
+<g class="edge-label" data-from="attorney_review" data-to="resolved" data-label="Settled / relief secured">
+  <rect x="475.08733333333333" y="708.6999999999999" width="122.19400000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="536.1843333333334" y="723.8499999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Settled / relief secured</text>
+</g>
+<g class="edge-label" data-from="hearing_scheduled" data-to="resolved" data-label="Judgment / settlement / dismissal">
+  <rect x="616.0543333333334" y="708.6999999999999" width="167.33800000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="699.7233333333334" y="723.8499999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Judgment / settlement / dismissal</text>
+</g>
+<g class="edge-label" data-from="new_intake" data-to="closed_withdrawn" data-label="Tenant withdrew / out of scope">
+  <rect x="951.4423333333335" y="390.30000000000007" width="156.64600000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1029.7653333333335" y="405.45000000000005" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Tenant withdrew / out of scope</text>
+</g>
+<g class="edge-label" data-from="ready_for_triage" data-to="closed_withdrawn" data-label="Tenant withdrew / unreachable">
+  <rect x="1061.622" y="358.00000000000006" width="161.39800000000005" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1142.3210000000001" y="373.15000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Tenant withdrew / unreachable</text>
+</g>
+<g class="edge-label" data-from="in_progress" data-to="closed_withdrawn" data-label="Tenant withdrew">
+  <rect x="734.1003333333334" y="402.30000000000007" width="94.27600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="781.2383333333335" y="417.45000000000005" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Tenant withdrew</text>
+</g>
+<g class="node" data-id="_start" data-label="" data-shape="state-start">
+  <circle cx="971.6260833333334" cy="248.40000000000003" r="12" fill="var(--_text)" stroke="none" />
+</g>
+<g class="node" data-id="new_intake" data-label="new_intake" data-shape="rounded">
+  <rect x="917.3060833333334" y="316.40000000000003" width="108.64" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="971.6260833333334" y="334.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">new_intake</text>
+</g>
+<g class="node" data-id="agent_researching" data-label="agent_researching" data-shape="rounded">
+  <rect x="201.586" y="463.6000000000001" width="156.06400000000002" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="279.61800000000005" y="482.05000000000007" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">agent_researching</text>
+</g>
+<g class="node" data-id="ready_for_triage" data-label="ready_for_triage" data-shape="rounded">
+  <rect x="445.4050833333332" y="169.2" width="142.726" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="516.7680833333332" y="187.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ready_for_triage</text>
+</g>
+<g class="node" data-id="research_failed" data-label="research_failed" data-shape="rounded">
+  <rect x="82.50975000000005" y="40" width="136.798" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="150.90875000000005" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">research_failed</text>
+</g>
+<g class="node" data-id="in_progress" data-label="in_progress" data-shape="rounded">
+  <rect x="458.7430833333333" y="316.40000000000003" width="116.05" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="516.7680833333333" y="334.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">in_progress</text>
+</g>
+<g class="node" data-id="attorney_review" data-label="attorney_review" data-shape="rounded">
+  <rect x="490.494" y="463.6000000000001" width="138.28" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="559.634" y="482.05000000000007" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">attorney_review</text>
+</g>
+<g class="node" data-id="hearing_scheduled" data-label="hearing_scheduled" data-shape="rounded">
+  <rect x="621.2813333333335" y="628.8" width="157.546" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="700.0543333333335" y="647.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">hearing_scheduled</text>
+</g>
+<g class="node" data-id="resolved" data-label="resolved" data-shape="rounded">
+  <rect x="565.1508333333334" y="781.9999999999999" width="95.30199999999999" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="612.8018333333333" y="800.4499999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">resolved</text>
+</g>
+<g class="node" data-id="closed_withdrawn" data-label="closed_withdrawn" data-shape="rounded">
+  <rect x="955.6153333333334" y="463.6000000000001" width="148.654" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1029.9423333333334" y="482.05000000000007" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">closed_withdrawn</text>
+</g>
+<g class="node" data-id="_end" data-label="" data-shape="state-end">
+  <circle cx="612.8018333333334" cy="880.8999999999999" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
+  <circle cx="612.8018333333334" cy="880.8999999999999" r="8" fill="var(--_text)" stroke="none" />
+</g>
+<g class="node" data-id="_end2" data-label="" data-shape="state-end">
+  <circle cx="1029.9423333333334" cy="562.5" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
+  <circle cx="1029.9423333333334" cy="562.5" r="8" fill="var(--_text)" stroke="none" />
+</g>
+</svg>
