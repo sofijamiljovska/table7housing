@@ -1,0 +1,187 @@
+"""Statute, relief program and neighborhood tools. Rules and math live here."""
+
+import os
+from datetime import date
+
+import google.auth
+from google.cloud import bigquery
+
+from .search import DATASET, _block_key
+
+METRO = "New York"
+
+# Caveats the dataset summaries leave out. Remove one only after an official source
+# has been checked (see docs/eligibility.md).
+_STATUTE_CAUTIONS = {
+    "STAT-NY-03": (
+        "DO NOT present as an available defense without attorney review. MDL 302-a is "
+        "understood to apply only to listed rent-impairing violations left uncorrected "
+        "for about six months, with rent deposited in court; SSL 143-b is aimed at "
+        "tenants receiving public assistance. Not yet verified."
+    ),
+}
+
+
+def _query(sql: str) -> list[dict]:
+    _, project = google.auth.default()
+    client = bigquery.Client(
+        project=os.getenv("GOOGLE_CLOUD_PROJECT", project), location="US"
+    )
+    config = bigquery.QueryJobConfig(
+        query_parameters=[bigquery.ScalarQueryParameter("metro", "STRING", METRO)],
+        maximum_bytes_billed=10**9,
+    )
+    return [dict(r) for r in client.query(sql, job_config=config).result(timeout=60)]
+
+
+def _failed(exc: Exception) -> dict:
+    return {"status": "error", "error_type": "query_failed", "message": str(exc)[:300]}
+
+
+def get_statutes() -> dict:
+    """Get the New York housing statute summaries that may support a tenant.
+
+    Returns:
+        status "ok" and statutes with code_citation, ordinance_title, summary and,
+        where relevant, a caution that must be repeated to the user.
+    """
+    try:
+        rows = _query(
+            f"SELECT statute_section_id, jurisdiction, code_citation, ordinance_title, "
+            f"raw_statute_text AS summary FROM `{DATASET}.municipal_housing_ordinance_statutes` "
+            f"WHERE metro_area = @metro ORDER BY statute_section_id"
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _failed(exc)
+    for row in rows:
+        if caution := _STATUTE_CAUTIONS.get(row["statute_section_id"]):
+            row["caution"] = caution
+    return {
+        "status": "ok",
+        "statutes": rows,
+        "note": "These are dataset summaries, not the statutory text. Verify before filing.",
+    }
+
+
+def income_check(annual_income_usd: int, guideline: dict | None) -> dict:
+    """Compare income with 200% of the poverty guideline row for this household size."""
+    if guideline is None:
+        return {"result": "not_checked",
+                "reason": "No poverty guideline figure for this household size."}
+    cap = guideline["fpl_100pct_annual"] * 2
+    return {"result": "within_cap" if annual_income_usd <= cap else "over_cap",
+            "cap_usd": cap, "guideline_year": guideline["year"],
+            "source_url": guideline["source_url"]}
+
+
+def check_relief_programs(
+    household_size: int,
+    annual_income_usd: int,
+    hearing_date: str,
+    open_violations_on_block: bool,
+) -> dict:
+    """Screen the household against New York relief programs. Never decides eligibility.
+
+    Args:
+        household_size: Number of people in the household.
+        annual_income_usd: Yearly household income in whole dollars.
+        hearing_date: Court date as YYYY-MM-DD.
+        open_violations_on_block: True only if search_complaints returned matches.
+
+    Returns:
+        status "ok", days_until_hearing, the income screen and each program with
+        what still has to be confirmed.
+    """
+    if household_size < 1 or annual_income_usd < 0:
+        return {"status": "error", "error_type": "invalid_input",
+                "message": "Household size must be 1 or more and income 0 or more."}
+    try:
+        days_left = (date.fromisoformat(hearing_date) - date.today()).days
+    except ValueError:
+        return {"status": "error", "error_type": "invalid_input",
+                "message": "hearing_date must be YYYY-MM-DD."}
+    try:
+        programs = _query(
+            f"SELECT program_name, administering_agency, service_region, "
+            f"requires_open_habitability_case, raw_bulletin_text AS summary, intake_url "
+            f"FROM `{DATASET}.rental_relief_program_bulletins` WHERE metro_area = @metro "
+            f"ORDER BY bulletin_id"
+        )
+        guidelines = _query(
+            f"SELECT household_size, fpl_100pct_annual, year, source_url "
+            f"FROM `{DATASET}.fpl_poverty_guidelines`"
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _failed(exc)
+
+    guideline = next((g for g in guidelines if g["household_size"] == household_size), None)
+    income = income_check(annual_income_usd, guideline)
+    for program in programs:
+        to_confirm = ["Program is still accepting applications and funds remain"]
+        # Apply the cap only to programs whose own description states it.
+        has_income_cap = "200%" in program["summary"]
+        if not has_income_cap:
+            to_confirm.append("Income rules: none stated in our data")
+        elif income["result"] == "not_checked":
+            to_confirm.append("Income is at or below 200% of the Federal Poverty Level")
+        if program["requires_open_habitability_case"]:
+            to_confirm.append(
+                "An open violation exists at the tenant's own building"
+                if open_violations_on_block
+                else "No open block record found; an inspection request is likely needed"
+            )
+        if program["service_region"] == "Bronx & Brooklyn":
+            to_confirm.append("The tenant lives in the Bronx or Brooklyn")
+        over = has_income_cap and income["result"] == "over_cap"
+        program["screen"] = "over_income_cap" if over else "possible"
+        program["to_confirm"] = to_confirm
+    return {"status": "ok", "days_until_hearing": days_left,
+            "income_screen": income, "programs": programs}
+
+
+def get_neighborhood_context(block_address: str) -> dict:
+    """Get rent burden and eviction pressure for the block's census tract.
+
+    Args:
+        block_address: 100-block and street, e.g. "1300 block St Nicholas Avenue".
+
+    Returns:
+        status "ok" with tract figures beside city figures, or "block_not_found".
+        Eviction filings are modeled estimates, not court records.
+    """
+    try:
+        blocks = _query(
+            f"SELECT DISTINCT block_address, census_tract_geoid "
+            f"FROM `{DATASET}.municipal_311_housing_complaints` WHERE metro_area = @metro"
+        )
+        key = _block_key(block_address)
+        tracts = sorted({b["census_tract_geoid"] for b in blocks
+                         if _block_key(b["block_address"]) == key})
+        if not tracts:
+            return {"status": "block_not_found"}
+        # Filings have four quarters per tract: aggregate before joining.
+        rows = _query(f"""
+            WITH filings AS (
+              SELECT census_tract_geoid,
+                     SUM(nonpayment_filings_count + holdover_or_no_fault_filings_count) AS annual
+              FROM `{DATASET}.court_eviction_filings` GROUP BY census_tract_geoid
+            )
+            SELECT a.census_tract_geoid,
+                   ROUND(100 * SAFE_DIVIDE(a.renter_hh_rent_50_pct_plus_count,
+                                           a.renter_occupied_units), 1) AS severe_burden_pct,
+                   f.annual AS modeled_annual_filings,
+                   ROUND(100 * SUM(a.renter_hh_rent_50_pct_plus_count) OVER ()
+                         / SUM(a.renter_occupied_units) OVER (), 1) AS city_severe_burden_pct,
+                   ROUND(AVG(f.annual) OVER (), 0) AS city_avg_modeled_filings_per_tract
+            FROM `{DATASET}.acs_tract_housing_tenure` AS a
+            LEFT JOIN filings AS f USING (census_tract_geoid)
+            WHERE a.metro_area = @metro
+        """)
+    except Exception as exc:  # noqa: BLE001
+        return _failed(exc)
+    return {
+        "status": "ok",
+        "tract": next(r for r in rows if r["census_tract_geoid"] == tracts[0]),
+        "provenance": "Rent burden: US Census ACS (real). Eviction filings: modeled. "
+                      "'City' means the tracts in this dataset.",
+    }
