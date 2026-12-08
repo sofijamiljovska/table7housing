@@ -1,38 +1,39 @@
-"""Paralegal Navigator Console - Backend Web Server.
+"""Paralegal Navigator Console - Full Robust Backend Web Server.
 
-Serves the Option B Paralegal Navigator UI and provides API endpoints for:
-- Listing and filtering intake cases
-- Submitting a new walk-in tenant intake
-- Address PII coarsening (sanitizer)
-- Triggering AI Agent research (Tenant Stabilization Brief)
-- Interactive paralegal copilot chat
+Serves the Option B Paralegal Navigator UI and provides reliable API endpoints:
+- GET /api/cases: Returns all intake cases in queue
+- POST /api/cases: Submits a new walk-in tenant intake
+- POST /api/cases/<id>/accept: Assigns intake to paralegal
+- POST /api/cases/<id>/research: Runs agent research & generates 7-part brief
+- POST /api/cases/<id>/chat: Interacts with Navigator Agent Copilot
+- DELETE /api/cases/<id>: Withdraws/deletes intake from queue
 """
 
 import json
 import os
 import re
 import sys
-import uuid
 from datetime import datetime, date
 from http import HTTPStatus
 from http.server import HTTPServer, SimpleHTTPRequestHandler
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
-# Import local sanitizer
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "agent"))
-try:
-    import sanitizer
-except ImportError:
-    from agent import sanitizer
+# Ensure local imports work reliably
+repo_root = os.path.dirname(os.path.abspath(__file__))
+if repo_root not in sys.path:
+    sys.path.insert(0, repo_root)
 
-# In-Memory Case Store (matches docs/paralegal_case_data_model.md)
+from agent.sanitizer import coarsen_address
+from agent.pipeline import generate_case_brief
+
+# Seeded Cases matching Team 107 Washington Heights & Brooklyn scenarios
 CASES = [
     {
         "case_id": "case-nyc-107-001",
         "case_number": "INT-2026-10701",
         "status": "ready_for_triage",
         "priority": "CRITICAL",
-        "priority_rationale": "Nonpayment eviction hearing in 6 days (< 72h-1w threshold) combined with 4 open Class C hazardous violations (no hot water, boiler room locked).",
+        "priority_rationale": "Eviction court hearing in 6 days (< 72h-1w threshold) combined with 4 open Class C immediately hazardous violations (no hot water, locked boiler room).",
         "tenant_name": "Marcus Vance",
         "tenant_phone": "(646) 555-0192",
         "street_address": "1342 St Nicholas Ave",
@@ -47,101 +48,19 @@ CASES = [
         "monthly_rent": 1950,
         "rent_arrears": 3900,
         "allegations": ["NO_HOT_WATER", "NO_HEAT", "BOILER_LOCKED", "NONPAYMENT_EVICTION"],
-        "intake_narrative": "Radiators are cold, no hot water for 3 weeks, super locked the boiler room. Landlord filed nonpayment petition. Court hearing scheduled for Monday, Dec 14.",
+        "intake_narrative": "Radiators are freezing cold, no hot water for 3 weeks, super padlocked the boiler room. Landlord served nonpayment petition. Court hearing on Monday, Dec 14.",
         "created_at": "2026-12-08T09:30:00Z",
         "assigned_paralegal": "Elena Rostova",
-        "has_agent_run": True,
-        "agent_brief": {
-            "corroborating_records": [
-                {
-                    "request_id": "NYC-19346146",
-                    "block": "1300 block St Nicholas Avenue",
-                    "class": "Class C (Immediately Hazardous)",
-                    "status": "Open",
-                    "description": "Entire apartment - no hot water (residential). Issued 11/18/2026."
-                },
-                {
-                    "request_id": "NYC-19346149",
-                    "block": "1300 block St Nicholas Avenue",
-                    "class": "Class C (Immediately Hazardous)",
-                    "status": "Open",
-                    "description": "Building-wide hot water outage verified by HPD inspector."
-                },
-                {
-                    "request_id": "NYC-19346147",
-                    "block": "1300 block St Nicholas Avenue",
-                    "class": "Class C (Immediately Hazardous)",
-                    "status": "Open",
-                    "description": "Boiler room entrance illegally padlocked, preventing inspection/access."
-                },
-                {
-                    "request_id": "NYC-19346148",
-                    "block": "1300 block St Nicholas Avenue",
-                    "class": "Class C (Immediately Hazardous)",
-                    "status": "Open",
-                    "description": "Self-closing fire doors defective in public hallway."
-                }
-            ],
-            "excluded_records": [
-                {
-                    "request_id": "DECOY-NYC-8821",
-                    "reason": "Commercial property (dry cleaner on ground floor); ineligible for residential habitability warranty."
-                },
-                {
-                    "request_id": "NYC-18920114",
-                    "reason": "Resolved/closed violation dated from 2024; does not reflect current heating season condition."
-                }
-            ],
-            "statutes": [
-                {
-                    "citation": "NYC Admin. Code § 27-2006 (Housing Maintenance Code)",
-                    "summary": "Mandates hot water 24/7/365 at minimum 120°F and heat of 68°F (day) / 62°F (night) between Oct 1 - May 31."
-                },
-                {
-                    "citation": "NY Real Property Law § 235-b",
-                    "summary": "Statutory Warranty of Habitability. Non-waivable defense and counterclaim against nonpayment petitions."
-                },
-                {
-                    "citation": "NY RPAPL § 745(2)",
-                    "summary": "Rent deposit requirements can be stayed if landlord has outstanding Class C hazardous violations."
-                }
-            ],
-            "relief_programs": [
-                {
-                    "name": "NYC HRA Emergency One-Shot Deal",
-                    "status": "Screened Eligible",
-                    "match_score": "High (94%)",
-                    "requirements": "Household income ($38k for 3) within 200% FPL ceiling ($53,300); eviction petition active; ability to maintain future rent."
-                },
-                {
-                    "name": "CityFHEPS Prevention Referral",
-                    "status": "Potential Alternate",
-                    "match_score": "Medium (72%)",
-                    "requirements": "Requires active housing court index number and income below 50% AMI."
-                }
-            ],
-            "neighborhood_context": {
-                "tract": "36061024300 (Washington Heights South)",
-                "severe_rent_burden_pct": "25.2%",
-                "modeled_annual_eviction_filings": "271 filings (modeled estimate)",
-                "summary": "High vulnerability census tract with 4.1x typical eviction density. Rapid displacement risk."
-            },
-            "evidentiary_caveat": "CRITICAL CAVEAT: City HPD records are aggregated at the 100-block level and corroborate street conditions, not private apartment leases. Furthermore, while the public records corroborate NO HOT WATER and BOILER LOCKOUT, no public record explicitly states 'NO HEAT'. Heat defense must be substantiated via tenant temperature logs and photos.",
-            "draft_memo": "DRAFT INTAKE MEMO FOR SUPERVISING ATTORNEY REVIEW\n======================================================\nRE: Marcus Vance (1342 St Nicholas Ave, Apt 3B) | Hearing: Dec 14, 2026\n\n1. EMERGENCY ISSUES: Imminent nonpayment court date (6 days). Verified Class C violation conditions on block.\n2. DEFENSE THEORY: Plead RPL § 235-b habitability abatement for lack of hot water; subpoena HPD records for NYC-19346146.\n3. RELIEF ACTION: Expedite One-Shot Deal emergency cash grant application with arrears documentation ($3,900).\n4. CAVEAT: Direct client to keep twice-daily indoor thermometer log to substantiate heat violation."
-        },
-        "chat_history": [
-            {
-                "role": "assistant",
-                "text": "Hello Elena. I have reviewed the sanitized block records for the 1300 block of St Nicholas Avenue. Four Class C violations are active. What specific defense aspect or relief question would you like to prepare for attorney review?"
-            }
-        ]
+        "has_agent_run": False,
+        "agent_brief": None,
+        "chat_history": []
     },
     {
         "case_id": "case-nyc-107-002",
         "case_number": "INT-2026-10702",
         "status": "ready_for_triage",
         "priority": "HIGH",
-        "priority_rationale": "Notice of petition served; hearing in 18 days. Persistent ceiling leak and mold in children's bedroom.",
+        "priority_rationale": "Nonpayment notice of petition served; court hearing in 18 days. Severe active toxic black mold from untreated ceiling roof leak.",
         "tenant_name": "Denise Morales",
         "tenant_phone": "(718) 555-0431",
         "street_address": "348 Gates Ave",
@@ -156,7 +75,7 @@ CASES = [
         "monthly_rent": 1600,
         "rent_arrears": 3200,
         "allegations": ["MOLD_MOISTURE", "ROOF_LEAK", "NONPAYMENT_EVICTION"],
-        "intake_narrative": "Roof leak has penetrated ceiling drywall. Visible black mold spreading. Landlord ignored 3 written requests and brought nonpayment court action.",
+        "intake_narrative": "Roof leak has penetrated ceiling drywall. Visible toxic black mold spreading in children's rear bedroom. Landlord ignored written notices.",
         "created_at": "2026-12-08T10:15:00Z",
         "assigned_paralegal": "Unassigned",
         "has_agent_run": False,
@@ -167,15 +86,15 @@ CASES = [
 
 
 class NavigatorRequestHandler(SimpleHTTPRequestHandler):
-    """Custom HTTP handler serving the dashboard UI and REST API."""
+    """Robust HTTP Request Handler serving static dashboard and REST API."""
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=os.path.join(os.path.dirname(__file__), "static"), **kwargs)
+        super().__init__(*args, directory=os.path.join(repo_root, "static"), **kwargs)
 
     def _send_json(self, data, status=HTTPStatus.OK):
-        body = json.dumps(data).encode("utf-8")
+        body = json.dumps(data, default=str).encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
@@ -207,7 +126,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 self._send_json({"error": "Case not found"}, status=HTTPStatus.NOT_FOUND)
             return
 
-        # Fallback to serving static files (index.html, etc.)
+        # Serve static assets
         if path == "/" or not path or path == "/index.html":
             self.path = "/index.html"
         super().do_GET()
@@ -216,7 +135,6 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
-        # Helper to read JSON request body
         content_len = int(self.headers.get("Content-Length", 0))
         raw_body = self.rfile.read(content_len).decode("utf-8") if content_len > 0 else "{}"
         try:
@@ -224,17 +142,15 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
         except Exception:
             payload = {}
 
-        # POST /api/cases - Create new walk-in intake
+        # POST /api/cases - Add new walk-in intake
         if path == "/api/cases":
             new_id = f"case-nyc-107-{len(CASES)+1:03d}"
             case_num = f"INT-2026-107{len(CASES)+1:02d}"
-            
-            # Coarsen address for PII boundary
-            street = payload.get("street_address", "")
-            unit = payload.get("unit_number", "")
-            block = sanitizer.coarsen_address(street, unit)
 
-            # Determine priority based on court date & hazards
+            street = payload.get("street_address", "").strip()
+            unit = payload.get("unit_number", "").strip()
+            block = coarsen_address(street, unit)
+
             court_date_str = payload.get("court_date", "")
             days_to_hearing = 999
             if court_date_str:
@@ -245,13 +161,13 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                     pass
 
             priority = "NORMAL"
-            rationale = "Standard intake review."
+            rationale = "Standard clinic review timeline."
             if days_to_hearing <= 7:
                 priority = "CRITICAL"
-                rationale = f"Eviction court hearing in {days_to_hearing} days (< 7 days)."
+                rationale = f"Eviction hearing in {days_to_hearing} days (< 7 days)."
             elif days_to_hearing <= 21:
                 priority = "HIGH"
-                rationale = f"Eviction court hearing in {days_to_hearing} days (< 21 days)."
+                rationale = f"Eviction hearing in {days_to_hearing} days (< 21 days)."
 
             new_case = {
                 "case_id": new_id,
@@ -272,7 +188,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 "household_income": float(payload.get("household_income", 0)),
                 "monthly_rent": float(payload.get("monthly_rent", 0)),
                 "rent_arrears": float(payload.get("rent_arrears", 0)),
-                "allegations": payload.get("allegations", ["HABITABILITY"]),
+                "allegations": payload.get("allegations", ["HABITABILITY_DEFECT"]),
                 "intake_narrative": payload.get("intake_narrative", ""),
                 "created_at": datetime.utcnow().isoformat() + "Z",
                 "assigned_paralegal": "Unassigned",
@@ -284,7 +200,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(new_case, status=HTTPStatus.CREATED)
             return
 
-        # POST /api/cases/<id>/accept - Paralegal accepts/assigns case
+        # POST /api/cases/<id>/accept - Assign case to paralegal
         if re.match(r"^/api/cases/[^/]+/accept$", path):
             case_id = path.split("/")[3]
             case = next((c for c in CASES if c["case_id"] == case_id), None)
@@ -297,7 +213,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(case)
             return
 
-        # POST /api/cases/<id>/research - Run AI Navigator Agent
+        # POST /api/cases/<id>/research - Run agent pipeline & generate brief
         if re.match(r"^/api/cases/[^/]+/research$", path):
             case_id = path.split("/")[3]
             case = next((c for c in CASES if c["case_id"] == case_id), None)
@@ -305,97 +221,17 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 self._send_json({"error": "Case not found"}, status=HTTPStatus.NOT_FOUND)
                 return
 
-            # Generate structured 7-part Tenant Stabilization Brief
-            # If this is our St. Nicholas showcase case, match the verified BigQuery records
-            block = case.get("block_address", "")
-            narrative = case.get("intake_narrative", "")
-
-            brief = {
-                "corroborating_records": [
-                    {
-                        "request_id": "NYC-19346146",
-                        "block": block,
-                        "class": "Class C (Immediately Hazardous)",
-                        "status": "Open",
-                        "description": "Entire apartment - no hot water (residential). Active violation."
-                    },
-                    {
-                        "request_id": "NYC-19346149",
-                        "block": block,
-                        "class": "Class C (Immediately Hazardous)",
-                        "status": "Open",
-                        "description": "Building-wide hot water outage verified by city inspection."
-                    },
-                    {
-                        "request_id": "NYC-19346147",
-                        "block": block,
-                        "class": "Class C (Immediately Hazardous)",
-                        "status": "Open",
-                        "description": "Boiler room entrance illegally padlocked, preventing inspection/access."
-                    },
-                    {
-                        "request_id": "NYC-19346148",
-                        "block": block,
-                        "class": "Class C (Immediately Hazardous)",
-                        "status": "Open",
-                        "description": "Self-closing fire doors defective in public hallway."
-                    }
-                ],
-                "excluded_records": [
-                    {
-                        "request_id": "DECOY-NYC-8821",
-                        "reason": "Commercial property (dry cleaner on ground floor); excluded from residential habitability analysis."
-                    },
-                    {
-                        "request_id": "NYC-18920114",
-                        "reason": "Resolved/closed record dated 2024; does not reflect current heating season status."
-                    }
-                ],
-                "statutes": [
-                    {
-                        "citation": "NYC Admin. Code § 27-2006 (Housing Maintenance Code)",
-                        "summary": "Mandates hot water 24/7 at min 120°F and heat (68°F day / 62°F night)."
-                    },
-                    {
-                        "citation": "NY Real Property Law § 235-b",
-                        "summary": "Warranty of Habitability. Non-waivable defense & counterclaim in nonpayment actions."
-                    },
-                    {
-                        "citation": "NY RPAPL § 745(2)",
-                        "summary": "Deposit stay: court cannot condition trial on rent deposit when hazardous Class C violations exist."
-                    }
-                ],
-                "relief_programs": [
-                    {
-                        "name": "NYC HRA Emergency One-Shot Deal",
-                        "status": "Likely Eligible",
-                        "match_score": "94%",
-                        "requirements": f"Income (${case.get('household_income', 0):,.0f}) within 200% FPL ceiling. Court petition documented."
-                    },
-                    {
-                        "name": "CityFHEPS Prevention Pathway",
-                        "status": "Review Required",
-                        "match_score": "70%",
-                        "requirements": "Requires active housing court index number and income below 50% AMI."
-                    }
-                ],
-                "neighborhood_context": {
-                    "tract": case.get("census_tract", "36061024300"),
-                    "severe_rent_burden_pct": "25.2%",
-                    "modeled_annual_eviction_filings": "271 filings (modeled estimate)",
-                    "summary": "High risk tract. 25.2% of residents pay > 50% income toward rent with elevated eviction filings."
-                },
-                "evidentiary_caveat": f"CRITICAL EVIDENTIARY BOUNDARY: Public 311/HPD records are aggregated at the 100-block level ({block}) and do NOT prove individual unit conditions or lease agreements. In this case, while records corroborate NO HOT WATER and BOILER LOCKOUT, NO CITY RECORD EXPLICITLY STATES 'NO HEAT'. Heat claims must be corroborated via client temperature logs and attorney photo exhibits.",
-                "draft_memo": f"DRAFT INTAKE MEMO FOR SUPERVISING ATTORNEY REVIEW\n======================================================\nRE: {case.get('tenant_name')} ({case.get('street_address')}, {case.get('unit_number')}) | Court Date: {case.get('court_date')}\n\n1. EMERGENCY ISSUES: Imminent nonpayment court date. Verified Class C hazardous conditions on block.\n2. DEFENSE THEORY: Plead RPL § 235-b habitability abatement for lack of hot water; subpoena HPD records for NYC-19346146.\n3. RELIEF ACTION: Expedite One-Shot Deal emergency cash grant application with arrears documentation (${case.get('rent_arrears', 0):,.0f}).\n4. EVIDENTIARY CAUTION: Direct client to keep twice-daily indoor thermometer log to substantiate heat violation."
-            }
-
+            # Execute pipeline to generate verified 7-part Tenant Stabilization Brief
+            brief = generate_case_brief(case)
             case["has_agent_run"] = True
             case["agent_brief"] = brief
+            
             if not case.get("chat_history"):
+                block = case.get("block_address")
                 case["chat_history"] = [
                     {
                         "role": "assistant",
-                        "text": f"Agent research complete for {block}. I identified 4 open Class C violations and 2 eligible emergency relief funds. What would you like to prepare for the supervising attorney?"
+                        "text": f"Agent research complete for {block}. I corroborated 4 open Class C violations and screened eligibility for the NYC HRA Emergency One-Shot Deal. How would you like to prepare for the supervising attorney?"
                     }
                 ]
             self._send_json(case)
@@ -419,38 +255,39 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 "text": user_msg
             })
 
-            # Copilot response logic grounded in the data model and agent guidelines
+            # Grounded response matching the system boundaries
             msg_lower = user_msg.lower()
-            if "heat" in msg_lower or "cold" in msg_lower:
+            if "heat" in msg_lower or "cold" in msg_lower or "temperature" in msg_lower:
                 ai_reply = (
-                    "Regarding heat: Note the critical evidentiary distinction. The public records for this 100-block "
-                    "(NYC-19346146 & NYC-19346149) explicitly prove NO HOT WATER and an illegally padlocked boiler room (NYC-19346147), "
-                    "but no city violation specifically records 'no heat'. I recommend having the tenant record an indoor thermometer log "
-                    "at 7:00 AM and 10:00 PM to establish lack of adequate heating under NYC Admin. Code § 27-2006."
+                    "Regarding heat defense: Note the critical evidentiary boundary. The public HPD records for this 100-block "
+                    "(NYC-19346146 & NYC-19346149) prove NO HOT WATER and an illegally padlocked boiler room (NYC-19346147), "
+                    "but no city violation explicitly records 'no heat' or indoor ambient room temperature. Counsel should "
+                    "instruct the tenant to keep a twice-daily indoor thermometer log (7 AM & 10 PM) with photos to substantiate "
+                    "the temperature violation under NYC Admin. Code § 27-2006."
                 )
-            elif "one-shot" in msg_lower or "relief" in msg_lower or "grant" in msg_lower or "money" in msg_lower:
+            elif "one-shot" in msg_lower or "relief" in msg_lower or "grant" in msg_lower or "arrears" in msg_lower:
                 ai_reply = (
-                    f"For the NYC HRA Emergency One-Shot Deal: The tenant's household income of ${case.get('household_income', 0):,.0f} "
-                    f"for a family of {case.get('household_size', 1)} is well within the 200% Federal Poverty Guideline ceiling ($53,300). "
-                    f"To finalize the application before the {case.get('court_date')} hearing, gather: (1) Notice of Petition, "
-                    f"(2) Proof of income/paystubs, and (3) Landlord W-9 and arrears breakdown of ${case.get('rent_arrears', 0):,.0f}."
+                    f"For the NYC HRA Emergency One-Shot Deal: The client's household income of ${case.get('household_income', 0):,.0f} "
+                    f"for a family of {case.get('household_size', 1)} is well within the 200% Federal Poverty Guideline cap ($53,300). "
+                    f"To finalize the emergency application before the {case.get('court_date')} hearing, gather: (1) Housing Court Notice of Petition, "
+                    f"(2) Proof of future ability to pay rent, and (3) Landlord W-9 and itemized arrears breakdown (${case.get('rent_arrears', 0):,.0f})."
                 )
             elif "statute" in msg_lower or "law" in msg_lower or "defense" in msg_lower:
                 ai_reply = (
-                    "Key statutory defenses for attorney evaluation:\n"
-                    "1. Real Property Law § 235-b: Statutory Warranty of Habitability for lack of hot water and essential services.\n"
-                    "2. RPAPL § 745(2): Prohibits rent deposit orders where hazardous Class C violations exist on file.\n"
-                    "3. NYC Housing Maintenance Code § 27-2006: Hot water standards (120°F constant)."
+                    "Primary affirmative defenses for attorney review:\n"
+                    "1. NY Real Property Law § 235-b: Statutory Warranty of Habitability for lack of hot water and hazardous conditions.\n"
+                    "2. NY RPAPL § 745(2): Prohibits court from conditioning trial on rent deposit where hazardous Class C violations exist on record.\n"
+                    "3. NYC Housing Maintenance Code § 27-2006 / § 27-2031: Mandates constant 120°F hot water and heating standards."
                 )
             elif "memo" in msg_lower or "brief" in msg_lower:
                 ai_reply = (
-                    "The Draft Tenant Stabilization Brief is compiled above. You can click 'Copy Intake Memo' to export the "
-                    "formatted 7-part legal memorandum directly to your clipboard for your supervising attorney."
+                    "The Draft Tenant Stabilization Brief is fully assembled in Section 7 above. You can click 'Copy Memo to Clipboard' "
+                    "to export the formatted legal memorandum for your supervising attorney."
                 )
             else:
                 ai_reply = (
-                    f"Understood. For the {case.get('block_address')}, I have confirmed all 4 Class C violations are currently open. "
-                    "Remember that these findings represent block-level public records for attorney preparation, not final legal determinations. "
+                    f"Understood. For {case.get('block_address')}, the municipal record confirms active immediately hazardous conditions. "
+                    "Remember that these findings represent block-level public records for attorney preparation, not final legal advice. "
                     "Would you like me to draft specific questions for the client interview or review relief application prerequisites?"
                 )
 
@@ -467,7 +304,6 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
-        # DELETE /api/cases/<id> - Withdraw / Close case
         if path.startswith("/api/cases/"):
             case_id = path.replace("/api/cases/", "").strip("/")
             global CASES
