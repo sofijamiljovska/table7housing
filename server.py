@@ -13,7 +13,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from http import HTTPStatus
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse
@@ -26,7 +26,7 @@ if repo_root not in sys.path:
 from agent.sanitizer import coarsen_address
 from agent.pipeline import generate_case_brief
 
-# Seeded Cases matching Team 107 Washington Heights & Brooklyn scenarios
+# Seeded Cases matching Team 107 Washington Heights & NYC Metro scenarios
 CASES = [
     {
         "case_id": "case-nyc-107-001",
@@ -78,6 +78,60 @@ CASES = [
         "intake_narrative": "Roof leak has penetrated ceiling drywall. Visible toxic black mold spreading in children's rear bedroom. Landlord ignored written notices.",
         "created_at": "2026-12-08T10:15:00Z",
         "assigned_paralegal": "Unassigned",
+        "has_agent_run": False,
+        "agent_brief": None,
+        "chat_history": []
+    },
+    {
+        "case_id": "case-nyc-107-003",
+        "case_number": "INT-2026-10703",
+        "status": "ready_for_triage",
+        "priority": "CRITICAL",
+        "priority_rationale": "Emergency nonpayment eviction hearing in 3 days! Peeling lead paint with 18-month-old child present in household.",
+        "tenant_name": "Amara Diallo",
+        "tenant_phone": "(917) 555-0814",
+        "street_address": "2180 Grand Concourse",
+        "unit_number": "Apt 5D",
+        "block_address": "2100 block Grand Concourse",
+        "borough": "Bronx",
+        "census_tract": "36005022701",
+        "court_date": "2026-12-11",
+        "court_docket": "LT-309812-26/BX",
+        "household_size": 4,
+        "household_income": 28500,
+        "monthly_rent": 1750,
+        "rent_arrears": 3500,
+        "allegations": ["LEAD_PAINT", "PEELING_PLASTER", "NONPAYMENT_EVICTION"],
+        "intake_narrative": "Received 72-hour notice of eviction court date. Peeling lead-contaminated paint in living room where toddler plays. Landlord refuses abatement.",
+        "created_at": "2026-12-08T11:00:00Z",
+        "assigned_paralegal": "Unassigned",
+        "has_agent_run": False,
+        "agent_brief": None,
+        "chat_history": []
+    },
+    {
+        "case_id": "case-nyc-107-004",
+        "case_number": "INT-2026-10704",
+        "status": "in_progress",
+        "priority": "HIGH",
+        "priority_rationale": "Notice of petition served for Jan hearing. Cooking gas shut off building-wide for over 60 days.",
+        "tenant_name": "Hector Alvarez",
+        "tenant_phone": "(347) 555-0992",
+        "street_address": "82-14 Roosevelt Ave",
+        "unit_number": "Apt 3A",
+        "block_address": "8200 block Roosevelt Avenue",
+        "borough": "Queens",
+        "census_tract": "36081026901",
+        "court_date": "2026-12-28",
+        "court_docket": "LT-304122-26/QN",
+        "household_size": 2,
+        "household_income": 34000,
+        "monthly_rent": 1800,
+        "rent_arrears": 1800,
+        "allegations": ["NO_COOKING_GAS", "UNLAWFUL_SURCHARGE"],
+        "intake_narrative": "Building-wide gas shut off since October. Landlord gave single hot plate and is illegally charging tenant $150 electric surcharge.",
+        "created_at": "2026-12-08T11:45:00Z",
+        "assigned_paralegal": "Elena Rostova",
         "has_agent_run": False,
         "agent_brief": None,
         "chat_history": []
@@ -151,23 +205,32 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             unit = payload.get("unit_number", "").strip()
             block = coarsen_address(street, unit)
 
-            court_date_str = payload.get("court_date", "")
-            days_to_hearing = 999
-            if court_date_str:
-                try:
-                    c_date = datetime.strptime(court_date_str, "%Y-%m-%d").date()
-                    days_to_hearing = (c_date - date.today()).days
-                except Exception:
-                    pass
+            # Default hearing date: 7 days from today if not specified
+            court_date_str = payload.get("court_date", "").strip()
+            if not court_date_str:
+                court_date_str = (date.today() + timedelta(days=7)).isoformat()
 
-            priority = "NORMAL"
-            rationale = "Standard clinic review timeline."
-            if days_to_hearing <= 7:
+            days_to_hearing = 999
+            try:
+                c_date = datetime.strptime(court_date_str, "%Y-%m-%d").date()
+                days_to_hearing = (c_date - date.today()).days
+            except Exception:
+                pass
+
+            # Default priority: respect user priority if provided, else compute by urgency
+            user_priority = payload.get("priority", "").strip().upper()
+            if user_priority in ["CRITICAL", "HIGH", "ELEVATED", "NORMAL"]:
+                priority = user_priority
+                rationale = f"Triage assigned {user_priority} priority (hearing in {days_to_hearing} days)."
+            elif days_to_hearing <= 7:
                 priority = "CRITICAL"
-                rationale = f"Eviction hearing in {days_to_hearing} days (< 7 days)."
+                rationale = f"Eviction hearing in {days_to_hearing} days (< 7 days threshold)."
             elif days_to_hearing <= 21:
                 priority = "HIGH"
-                rationale = f"Eviction hearing in {days_to_hearing} days (< 21 days)."
+                rationale = f"Eviction hearing in {days_to_hearing} days (< 21 days threshold)."
+            else:
+                priority = "NORMAL"
+                rationale = "Standard clinic review timeline."
 
             new_case = {
                 "case_id": new_id,

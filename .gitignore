@@ -28,3 +28,4 @@ Thumbs.db
 
 # ADK local session data
 .adk/
+*.log
