@@ -186,10 +186,9 @@ def ensure_address_validation(case):
 
 
 def streetview_location(case):
-    validation = ensure_address_validation(case)
-    if validation.get("latitude") is not None:
-        return {"lat": validation["latitude"], "lng": validation["longitude"]}
-    return {"address": f"{case.get('street_address', '')}, {case.get('borough', '')}, NY"}
+    """Locate the map from the 100-block only, never the tenant's house number."""
+    block = re.sub(r"\s+block(\s+of)?\s+", " ", case.get("block_address", ""), flags=re.I)
+    return {"address": f"{block}, {case.get('borough', '')}, NY"}
 
 
 class NavigatorRequestHandler(SimpleHTTPRequestHandler):
@@ -216,7 +215,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             "available": meta.get("status") == "OK",
             "status": meta.get("status"),
             "date": meta.get("date"),
-            "formatted_address": validation.get("formatted_address", ""),
+            "formatted_address": case.get("block_address", ""),
             "verdict": validation.get("verdict"),
         })
 
@@ -448,7 +447,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
 
 
 def run_server(port=8770):
-    server_address = ("127.0.0.1", port)
+    server_address = (os.environ.get("HOST", "127.0.0.1"), port)
     httpd = ThreadingHTTPServer(server_address, NavigatorRequestHandler)
     print(f"🚀 Paralegal Navigator Console running at http://localhost:{port}")
     httpd.serve_forever()
