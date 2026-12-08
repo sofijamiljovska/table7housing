@@ -71,12 +71,33 @@ def classify(rows: list[dict], block_address: str, limit: int) -> dict:
          "on_this_block": _block_key(r["block_address"]) == key}
         for r in rows if _exclusion_reason(r)
     ]
+    fallback = None
+    if not matches:
+        fallback = {
+            "under_reporting_warning": (
+                "ZERO OPEN CITY RECORDS ON BLOCK: In high-burden areas (e.g. Baton Rouge where 94% of "
+                "complaints are closed) or uninspected blocks, 311 under-reporting is common due to "
+                "tenant fear of retaliation or municipal backlogs. Absence of 311 records does NOT disprove defects."
+            ),
+            "affirmative_inspection_draft": (
+                f"Draft formal municipal inspection request for {block_address}: Request immediate city inspector "
+                "dispatch for emergency habitability conditions under municipal housing code."
+            ),
+            "tenant_evidence_checklist": [
+                "Dated timestamped photographs and video walkthrough with visible timestamp or news anchor",
+                "Daily room temperature log recorded 3x daily in primary living area",
+                "Copies of all written notices/texts sent to landlord or property manager",
+                "Receipts for emergency space heaters, portable hot water, or independent repair estimates",
+            ],
+            "relief_routing": "Route immediately to relief programs where requires_open_habitability_case = False while inspection is pending.",
+        }
     return {
         "status": "ok" if matches else "no_open_records_on_block",
         "block_searched": block_address,
         "matches": matches[:limit],
         "same_census_tract": nearby[:limit],
         "excluded_citywide": excluded[:limit],
+        "under_reporting_fallback": fallback,
         "evidence_limit": (
             "A 100-block record does not show which building or unit is affected. "
             "'Open' is as of the data snapshot."

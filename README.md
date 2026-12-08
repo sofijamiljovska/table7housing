@@ -26,9 +26,9 @@ You will build it for **one metro**, not for everywhere. Which city you solve fo
 |---|---|---|
 | **Everyone, together** | [The four things](#the-four-things-youre-working-with) · [Three tracks](#three-tracks-one-architecture) · [What you're building](#what-youre-building) · [Now pick your metro](#now-pick-your-metro) | Agree on these before anyone opens a keyboard |
 | **Team lead** | [Step 0](#step-0-organize-your-team) · [How you'll be judged](#how-youll-be-judged) | [Going further](#going-further) (read it *before* writing code, not right before the demo) |
-| **Data lane** | [Step 4, load the data](#step-4-load-the-data) · [What you'll have](#what-youll-have) | [The data, and why we chose it](#the-data-and-why-we-chose-it) · Section 13 of the notebook |
-| **Agent lane** | [What you're building](#what-youre-building) · [The technology](#the-technology-youll-use) | [`agent/README.md`](agent/README.md) · [Questions that need more than we gave you](#questions-that-need-more-than-we-gave-you) |
-| **Front end lane** | [Front end lane](#front-end-lane-2-people) | [Your output artifact](#your-output-artifact-the-tenant-stabilization-brief) |
+| **Data lane** | [Step 4, load the data](#step-4-load-the-data) · [What you'll have](#what-youll-have) | [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) · [The data, and why we chose it](#the-data-and-why-we-chose-it) · Section 13 of the notebook |
+| **Agent lane** | [What you're building](#what-youre-building) · [The technology](#the-technology-youll-use) | [`agent/README.md`](agent/README.md) · [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) · [Questions that need more than we gave you](#questions-that-need-more-than-we-gave-you) |
+| **Front end lane** | [Front end lane](#front-end-lane-2-people) · [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) | [Your output artifact](#your-output-artifact-the-tenant-stabilization-brief) · Input/output contracts in [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) |
 | **Story lane** | [Your output artifact](#your-output-artifact-the-tenant-stabilization-brief) | [The data](#the-data-and-why-we-chose-it) (know what is real vs. modeled, because judges check) |
 
 **Three things everybody should know by the end of hour one**, whatever lane you are in:
