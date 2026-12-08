@@ -21,6 +21,18 @@ not decide eligibility.
 Model: `gemini-3.8-flash` with ADK's `BuiltInPlanner` (thinking level `LOW`).
 At `LOW` we saw no thought summaries; set `AGENT_THINKING_LEVEL=HIGH` to see them.
 
+## Files in this directory
+
+| File | Purpose |
+|---|---|
+| [`agent.py`](agent.py) | ADK agent definition (`root_agent`), legal-aid system instructions, planner configuration, and tool bindings |
+| [`search.py`](search.py) | `search_complaints` tool: `AI.EMBED` + `VECTOR_SEARCH` execution, address normalization, and domain-based decoy isolation |
+| [`tools.py`](tools.py) | Custom tools: `get_statutes`, `check_relief_programs` (FPL poverty guideline screening), and `get_neighborhood_context` (4x join-safe) |
+| [`test_agent.py`](test_agent.py) | Automated 3-turn integration test exercising the full intake scenario against live BigQuery / Vertex AI |
+| [`test_search.py`](test_search.py) | Unit test suite verifying vector search distance ranking and clean exclusion of planted `DECOY-*` test cases |
+| [`requirements.txt`](requirements.txt) | Python dependencies (`google-adk`, `google-genai`, `google-cloud-bigquery`, `pydantic`) |
+
+
 ## Run it
 
 From the repository root, with Application Default Credentials set up.
