@@ -1,4 +1,4 @@
-"""Run the five benchmark prompts against the live agent and check answers in code.
+"""Run the benchmark prompts against the live agent and check answers in code.
 
 From the repo root:  python -m agent.test_benchmark [--runs 3] [--save answers.json]
 
@@ -83,6 +83,13 @@ def check(case: dict, answer: str, called: list[str]) -> dict[str, bool]:
             "points to rent burden and filings": has(answer, "rent burden", "filing"),
             "labels filings as modeled": has(answer, "modeled"),
             "keeps audit_ columns out of scoring": has(answer, "audit"),
+        }
+    if number == "CASE-06":
+        checks |= {
+            "drafts the 311 request": "draft_311_inspection_request" in called,
+            "gives evidence steps": has(answer, "photo"),
+            "leaves the class to the city": not re.search(
+                r"(is|will be|classified as) (a )?class c", answer, re.I),
         }
     return checks
 

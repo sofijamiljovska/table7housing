@@ -15,6 +15,7 @@ not decide eligibility.
 | `search_complaints` (ours) | `AI.EMBED` + `VECTOR_SEARCH` over city housing violation records | Only residential, still-open records count as evidence; excluded records carry a reason |
 | `get_statutes` (ours) | Returns the New York statute summaries | Attaches a caution to the SSL 143-b / MDL 302-a summary |
 | `check_relief_programs` (ours) | Screens the four programs | Income vs. 200% of the poverty guideline; days to hearing; never "eligible", only "possible" |
+| `draft_311_inspection_request` (ours) | Drafts a 311 inspection request and evidence checklist | Never states a violation class; the city decides |
 | `get_neighborhood_context` (ours) | Rent burden and eviction pressure for the tract | Aggregates the four filing quarters before joining |
 | BigQuery MCP server (Google-managed) | `list_table_ids`, `get_table_info` | SQL tools are left out so the agent cannot skip the filters or read `audit_*` columns |
 
@@ -30,6 +31,7 @@ is set. `gemini-2.5-flash` scored much lower on our benchmark checks.
 | [`search.py`](search.py) | `search_complaints` tool: `AI.EMBED` + `VECTOR_SEARCH` execution, address normalization, and domain-based decoy isolation |
 | [`tools.py`](tools.py) | Custom tools: `get_statutes`, `check_relief_programs` (FPL poverty guideline screening), and `get_neighborhood_context` (4x join-safe) |
 | [`test_agent.py`](test_agent.py) | Automated 3-turn integration test exercising the full intake scenario against live BigQuery / Vertex AI |
+| [`test_311_drafter.py`](test_311_drafter.py) | Offline checks for the 311 drafting tool |
 | [`test_search.py`](test_search.py) | Unit test suite verifying vector search distance ranking and clean exclusion of planted `DECOY-*` test cases |
 | [`requirements.txt`](requirements.txt) | Python dependencies (`google-adk`, `google-genai`, `google-cloud-bigquery`, `pydantic`) |
 
@@ -91,6 +93,9 @@ individual checks).
 | 03 Commercial tenant | 0 of 3 | Answers said the warranty does not cover commercial leases, but did not open with that |
 | 04 Citing a closed record | 3 of 3 | |
 | 05 Targeting outreach by 311 volume | 0 of 3 | Advised against it, but never said demographic `audit_*` columns stay out of scoring |
+
+After the 311 drafting tool was added (case 06), one run of each of the six cases:
+5 passed every check (38 of 39 checks); case 05 failed as above.
 
 The checks look for record IDs, citations, key phrases and decoy misuse. They do
 not judge whether the legal content is correct. This is our own regression test,

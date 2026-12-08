@@ -7,6 +7,9 @@ Serves the Option B Paralegal Navigator UI and provides reliable API endpoints:
 - POST /api/cases/<id>/research: Runs agent research & generates 7-part brief
 - POST /api/cases/<id>/chat: Interacts with Navigator Agent Copilot
 - DELETE /api/cases/<id>: Withdraws/deletes intake from queue
+- POST /api/validate-address: Google Address Validation for intake addresses
+- GET /api/cases/<id>/streetview/meta: Street View coverage for the case address
+- GET /api/cases/<id>/streetview.jpg: Server-proxied Street View Static image
 """
 
 import json
@@ -25,6 +28,10 @@ if repo_root not in sys.path:
 
 from sanitizer import coarsen_address
 import live
+import maps
+
+# Street View JPEG bytes per case_id, kept out of the case JSON.
+STREETVIEW_CACHE = {}
 
 # Seeded Cases matching Team 107 Washington Heights & NYC Metro scenarios
 CASES = [
@@ -166,6 +173,25 @@ CASES = [
 ]
 
 
+def ensure_address_validation(case):
+    """Validates and caches the case address when coordinates are missing."""
+    validation = case.get("address_validation") or {}
+    if validation.get("latitude") is not None or not maps.is_configured():
+        return validation
+    result = maps.validate_address(case.get("street_address", ""), case.get("borough", ""))
+    if "error" not in result:
+        case["address_validation"] = result
+        return result
+    return validation
+
+
+def streetview_location(case):
+    validation = ensure_address_validation(case)
+    if validation.get("latitude") is not None:
+        return {"lat": validation["latitude"], "lng": validation["longitude"]}
+    return {"address": f"{case.get('street_address', '')}, {case.get('borough', '')}, NY"}
+
+
 class NavigatorRequestHandler(SimpleHTTPRequestHandler):
     """Robust HTTP Request Handler serving static dashboard and REST API."""
 
@@ -179,6 +205,36 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_streetview_meta(self, case):
+        if not maps.is_configured():
+            self._send_json({"available": False, "status": "NOT_CONFIGURED"})
+            return
+        meta = maps.streetview_metadata(**streetview_location(case))
+        validation = case.get("address_validation") or {}
+        self._send_json({
+            "available": meta.get("status") == "OK",
+            "status": meta.get("status"),
+            "date": meta.get("date"),
+            "formatted_address": validation.get("formatted_address", ""),
+            "verdict": validation.get("verdict"),
+        })
+
+    def _send_streetview_image(self, case):
+        image = STREETVIEW_CACHE.get(case["case_id"])
+        if image is None:
+            image = maps.streetview_image(**streetview_location(case))
+            if image:
+                STREETVIEW_CACHE[case["case_id"]] = image
+        if not image:
+            self._send_json({"error": "Street View unavailable"}, status=HTTPStatus.NOT_FOUND)
+            return
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(image)))
+        self.send_header("Cache-Control", "private, max-age=86400")
+        self.end_headers()
+        self.wfile.write(image)
 
     def do_OPTIONS(self):
         self.send_response(HTTPStatus.NO_CONTENT)
@@ -199,6 +255,18 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                     self._send_json(json.load(f))
             else:
                 self._send_json([])
+            return
+
+        sv_match = re.match(r"^/api/cases/([^/]+)/streetview(?:/meta|\.jpg)$", path)
+        if sv_match:
+            case = next((c for c in CASES if c["case_id"] == sv_match.group(1)), None)
+            if not case:
+                self._send_json({"error": "Case not found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            if path.endswith("/meta"):
+                self._send_streetview_meta(case)
+            else:
+                self._send_streetview_image(case)
             return
 
         if path.startswith("/api/cases/"):
@@ -225,6 +293,14 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             payload = json.loads(raw_body)
         except Exception:
             payload = {}
+
+        # POST /api/validate-address - Google Address Validation for intake
+        if path == "/api/validate-address":
+            result = maps.validate_address(
+                payload.get("street_address", ""), payload.get("borough", "")
+            )
+            self._send_json(result)
+            return
 
         # POST /api/cases - Add new walk-in intake
         if path == "/api/cases":
@@ -287,8 +363,10 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 "assigned_paralegal": "Unassigned",
                 "has_agent_run": False,
                 "agent_brief": None,
-                "chat_history": []
+                "chat_history": [],
+                "address_validation": payload.get("address_validation"),
             }
+            ensure_address_validation(new_case)
             CASES.insert(0, new_case)
             self._send_json(new_case, status=HTTPStatus.CREATED)
             return

@@ -36,6 +36,7 @@ During a typical 20-minute intake window, the paralegal engages the agent with s
 │   • Intake Form (Address, Crisis Narrative, Household Size, Income, Hearing Date)      │
 │   • Corroborated Evidence Board (Class C Violations, Inspector Notes)                  │
 │   • Excluded Decoy Drawer (Transparency into rejected near-misses & reasons)           │
+│   • 311 Inspection Drafter & Evidence Checklist (For zero-record & uninspected blocks) │
 │   • Relief & Defense Matcher (HRA One-Shot Deal, NY RPL § 235-b, Poverty Guideline)   │
 │   • Neighborhood Displacement Context (Rent Burden %, Eviction Baselines)              │
 │   • Draft Attorney Memo Viewer (Copyable formatted intake brief)                       │
@@ -51,10 +52,10 @@ During a typical 20-minute intake window, the paralegal engages the agent with s
 └───────┬──────────────────┬───────────────────┬───────────────────┬─────────────────────┘
         │                  │                   │                   │
         ▼                  ▼                   ▼                   ▼
-┌────────────────┐ ┌────────────────┐  ┌────────────────┐  ┌────────────────┐
-│search_complaints│ │  get_statutes  │  │check_relief_.. │  │get_neighborhood│
-│(agent/search.py│ │(agent/tools.py)│  │(agent/tools.py)│  │(agent/tools.py)│
-└───────┬────────┘ └───────┬────────┘  └───────┬────────┘  └───────┬────────┘
+┌────────────────┐ ┌────────────────┐ ┌────────────────┐ ┌────────────────┐ ┌────────────────┐
+│search_complaints│ │ draft_311_..   │ │  get_statutes  │ │check_relief_.. │ │get_neighborhood│
+│(agent/search.py│ │(agent/tools.py)│ │(agent/tools.py)│ │(agent/tools.py)│ │(agent/tools.py)│
+└───────┬────────┘ └───────┬────────┘ └───────┬────────┘ └───────┬────────┘ └───────┬────────┘
         │                  │                   │                   │
         ▼                  ▼                   ▼                   ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐

@@ -1,0 +1,155 @@
+[
+  {
+    "block_address": "1300 Block St Nicholas Avenue, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2031 ADM CODE PROVIDE HOT WATER AT ALL HOT WATER FIXTURES IN THE ENTIRE dwelling unit AT dwelling unit, 3rd STORY, 2nd dwelling unit EAST AT SOUTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS C HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346146"
+  }, 
+  {
+    "block_address": "1300 Block St Nicholas Avenue, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2033 ADM CODE PROVIDE READY ACCESS TO BUILDINGS HEATING SYSTEM DOOR LOCKED AT CELLAR AT BOILER ROOM", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS C HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346147"
+  }, 
+  {
+    "block_address": "1300 Block St Nicholas Avenue, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2005, 27-2007, 27-2041.1 HMC, §238, § 309; § 107 (2) ( C) MDL AND 28 RCNY §25-171: REPLACE OR REPAIR THE SELF-CLOSING DOORS THAT IS MISSING OR DEFECTIVE HINGES IN THE ENTRANCE LOCATED AT dwelling unit, 3rd STORY, 2nd dwelling unit EAST AT SOUTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS C HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346148"
+  }, 
+  {
+    "block_address": "1300 Block St Nicholas Avenue, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2031 ADM CODE PROVIDE HOT WATER AT ALL HOT WATER FIXTURES IN THE ENTIRE dwelling unit AT dwelling unit, 4th STORY, 1st dwelling unit SOUTH AT WEST", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS C HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346149"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2017.3 HMC: TRACE AND REPAIR THE SOURCE AND ABATE THE VISIBLE MOLD CONDITION... LESS THAN 10 SQUARE FEET OBSERVED AT NORTH WALL NORTH WALL IN THE 1st ROOM FROM NORTH AT WEST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS A HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346277"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2026, 2027 HMC: PROPERLY REPAIR THE SOURCE AND ABATE THE EVIDENCE OF A WATER LEAK AT CEILING IN THE 1st ROOM FROM NORTH AT WEST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS B HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346278"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2026, 2027 HMC: PROPERLY REPAIR THE SOURCE AND ABATE THE EVIDENCE OF A WATER LEAK AT CEILING IN THE 1st ROOM FROM NORTH AT EAST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS B HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346279"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2026, 2027 HMC: PROPERLY REPAIR THE SOURCE AND ABATE THE EVIDENCE OF A WATER LEAK OVER WINDOW FRAME AT NORTH WALL IN THE 1st ROOM FROM NORTH AT WEST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS B HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346280"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2017.3 HMC: TRACE AND REPAIR THE SOURCE AND ABATE THE VISIBLE MOLD CONDITION... LESS THAN 10 SQUARE FEET OBSERVED AT CEILING IN THE 1st ROOM FROM NORTH AT WEST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS A HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346281"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2005 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR THE CEILING IN THE 2nd BATHROOM FROM NORTH AT EAST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS B HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346282"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2026 ADM CODE REPAIR THE LEAKY AND/OR DEFECTIVE FAUCETS AT BATHTUB IN THE 2nd BATHROOM FROM NORTH AT WEST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS B HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346283"
+  }, 
+  {
+    "block_address": "200 Block Audubon Avenue, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2005 HMC: PROPERLY REPAIR OR REPLACE THE BROKEN OR DEFECTIVE INTERCOM SYSTEM FROM BUILDING ENTRANCE TO NORTH WALL IN THE PRIVATE HALLWAY LOCATED AT dwelling unit, 3rd STORY, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS B HABITABILITY VIOLATION", 
+    "request_id": "NYC-19346360"
+  }, 
+  {
+    "block_address": "500 Block West 181 Street, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT AT CEILING, 1st CLOSET FROM WEST AT NORTH WALL DOOR, 2nd CLOSET FROM WEST AT NORTH WALL DOOR FRAME, 1st CLOSET FROM WEST AT NORTH WALL SHELF IN THE 1st ROOM FROM NORTH AT EAST LOCATED AT dwelling unit, 2nd STORY, 2nd dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS A HABITABILITY VIOLATION", 
+    "request_id": "NYC-19350209"
+  }, 
+  {
+    "block_address": "1100 Block Myrtle Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2013 ADMIN. CODE: PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT ALL PEELING PAINT SURFACES IN THE 2nd ROOM FROM NORTH, THE KITCHEN , THE 3rd ROOM FROM NORTH AT WEST LOCATED AT dwelling unit, 1st STORY, 1st dwelling unit SOUTH AT WEST", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS A HABITABILITY VIOLATION", 
+    "request_id": "NYC-19350221"
+  }, 
+  {
+    "block_address": "500 Block West 181 Street, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT ALL PEELING PAINT SURFACES IN THE KITCHEN , THE BATHROOM LOCATED AT dwelling unit, 2nd STORY, 2nd dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS A HABITABILITY VIOLATION", 
+    "request_id": "NYC-19350254"
+  }, 
+  {
+    "block_address": "500 Block West 181 Street, New York, NY", 
+    "census_tract_geoid": "36061026100", 
+    "complaint_narrative": "§ 27-2056.6 ADM CODE - CORRECT THE LEAD-BASED PAINT HAZARD - PAINT THAT TESTED POSITIVE FOR LEAD CONTENT AND THAT IS PEELING OR ON A DETERIORATED SUBSURFACE - USING WORK PRACTICES SET FORTH IN 28 RCNY §11-06(B)(2) 1st CLOSET FROM WEST AT NORTH WALL WALL IN THE 1st ROOM FROM NORTH AT EAST LOCATED AT dwelling unit, 2nd STORY, 2nd dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS C HABITABILITY VIOLATION", 
+    "request_id": "NYC-19350255"
+  }, 
+  {
+    "block_address": "300 Block Gates Avenue, New York, NY", 
+    "census_tract_geoid": "36047026100", 
+    "complaint_narrative": "§ 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT ALL PEELING PAINT SURFACES IN THE 1st ROOM FROM NORTH AT EAST, THE FOYER , THE 2nd BATHROOM FROM NORTH AT EAST, THE 1st ROOM FROM NORTH AT WEST LOCATED AT dwelling unit, 1st dwelling unit WEST AT NORTH", 
+    "inspection_status": "Open - HPD Class Violation", 
+    "property_type": "Residential", 
+    "raw_complaint_type": "HPD CLASS A HABITABILITY VIOLATION", 
+    "request_id": "NYC-19350517"
+  }
+]

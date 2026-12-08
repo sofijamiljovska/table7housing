@@ -499,6 +499,21 @@
         <!-- TAB 3 CONTENT: Full Intake Narrative & Triage Profile        -->
         <!-- ============================================================= -->
         <div id="tabContentIntake" class="hidden p-4 md:p-6 space-y-6 text-xs">
+          <!-- Property Street View -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Property Street View</h4>
+              <span id="streetViewCaption" class="text-[10px] text-slate-400"></span>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-slate-100 overflow-hidden aspect-[16/9] max-w-2xl flex items-center justify-center">
+              <img id="streetViewImage" alt="Street View of the property" class="hidden w-full h-full object-cover">
+              <p id="streetViewPlaceholder" class="text-[11px] text-slate-500 flex items-center space-x-1.5 px-4 text-center">
+                <i class="ph-bold ph-image-broken text-sm"></i>
+                <span id="streetViewPlaceholderText">Loading Street View...</span>
+              </p>
+            </div>
+          </div>
+
           <!-- Tenant Narrative -->
           <div class="space-y-2">
             <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Tenant Intake Statement (Verbatim)</h4>
@@ -535,11 +550,18 @@
                 <span id="intakeExactAddress" class="font-mono font-semibold text-slate-800">1342 St Nicholas Ave, Apt 3B</span>
               </div>
               <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">Google Validated Address:</span>
+                <span class="flex items-center space-x-1.5">
+                  <span id="intakeValidatedAddress" class="font-mono font-semibold text-slate-800">Not validated</span>
+                  <span id="intakeValidationBadge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold uppercase"></span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-[11px]">
                 <span class="text-slate-500">Coarsened 100-Block Representation:</span>
                 <span id="intakeCoarsenedBlock" class="font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">1300 block St Nicholas Avenue</span>
               </div>
               <p class="text-[11px] text-slate-500 leading-relaxed pt-1 border-t border-slate-200">
-                Note: In accordance with Challenge 02 privacy requirements, exact apartment numbers and building numbers are stripped prior to vector embedding lookup against <code>municipal_311_housing_complaints</code> to preserve tenant confidentiality.
+                Note: In accordance with Challenge 02 privacy requirements, exact apartment numbers and building numbers are stripped prior to vector embedding lookup against <code>municipal_311_housing_complaints</code> to preserve tenant confidentiality. The building address (never the unit) is sent to Google Maps only for address validation and Street View imagery for internal paralegal use; the agent pipeline still receives only the 100-block.
               </p>
             </div>
           </div>
@@ -666,8 +688,27 @@
             </div>
             <div class="col-span-2">
               <label class="block font-semibold text-slate-700 mb-1">Street Address *</label>
-              <input id="intakeStreet" type="text" placeholder="e.g. 520 W 138th St" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+              <div class="flex space-x-1.5">
+                <input id="intakeStreet" type="text" placeholder="e.g. 520 W 138th St" required class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+                <button type="button" id="validateAddressBtn" class="inline-flex items-center space-x-1 px-2.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-bold shadow-2xs transition">
+                  <i class="ph-bold ph-map-pin-line"></i>
+                  <span>Validate</span>
+                </button>
+              </div>
             </div>
+          </div>
+
+          <!-- Google Address Validation Result -->
+          <div id="addressValidationPanel" class="hidden p-2.5 rounded-lg border text-[11px] space-y-1">
+            <div class="flex items-center justify-between">
+              <span id="addressValidationBadge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"></span>
+              <span class="text-[10px] text-slate-400">Google Address Validation</span>
+            </div>
+            <p id="addressValidationText" class="font-mono text-slate-800"></p>
+            <button type="button" id="useSuggestedAddressBtn" class="hidden inline-flex items-center space-x-1 px-2 py-1 bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 rounded-md text-[10px] font-bold transition">
+              <i class="ph-bold ph-check"></i>
+              <span id="useSuggestedAddressText">Use suggested address</span>
+            </button>
           </div>
 
           <!-- Unit Number & Docket -->
@@ -712,6 +753,11 @@
             <label class="block font-semibold text-slate-700 mb-1">Tenant Intake Narrative *</label>
             <textarea id="intakeNarrative" rows="3" required placeholder="Describe habitability conditions, lack of heat/water, boiler room access, and landlord actions..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-brand-500"></textarea>
           </div>
+
+          <p id="unvalidatedAddressWarning" class="hidden text-[10px] text-amber-700 font-semibold flex items-center space-x-1">
+            <i class="ph-bold ph-warning"></i>
+            <span>Address has not been confirmed by Google Address Validation. You can still add it to the queue.</span>
+          </p>
 
           <!-- Submit Buttons -->
           <div class="pt-2 border-t border-slate-200 flex items-center justify-end space-x-2">
@@ -807,6 +853,14 @@
     const newIntakeForm = document.getElementById("newIntakeForm");
     const intakeStreet = document.getElementById("intakeStreet");
     const coarsenPreview = document.getElementById("coarsenPreview");
+    const intakeBorough = document.getElementById("intakeBorough");
+    const validateAddressBtn = document.getElementById("validateAddressBtn");
+    const addressValidationPanel = document.getElementById("addressValidationPanel");
+    const addressValidationBadge = document.getElementById("addressValidationBadge");
+    const addressValidationText = document.getElementById("addressValidationText");
+    const useSuggestedAddressBtn = document.getElementById("useSuggestedAddressBtn");
+    const useSuggestedAddressText = document.getElementById("useSuggestedAddressText");
+    const unvalidatedAddressWarning = document.getElementById("unvalidatedAddressWarning");
 
     // Multilingual Audio Scenario Elements
     const loadScenarioEsBtn = document.getElementById("loadScenarioEsBtn");
@@ -894,9 +948,81 @@
       document.getElementById("intakeIncomeTotal").textContent = `$${(c.household_income || 0).toLocaleString()} / yr`;
       document.getElementById("intakeExactAddress").textContent = `${c.street_address}, ${c.unit_number} (${c.borough})`;
       document.getElementById("intakeCoarsenedBlock").textContent = c.block_address;
+      renderValidatedAddress(c.address_validation);
+      loadStreetView(c.case_id);
 
       // Populate Chat Tab
       renderChat(c.chat_history || []);
+    }
+
+    // =================================================================
+    // GOOGLE STREET VIEW & VALIDATED ADDRESS (Intake Tab)
+    // =================================================================
+    const streetViewImage = document.getElementById("streetViewImage");
+    const streetViewPlaceholder = document.getElementById("streetViewPlaceholder");
+    const streetViewPlaceholderText = document.getElementById("streetViewPlaceholderText");
+    const streetViewCaption = document.getElementById("streetViewCaption");
+
+    const DETAIL_VERDICT_BADGES = {
+      CONFIRMED: ["USPS Confirmed", "bg-emerald-100 text-emerald-800"],
+      CORRECTED: ["Corrected", "bg-amber-100 text-amber-800"],
+      UNCONFIRMED: ["Unconfirmed", "bg-rose-100 text-rose-800"]
+    };
+
+    function renderValidatedAddress(validation) {
+      const addrEl = document.getElementById("intakeValidatedAddress");
+      const badgeEl = document.getElementById("intakeValidationBadge");
+      const badge = validation && DETAIL_VERDICT_BADGES[validation.verdict];
+      addrEl.textContent = (validation && validation.formatted_address) || "Not validated";
+      if (badge) {
+        badgeEl.textContent = badge[0];
+        badgeEl.className = `px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${badge[1]}`;
+      } else {
+        badgeEl.className = "hidden";
+      }
+    }
+
+    function showStreetViewPlaceholder(text) {
+      streetViewImage.classList.add("hidden");
+      streetViewImage.removeAttribute("src");
+      streetViewPlaceholder.classList.remove("hidden");
+      streetViewPlaceholderText.textContent = text;
+    }
+
+    async function loadStreetView(caseId) {
+      showStreetViewPlaceholder("Loading Street View...");
+      streetViewCaption.textContent = "";
+      let meta;
+      try {
+        const res = await fetch(`/api/cases/${encodeURIComponent(caseId)}/streetview/meta`);
+        meta = await res.json();
+      } catch (err) {
+        meta = { available: false, status: "ERROR" };
+      }
+      if (caseId !== selectedCaseId) return;
+
+      const c = cases.find(item => item.case_id === caseId);
+      if (c && meta.formatted_address) {
+        c.address_validation = c.address_validation || { formatted_address: meta.formatted_address, verdict: meta.verdict };
+        renderValidatedAddress(c.address_validation);
+      }
+
+      if (!meta.available) {
+        showStreetViewPlaceholder(meta.status === "NOT_CONFIGURED"
+          ? "Google Maps key not configured on the server."
+          : "Street View not available for this address.");
+        return;
+      }
+      streetViewImage.onload = () => {
+        streetViewPlaceholder.classList.add("hidden");
+        streetViewImage.classList.remove("hidden");
+      };
+      streetViewImage.onerror = () => showStreetViewPlaceholder("Street View not available for this address.");
+      streetViewImage.src = `/api/cases/${encodeURIComponent(caseId)}/streetview.jpg`;
+      const caption = meta.date ? `Google Street View imagery, ${meta.date}` : "Google Street View imagery";
+      streetViewCaption.textContent = meta.verdict === "UNCONFIRMED"
+        ? `${caption} (approximate location, address unconfirmed)`
+        : caption;
     }
 
     navQueueBtn.addEventListener("click", showDashboard);
@@ -1388,6 +1514,7 @@
 
       // Reset preview
       coarsenPreview.textContent = "Type address above to preview 100-block...";
+      clearAddressValidation();
 
       // Reset scenario button active highlight
       loadScenarioEsBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
@@ -1410,8 +1537,96 @@
     cancelDrawerBtn.addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
 
+    // =================================================================
+    // GOOGLE ADDRESS VALIDATION (proxied through /api/validate-address)
+    // =================================================================
+    let addressValidation = null;
+    let addressValidationSeq = 0;
+
+    const VERDICT_STYLES = {
+      CONFIRMED: { label: "USPS Confirmed", panel: "bg-emerald-50 border-emerald-200", badge: "bg-emerald-100 text-emerald-800" },
+      CORRECTED: { label: "Corrected", panel: "bg-amber-50 border-amber-200", badge: "bg-amber-100 text-amber-800" },
+      UNCONFIRMED: { label: "Could Not Confirm", panel: "bg-rose-50 border-rose-200", badge: "bg-rose-100 text-rose-800" },
+      ERROR: { label: "Validation Unavailable", panel: "bg-slate-50 border-slate-200", badge: "bg-slate-200 text-slate-700" }
+    };
+
+    function setValidationPanel(styleKey, text) {
+      const style = VERDICT_STYLES[styleKey];
+      addressValidationPanel.className = `p-2.5 rounded-lg border text-[11px] space-y-1 ${style.panel}`;
+      addressValidationBadge.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${style.badge}`;
+      addressValidationBadge.textContent = style.label;
+      addressValidationText.textContent = text;
+    }
+
+    function clearAddressValidation() {
+      addressValidationSeq++;
+      addressValidation = null;
+      addressValidationPanel.classList.add("hidden");
+      useSuggestedAddressBtn.classList.add("hidden");
+      unvalidatedAddressWarning.classList.add("hidden");
+    }
+
+    async function runAddressValidation() {
+      const street = intakeStreet.value.trim();
+      const borough = intakeBorough.value;
+      if (!street) return;
+      if (addressValidation && addressValidation.input_street === street && addressValidation.input_borough === borough) return;
+
+      const seq = ++addressValidationSeq;
+      addressValidationPanel.classList.remove("hidden");
+      useSuggestedAddressBtn.classList.add("hidden");
+      setValidationPanel("ERROR", "Checking address with Google...");
+      addressValidationBadge.textContent = "Validating";
+
+      let result;
+      try {
+        const res = await fetch("/api/validate-address", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ street_address: street, borough })
+        });
+        result = await res.json();
+      } catch (err) {
+        result = { error: String(err) };
+      }
+      if (seq !== addressValidationSeq) return;
+
+      if (result.error) {
+        addressValidation = null;
+        setValidationPanel("ERROR", result.error === "not_configured"
+          ? "Google Maps key not configured on the server."
+          : "Could not reach Google Address Validation. Check the address manually.");
+        unvalidatedAddressWarning.classList.remove("hidden");
+        return;
+      }
+
+      addressValidation = result;
+      setValidationPanel(result.verdict, result.formatted_address || street);
+      unvalidatedAddressWarning.classList.toggle("hidden", result.verdict !== "UNCONFIRMED");
+
+      const suggestion = result.suggested_street;
+      if (result.verdict === "CORRECTED" && suggestion && suggestion.toLowerCase() !== street.toLowerCase()) {
+        useSuggestedAddressText.textContent = `Use "${suggestion}"`;
+        useSuggestedAddressBtn.classList.remove("hidden");
+      }
+    }
+
+    validateAddressBtn.addEventListener("click", runAddressValidation);
+    intakeStreet.addEventListener("blur", () => setTimeout(runAddressValidation, 150));
+    intakeBorough.addEventListener("change", () => {
+      clearAddressValidation();
+      runAddressValidation();
+    });
+    useSuggestedAddressBtn.addEventListener("click", () => {
+      if (!addressValidation || !addressValidation.suggested_street) return;
+      intakeStreet.value = addressValidation.suggested_street;
+      intakeStreet.dispatchEvent(new Event("input"));
+      runAddressValidation();
+    });
+
     // Live Coarsener preview in Drawer
     intakeStreet.addEventListener("input", () => {
+      clearAddressValidation();
       const street = intakeStreet.value.trim();
       if (!street) {
         coarsenPreview.textContent = "Type address above to preview 100-block...";
@@ -1445,6 +1660,11 @@
         rent_arrears: parseFloat(document.getElementById("intakeArrears").value || "0"),
         intake_narrative: document.getElementById("intakeNarrative").value.trim()
       };
+      if (addressValidation
+          && addressValidation.input_street === payload.street_address
+          && addressValidation.input_borough === payload.borough) {
+        payload.address_validation = addressValidation;
+      }
 
       try {
         const res = await fetch("/api/cases", {
@@ -1517,6 +1737,8 @@
 
       // Update live preview
       coarsenPreview.textContent = key === "es" ? "1300 block St Nicholas Avenue" : "300 block Gates Avenue";
+      clearAddressValidation();
+      runAddressValidation();
 
       // Show side-by-side panel
       scenarioSideBySide.classList.remove("hidden");

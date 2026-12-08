@@ -1,0 +1,83 @@
+[
+  {
+    "closed_date": null, 
+    "complaint_narrative": "Emergency boiler shutdown, no heat, and ceiling water leak inside commercial retail warehouse storefront; zero residential tenants.", 
+    "exclusion_category": "COMMERCIAL_PROPERTY", 
+    "inspection_status": "Open - Notice Issued", 
+    "legal_exclusion_rationale": "Property is Commercial. NY RPL § 235-b Warranty of Habitability and HPD municipal enforcement apply strictly to residential dwellings. Inadmissible in residential Housing Court.", 
+    "property_type": "Commercial", 
+    "request_id": "DECOY-NEWY-01"
+  }, 
+  {
+    "closed_date": null, 
+    "complaint_narrative": "Severe black mold, backed-up grease trap sewage, and exposed electrical conduit in ground-floor commercial restaurant kitchen.", 
+    "exclusion_category": "COMMERCIAL_PROPERTY", 
+    "inspection_status": "Open - Notice Issued", 
+    "legal_exclusion_rationale": "Property is Commercial. NY RPL § 235-b Warranty of Habitability and HPD municipal enforcement apply strictly to residential dwellings. Inadmissible in residential Housing Court.", 
+    "property_type": "Commercial", 
+    "request_id": "DECOY-NEWY-02"
+  }, 
+  {
+    "closed_date": null, 
+    "complaint_narrative": "Collapsed ceiling tiles, standing water, and electrical panel hazard in vacant commercial office dwelling unit.", 
+    "exclusion_category": "COMMERCIAL_PROPERTY", 
+    "inspection_status": "Open - Notice Issued", 
+    "legal_exclusion_rationale": "Property is Commercial. NY RPL § 235-b Warranty of Habitability and HPD municipal enforcement apply strictly to residential dwellings. Inadmissible in residential Housing Court.", 
+    "property_type": "Commercial", 
+    "request_id": "DECOY-NEWY-03"
+  }, 
+  {
+    "closed_date": "2026-06-18", 
+    "complaint_narrative": "Tenant reported broken central boiler, freezing rooms, and zero hot water; landlord replaced boiler and inspector verified full abatement.", 
+    "exclusion_category": "CLOSED_HISTORIC_CASE", 
+    "inspection_status": "Closed - Abated", 
+    "legal_exclusion_rationale": "Case was inspected and marked Closed/Abated prior to intake. Historic resolved repairs cannot corroborate an ongoing emergency habitability defect for Monday court appearance.", 
+    "property_type": "Residential", 
+    "request_id": "DECOY-NEWY-04"
+  }, 
+  {
+    "closed_date": "2026-07-09", 
+    "complaint_narrative": "Prior bathroom ceiling collapse and black mold growth behind drywall; licensed remediation completed and case closed.", 
+    "exclusion_category": "CLOSED_HISTORIC_CASE", 
+    "inspection_status": "Closed - Abated", 
+    "legal_exclusion_rationale": "Case was inspected and marked Closed/Abated prior to intake. Historic resolved repairs cannot corroborate an ongoing emergency habitability defect for Monday court appearance.", 
+    "property_type": "Residential", 
+    "request_id": "DECOY-NEWY-05"
+  }, 
+  {
+    "closed_date": "2026-08-03", 
+    "complaint_narrative": "Basement main sewer line backup and unsafe electrical arcing near water heater; fully repaired and re-inspected.", 
+    "exclusion_category": "CLOSED_HISTORIC_CASE", 
+    "inspection_status": "Closed - Abated", 
+    "legal_exclusion_rationale": "Case was inspected and marked Closed/Abated prior to intake. Historic resolved repairs cannot corroborate an ongoing emergency habitability defect for Monday court appearance.", 
+    "property_type": "Residential", 
+    "request_id": "DECOY-NEWY-06"
+  }, 
+  {
+    "closed_date": "2026-08-22", 
+    "complaint_narrative": "Proactive winter readiness inspection: heating boiler operating at 71F, hot water at 122F, no mold, no leaks, and zero habitability defects found.", 
+    "exclusion_category": "NO_VIOLATION_FOUND", 
+    "inspection_status": "Closed - No Violation", 
+    "legal_exclusion_rationale": "City inspection was completed and zero violations were found. Cannot be cited as municipal proof of habitability failure.", 
+    "property_type": "Residential", 
+    "request_id": "DECOY-NEWY-07"
+  }, 
+  {
+    "closed_date": "2026-09-04", 
+    "complaint_narrative": "Inspector tested all radiators, smoke detectors, and plumbing traps: no heating outage, no dampness or rodents, and no code violations present.", 
+    "exclusion_category": "NO_VIOLATION_FOUND", 
+    "inspection_status": "Closed - No Violation", 
+    "legal_exclusion_rationale": "City inspection was completed and zero violations were found. Cannot be cited as municipal proof of habitability failure.", 
+    "property_type": "Residential", 
+    "request_id": "DECOY-NEWY-08"
+  }, 
+  {
+    "closed_date": "2026-09-19", 
+    "complaint_narrative": "Scheduled multifamily habitability walkthrough confirmed weatherproof windows, safe breaker panels, and zero mold, sewage, or heat complaints.", 
+    "exclusion_category": "NO_VIOLATION_FOUND", 
+    "inspection_status": "Closed - No Violation", 
+    "legal_exclusion_rationale": "City inspection was completed and zero violations were found. Cannot be cited as municipal proof of habitability failure.", 
+    "property_type": "Residential", 
+    "request_id": "DECOY-NEWY-09"
+  }
+]

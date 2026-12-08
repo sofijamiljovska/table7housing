@@ -1,0 +1,73 @@
+[
+  {
+    "scenario_id": "DEMO-ST-NICHOLAS-ES",
+    "title": "Washington Heights - Spanish Tenant Phone Intake",
+    "tenant_alias": "Maria Santos",
+    "target_block": "1300 block of St. Nicholas Avenue, New York",
+    "census_tract_geoid": "36061026100",
+    "tract_name": "Tract 261 (Washington Heights / Manhattan)",
+    "tract_hispanic_pct": 88.3,
+    "source_language": "es",
+    "source_language_name": "Spanish",
+    "raw_audio_transcript": "Hola buenas tardes, llamo porque tengo una audiencia de desalojo este lunes por falta de pago y no sé qué hacer. El problema es que en el edificio no tenemos agua caliente desde hace casi tres semanas y los radiadores están completamente fríos. Hablé varias veces con el dueño pero no repara nada y la puerta de la caldera en el sótano siempre está con llave. Vivimos mi esposo, mi hija y yo, y entre los dos ganamos como dos mil doscientos dólares al mes limpiando oficinas. No podemos pagar si nos estamos congelando.",
+    "translated_english": "Hello good afternoon, I'm calling because I have an eviction hearing this Monday for nonpayment and I don't know what to do. The problem is that in the building we haven't had hot water for almost three weeks and the radiators are completely cold. I spoke several times with the landlord but he won't fix anything and the boiler room door in the cellar is always locked. My husband, my daughter, and I live here, and between the two of us we make about two thousand two hundred dollars a month cleaning offices. We can't pay if we are freezing.",
+    "extracted_intake_fields": {
+      "problem": "no hot water for three weeks, freezing cold apartment radiators, locked boiler room door in cellar",
+      "block_address": "1300 block St Nicholas Avenue",
+      "household_size": 3,
+      "annual_income_usd": 26400,
+      "hearing_date": "2026-12-14",
+      "monthly_rent_usd": 1150
+    },
+    "expected_corroborating_violations": [
+      "NYC-19346146 (§ 27-2031 ADM CODE PROVIDE HOT WATER AT ALL FIXTURES)",
+      "NYC-19346147 (§ 27-2033 ADM CODE PROVIDE READY ACCESS TO HEATING SYSTEM BOILER ROOM LOCKED)",
+      "NYC-19346149 (§ 27-2031 ADM CODE PROVIDE HOT WATER AT ALL FIXTURES)"
+    ],
+    "expected_excluded_decoys": [
+      "DECOY-NEWY-01 (Commercial Bakery HVAC - Excluded)",
+      "DECOY-NEWY-04 (Closed - Abated Historic Repair - Excluded)",
+      "DECOY-NEWY-07 (Inspection Closed with No Violation - Excluded)"
+    ],
+    "expected_eligible_relief_programs": [
+      "BUL-NY-01: HRA Emergency Assistance One-Shot Deal (Income <= 200% FPL)",
+      "BUL-NY-02: Legal Aid Local Law 136 & Spiegel Defense (Requires open Class C habitability violation)",
+      "BUL-NY-04: Emergency Repair Program Tenant Stabilization Clinic (Open HPD hot water/heating violation)"
+    ]
+  },
+  {
+    "scenario_id": "DEMO-GATES-MOLD-EN",
+    "title": "Bedford-Stuyvesant - English Walk-in Intake",
+    "tenant_alias": "Jerome Jenkins",
+    "target_block": "300 block of Gates Avenue, New York",
+    "census_tract_geoid": "36047026100",
+    "tract_name": "Tract 261 (Bed-Stuy / Brooklyn)",
+    "tract_black_pct": 46.2,
+    "source_language": "en",
+    "source_language_name": "English",
+    "raw_audio_transcript": "Good morning. I received an eviction petition for next Tuesday claiming four thousand dollars in back rent. But since October, severe black mold and a ceiling leak in the bathroom have collapsed the drywall. The inspector came and issued violations, but the super never showed up. I live alone on disability, making about twenty-two thousand a year.",
+    "translated_english": "Good morning. I received an eviction petition for next Tuesday claiming four thousand dollars in back rent. But since October, severe black mold and a ceiling leak in the bathroom have collapsed the drywall. The inspector came and issued violations, but the super never showed up. I live alone on disability, making about twenty-two thousand a year.",
+    "extracted_intake_fields": {
+      "problem": "severe black mold, bathroom ceiling leak and collapsed drywall, uncorrected inspector violations",
+      "block_address": "300 block Gates Avenue",
+      "household_size": 1,
+      "annual_income_usd": 22000,
+      "hearing_date": "2026-12-15",
+      "monthly_rent_usd": 1200
+    },
+    "expected_corroborating_violations": [
+      "NYC-19346280 (HPD CLASS B VIOLATION - REPAIR WATER LEAK AT CEILING)",
+      "NYC-19346281 (HPD CLASS A VIOLATION - TRACE AND ABATE VISIBLE MOLD)",
+      "NYC-19346277 (HPD CLASS B VIOLATION - REPAIR WATER LEAK PLASTER)"
+    ],
+    "expected_excluded_decoys": [
+      "DECOY-NEWY-02 (Commercial Grease Trap Mold - Excluded)",
+      "DECOY-NEWY-05 (Closed - Abated Mold Case - Excluded)"
+    ],
+    "expected_eligible_relief_programs": [
+      "BUL-NY-01: HRA Emergency Assistance One-Shot Deal",
+      "BUL-NY-02: Legal Aid Local Law 136 Right to Counsel",
+      "BUL-NY-04: Emergency Repair Program Tenant Stabilization & Escrow Clinic"
+    ]
+  }
+]
