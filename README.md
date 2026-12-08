@@ -1,6 +1,24 @@
 # Affordable Housing Stability & Eviction Prevention Navigator
 
-**Agents for Impact 2026**
+**Agents for Impact 2026 — Team 107 (Table 7) Submission**
+
+---
+
+> [!IMPORTANT]
+> **JUDGES & EVALUATORS HANDOFF SUMMARY**
+> - **Challenge:** Challenge 02 — Affordable Housing Stability & Eviction Prevention Navigator
+> - **Track:** Track 1 — Today at Intake
+> - **Metro:** New York City (`New York`)
+> - **Target User:** Legal-Aid Intake Paralegal (Human-in-the-loop decision support; not tenant-facing, does not issue legal advice)
+> - **Live Agent Service:** Cloud Run (`table107-navigator` in `us-east1`) powered by Google ADK (`gemini-3.8-flash` + `BuiltInPlanner`)
+> - **Key Deliverables & Documentation**:
+>   - 🧭 **[System Architecture & End-to-End Data Flow](SYSTEM_FLOW.md)**: Full component diagram, sequence flows, tool contracts, and BigQuery schemas.
+>   - ⚖️ **[Judges Rigor & Verification Playbook](JUDGES_RIGOR_PLAYBOOK.md)**: Line-by-line verification guide covering the 4x join fix, decoy isolation, and equity numbers.
+>   - 🤖 **[Agent Codebase & Tool Documentation](agent/README.md)**: ADK agent, BigQuery MCP integration, custom tools, and automated test suite.
+>   - 📊 **[Post-Output Equity Audit SQL](sql/README.md)**: Real numbers on open 311 reporting bias vs. silent distress tracts.
+>   - 📓 **[Data Exploration & Validation Notebook](notebooks/README.md)**: 12-point integrity check suite and Vertex AI connection guide.
+>   - 🎬 **[Story Lane, Deck & Video Scripts](story/README.md)**: Pitch deck outline, 3-minute video script, and data provenance disclosures.
+>   - 🗂️ **[Paralegal Case Data Model & ERD](docs/README.md)**: OLTP case-tracking data model, ERD diagram, and case lifecycle state machine.
 
 ---
 
@@ -26,9 +44,9 @@ You will build it for **one metro**, not for everywhere. Which city you solve fo
 |---|---|---|
 | **Everyone, together** | [The four things](#the-four-things-youre-working-with) · [Three tracks](#three-tracks-one-architecture) · [What you're building](#what-youre-building) · [Now pick your metro](#now-pick-your-metro) | Agree on these before anyone opens a keyboard |
 | **Team lead** | [Step 0](#step-0-organize-your-team) · [How you'll be judged](#how-youll-be-judged) | [Going further](#going-further) (read it *before* writing code, not right before the demo) |
-| **Data lane** | [Step 4, load the data](#step-4-load-the-data) · [What you'll have](#what-youll-have) | [The data, and why we chose it](#the-data-and-why-we-chose-it) · Section 13 of the notebook |
-| **Agent lane** | [What you're building](#what-youre-building) · [The technology](#the-technology-youll-use) | [`agent/README.md`](agent/README.md) · [Questions that need more than we gave you](#questions-that-need-more-than-we-gave-you) |
-| **Front end lane** | [Front end lane](#front-end-lane-2-people) | [Your output artifact](#your-output-artifact-the-tenant-stabilization-brief) |
+| **Data lane** | [Step 4, load the data](#step-4-load-the-data) · [What you'll have](#what-youll-have) | [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) · [The data, and why we chose it](#the-data-and-why-we-chose-it) · Section 13 of the notebook |
+| **Agent lane** | [What you're building](#what-youre-building) · [The technology](#the-technology-youll-use) | [`agent/README.md`](agent/README.md) · [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) · [Questions that need more than we gave you](#questions-that-need-more-than-we-gave-you) |
+| **Front end lane** | [Front end lane](#front-end-lane-2-people) · [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) | [Your output artifact](#your-output-artifact-the-tenant-stabilization-brief) · Input/output contracts in [`SYSTEM_FLOW.md`](SYSTEM_FLOW.md) |
 | **Story lane** | [Your output artifact](#your-output-artifact-the-tenant-stabilization-brief) | [The data](#the-data-and-why-we-chose-it) (know what is real vs. modeled, because judges check) |
 
 **Three things everybody should know by the end of hour one**, whatever lane you are in:
@@ -388,13 +406,35 @@ Every challenge in this series excludes race and ethnicity (`audit_*` columns) a
 ## What's in this repository
 
 ```text
-README.md                                      This challenge brief and team runbook.
-notebooks/c_housing_01_load_explore.ipynb      Step 1: Load, scrub, explore, and validate all 5 tables.
-notebooks/c_housing_90_publish_snapshot.ipynb  Maintainers only (publishes snapshots to Cloud Storage).
-scripts/load.sh                                Headless CLI fallback that loads and verifies your metro.
-scripts/README.md                              Usage and verification notes for scripts/load.sh.
-data/*.parquet                                 Pre-staged 6-metro GeoParquet starter tables (see data/README.md).
-agent/                                         Empty on purpose. Your ADK agent goes here.
+README.md                                      Project overview and challenge runbook.
+SYSTEM_FLOW.md                                 End-to-end integration architecture and sequence flow.
+JUDGES_RIGOR_PLAYBOOK.md                       Rubric alignment and verification audit playbook.
+TEAM_PLAN.md                                   Team 107 scope, demo scenario, and lane ownership.
+agent/                                         ADK Python agent (see agent/README.md).
+├── agent.py                                   root_agent definition with Gemini 3.8 Flash & BuiltInPlanner.
+├── search.py                                  AI.EMBED + VECTOR_SEARCH & decoy exclusion logic.
+├── tools.py                                   Custom tools (statutes, relief programs, neighborhood context).
+├── test_agent.py                              Automated 3-turn intake simulation test.
+└── test_search.py                             Vector search & decoy isolation test suite.
+notebooks/                                     Data loading and analysis notebooks (see notebooks/README.md).
+├── c_housing_01_load_explore.ipynb            Validation, PII scrubbing, 4x join fix, and Equity Audit.
+└── c_housing_90_publish_snapshot.ipynb        Maintainer snapshot publisher.
+sql/                                           Production BigQuery SQL & views (see sql/README.md).
+├── views.sql                                  v_active_residential_complaints, v_decoy_audit_dictionary, v_tract_compounding_risk.
+└── equity_audit.sql                           Disparity analysis: 311 tracts vs. silent distress vs. citywide.
+docs/                                          Architecture specifications and diagrams (see docs/README.md).
+├── paralegal_case_data_model.md               OLTP case tracking schema and AI run audit specification.
+├── erd.svg                                    Entity-Relationship Diagram.
+└── state.svg                                  Case lifecycle state machine.
+scripts/                                       Automation and data loading scripts (see scripts/README.md).
+├── load.sh                                    Headless CLI loader and 5-table verification suite.
+└── embed_complaints.sql                       BigQuery vector embedding generator using Vertex AI.
+data/                                          Pre-staged 6-metro GeoParquet starter tables (see data/README.md).
+└── *.parquet                                  ACS tenure, court filings, 311 complaints, statutes, relief programs.
+story/                                         Presentation and judging materials (see story/README.md).
+├── pitch_deck_outline.md                      Rubric-aligned slide deck guide.
+├── pitch_video_script.md                      Timed 3-minute live demo recording script.
+└── data_provenance_and_boundaries.md          Real vs. modeled vs. planted data documentation.
 ```
 
 ---

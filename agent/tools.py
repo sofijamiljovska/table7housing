@@ -116,6 +116,24 @@ def check_relief_programs(
 
     guideline = next((g for g in guidelines if g["household_size"] == household_size), None)
     income = income_check(annual_income_usd, guideline)
+
+    urgency_tier = (
+        "EMERGENCY_72_HOURS" if days_left <= 3
+        else "STANDARD_DEFENSE_30_DAYS" if days_left >= 20
+        else "NEAR_TERM"
+    )
+
+    defense_strategy = (
+        "EMERGENCY TIER (<=72h): Hearing is imminent. Prioritize filing an emergency Order to Show Cause (OSC) "
+        "for a Stay of Eviction to halt warrant execution, paired with fast-disbursing emergency cash assistance (e.g. One-Shot Deal). "
+        "Standard multi-week vouchers cannot disburse in time."
+        if days_left <= 3
+        else "STANDARD DEFENSE TIER (>=20d): Sufficient preparation window. Prioritize substantive statutory habitability defenses "
+        "(Warranty of Habitability rent abatement calculation, rent escrow deposit, repair-and-deduct) and complete ongoing subsidy applications."
+        if days_left >= 20
+        else "NEAR-TERM TIER: Pursue expedited emergency arrears grant while preparing statutory habitability answer."
+    )
+
     for program in programs:
         to_confirm = ["Program is still accepting applications and funds remain"]
         # Apply the cap only to programs whose own description states it.
@@ -135,8 +153,30 @@ def check_relief_programs(
         over = has_income_cap and income["result"] == "over_cap"
         program["screen"] = "over_income_cap" if over else "possible"
         program["to_confirm"] = to_confirm
-    return {"status": "ok", "days_until_hearing": days_left,
-            "income_screen": income, "programs": programs}
+
+        # Deadline awareness weighting
+        p_name = program["program_name"].lower()
+        if days_left <= 3:
+            if "emergency" in p_name or "one shot" in p_name:
+                program["urgency_priority"] = "HIGH_PRIORITY (Emergency cash grant for imminent hearing)"
+            else:
+                program["urgency_priority"] = "LOW_PRIORITY (Processing timeline likely exceeds 72 hours; seek stay first)"
+        elif days_left >= 20:
+            if "prevention" in p_name or "subsidy" in p_name or "fheps" in p_name:
+                program["urgency_priority"] = "HIGH_PRIORITY (Ideal 30-day window for ongoing subsidy enrollment)"
+            else:
+                program["urgency_priority"] = "STANDARD_PRIORITY"
+        else:
+            program["urgency_priority"] = "STANDARD_PRIORITY"
+
+    return {
+        "status": "ok",
+        "days_until_hearing": days_left,
+        "urgency_tier": urgency_tier,
+        "deadline_defense_strategy": defense_strategy,
+        "income_screen": income,
+        "programs": programs,
+    }
 
 
 def get_neighborhood_context(block_address: str) -> dict:
