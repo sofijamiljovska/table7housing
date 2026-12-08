@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-50">
+<html lang="en" class="h-full bg-slate-900">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Paralegal Navigator Console | Table 7 Housing Navigator</title>
+  <title>Paralegal Navigator Console | Team 107 - Table 7 Housing Navigator</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Phosphor Icons CDN -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <!-- Inter Font -->
+  <!-- Inter & JetBrains Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -24,220 +24,259 @@
             brand: {
               50: '#f0f9ff',
               100: '#e0f2fe',
-              500: '#0284c7',
-              600: '#0369a1',
-              700: '#075985',
-              800: '#0c4a6e',
-              900: '#082f49',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+              950: '#082f49',
             }
           }
         }
       }
     }
   </script>
+  <style>
+    /* Custom scrollbar for sleek console look */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
 </head>
-<body class="h-full font-sans text-slate-800 flex flex-col overflow-hidden antialiased">
+<body class="h-full font-sans text-slate-800 bg-slate-100 flex flex-col overflow-hidden antialiased select-none">
 
-  <!-- Top App Navigation Bar -->
-  <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between shrink-0 shadow-sm z-20">
-    <div class="flex items-center space-x-3">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
-        <i class="ph-bold ph-scales text-lg"></i>
+  <!-- TOP CONSOLE APP BAR -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between shrink-0 shadow-lg z-30">
+    <div class="flex items-center space-x-4">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/30">
+        <i class="ph-fill ph-scales text-xl"></i>
       </div>
       <div>
-        <div class="flex items-center space-x-2">
-          <h1 class="text-base font-bold text-slate-900 leading-tight">Paralegal Navigator Console</h1>
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-brand-100 text-brand-800 border border-brand-200">
+        <div class="flex items-center space-x-2.5">
+          <h1 class="text-base font-bold text-white tracking-tight">Paralegal Navigator Console</h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30">
             Track 1: Today at Intake (NYC)
           </span>
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
             Team 107
           </span>
+          <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+            <span>12 BQ Tables Connected</span>
+          </span>
         </div>
-        <p class="text-xs text-slate-500">Human-in-the-Loop Housing Stability Decision Support &bull; Model: gemini-3.8-flash (ADK)</p>
+        <p class="text-xs text-slate-400 flex items-center space-x-2 mt-0.5">
+          <span>Human-in-the-Loop Decision Support for Housing Legal Aid</span>
+          <span class="text-slate-600">&bull;</span>
+          <span class="font-mono text-[11px] text-slate-300">Model: gemini-3.8-flash</span>
+          <span class="text-slate-600">&bull;</span>
+          <span class="text-amber-400 font-medium">NOT Legal Advice</span>
+        </p>
       </div>
     </div>
 
-    <div class="flex items-center space-x-3">
-      <div class="hidden md:flex items-center space-x-2 text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>PII Boundary Guard: <strong>Active (100-Block Coarsening)</strong></span>
+    <!-- Right Header Utilities -->
+    <div class="flex items-center space-x-3.5">
+      <!-- PII Boundary Status Pill -->
+      <div class="hidden lg:flex items-center space-x-2 text-xs text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+        <i class="ph-fill ph-shield-check text-emerald-400 text-sm"></i>
+        <span>PII Guard: <strong class="text-emerald-300 font-semibold">100-Block Coarsened</strong></span>
       </div>
 
-      <button id="openNewIntakeBtn" class="inline-flex items-center space-x-2 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1">
-        <i class="ph-bold ph-plus text-sm"></i>
-        <span>New Walk-In Intake</span>
+      <!-- Schema Viewer Trigger Button -->
+      <button id="openSchemaModalBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition">
+        <i class="ph-bold ph-database text-brand-400"></i>
+        <span>12 BQ Tables</span>
       </button>
 
-      <div class="h-6 w-px bg-slate-200 mx-1"></div>
+      <!-- New Intake Action Button -->
+      <button id="openNewIntakeBtn" class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white text-xs font-bold rounded-lg shadow-md shadow-brand-500/20 transition transform active:scale-95">
+        <i class="ph-bold ph-plus text-sm"></i>
+        <span>+ New Walk-In Intake</span>
+      </button>
 
-      <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-semibold text-xs text-slate-700 border border-slate-300">
+      <div class="h-6 w-px bg-slate-800 mx-1"></div>
+
+      <!-- Paralegal Profile Badge -->
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center font-bold text-xs text-white shadow-inner">
           ER
         </div>
         <div class="text-xs leading-none">
-          <p class="font-semibold text-slate-800">Elena Rostova</p>
-          <p class="text-slate-500 text-[11px]">Intake Paralegal</p>
+          <p class="font-bold text-white">Elena Rostova</p>
+          <p class="text-slate-400 text-[11px] mt-0.5">Intake Paralegal</p>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Layout: Split Master/Detail -->
+  <!-- MAIN APP INTERFACE: SPLIT MASTER-DETAIL -->
   <main class="flex-1 flex overflow-hidden">
 
-    <!-- LEFT SIDE: Case Triage Queue -->
-    <aside class="w-80 md:w-96 bg-white border-r border-slate-200 flex flex-col shrink-0">
+    <!-- LEFT SIDEBAR: CASE TRIAGE QUEUE -->
+    <aside class="w-80 lg:w-96 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm z-10">
       
-      <!-- Queue Header & Filter -->
-      <div class="p-4 border-b border-slate-200 bg-slate-50/70">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center space-x-1.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Intake Triage Queue</h2>
-            <span id="caseCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">2</span>
+      <!-- Queue Header & Filters -->
+      <div class="p-3.5 border-b border-slate-200 bg-slate-50/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Intake Triage Queue</h2>
+            <span id="caseCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800 border border-brand-200">2</span>
           </div>
-          <button id="refreshCasesBtn" class="text-slate-400 hover:text-slate-600 transition-colors" title="Refresh queue">
-            <i class="ph-bold ph-arrows-clockwise text-sm"></i>
-          </button>
+          <div class="flex items-center space-x-1">
+            <button id="filterCriticalOnlyBtn" class="px-2 py-1 text-[10px] font-semibold rounded bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+              Critical Only
+            </button>
+            <button id="refreshCasesBtn" class="p-1 text-slate-400 hover:text-slate-600 rounded transition" title="Refresh queue">
+              <i class="ph-bold ph-arrows-clockwise text-sm"></i>
+            </button>
+          </div>
         </div>
         
+        <!-- Search Filter -->
         <div class="relative">
           <i class="ph ph-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-sm"></i>
-          <input id="searchQueueInput" type="text" placeholder="Filter by address, docket, or tenant..." 
-                 class="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-md placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500">
+          <input id="searchQueueInput" type="text" placeholder="Filter address, docket, or tenant..." 
+                 class="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
         </div>
       </div>
 
-      <!-- Scrollable Case List -->
+      <!-- Case Cards List -->
       <div id="caseListContainer" class="flex-1 overflow-y-auto divide-y divide-slate-100 p-2 space-y-1.5">
         <!-- Rendered via JS -->
       </div>
 
-      <!-- Left Footer Info -->
-      <div class="p-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
-        <span>BigQuery: <code class="font-mono text-slate-700">a4i_housing</code></span>
-        <span>Relief: FPL 200% Screened</span>
+      <!-- Queue Footer / BigQuery Status Indicator -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between font-mono">
+        <div class="flex items-center space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>BQ: <strong class="text-slate-700">a4i_housing</strong></span>
+        </div>
+        <span>FPL: <strong>200% Ceiling</strong></span>
       </div>
     </aside>
 
-    <!-- RIGHT SIDE: Case Workspace & Stabilization Brief -->
+    <!-- RIGHT WORKSPACE: CASE DETAILS, BRIEF & COPILOT -->
     <section class="flex-1 flex flex-col overflow-hidden bg-slate-100">
       
-      <!-- Selected Case Banner -->
-      <div id="caseHeaderBanner" class="bg-white border-b border-slate-200 px-6 py-3.5 shadow-sm shrink-0">
+      <!-- CASE WORKSPACE HEADER BANNER -->
+      <div id="caseHeaderBanner" class="bg-white border-b border-slate-200 px-6 py-4 shadow-sm shrink-0">
         <div class="flex items-start justify-between">
           <div>
-            <div class="flex items-center space-x-2">
-              <span id="bannerCaseNumber" class="text-xs font-mono font-bold text-slate-500">INT-2026-10701</span>
-              <span id="bannerPriorityBadge" class="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-rose-100 text-rose-800 border border-rose-200">
+            <div class="flex items-center space-x-2.5">
+              <span id="bannerCaseNumber" class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">INT-2026-10701</span>
+              <span id="bannerPriorityBadge" class="px-2 py-0.5 rounded text-xs font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800 border border-rose-200">
                 CRITICAL
               </span>
-              <span id="bannerStatusBadge" class="px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">
+              <span id="bannerStatusBadge" class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
                 Ready For Triage
               </span>
-              <span id="bannerDaysUntilHearing" class="text-xs text-rose-600 font-semibold flex items-center space-x-1">
+              <span id="bannerHearingCountdown" class="text-xs text-rose-600 font-bold flex items-center space-x-1 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
                 <i class="ph-bold ph-clock-countdown"></i>
-                <span>Court in 6 Days</span>
+                <span id="bannerHearingCountdownText">Court in 6 Days</span>
               </span>
             </div>
-            <h2 id="bannerTenantTitle" class="text-lg font-bold text-slate-900 mt-0.5">Marcus Vance — 1342 St Nicholas Ave, Apt 3B</h2>
             
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-slate-600">
-              <div class="flex items-center space-x-1">
-                <i class="ph-bold ph-shield-check text-brand-600"></i>
-                <span>PII Scrubbed: <code id="bannerBlockAddress" class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">1300 block St Nicholas Avenue</code></span>
+            <h2 id="bannerTenantTitle" class="text-xl font-bold text-slate-900 mt-1">Marcus Vance — 1342 St Nicholas Ave, Apt 3B</h2>
+            
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2 text-xs text-slate-600">
+              <div class="flex items-center space-x-1.5">
+                <i class="ph-fill ph-shield-check text-brand-600 text-sm"></i>
+                <span>Sanitized 100-Block: <code id="bannerBlockAddress" class="font-mono bg-brand-50 text-brand-800 font-semibold px-2 py-0.5 rounded border border-brand-200">1300 block St Nicholas Avenue</code></span>
               </div>
               <div class="flex items-center space-x-1">
-                <i class="ph ph-scales text-slate-400"></i>
-                <span>Docket: <strong id="bannerDocket">LT-304912-26/NY</strong></span>
+                <i class="ph-bold ph-scales text-slate-400"></i>
+                <span>Docket: <strong id="bannerDocket" class="font-mono text-slate-800">LT-304912-26/NY</strong></span>
               </div>
               <div class="flex items-center space-x-1">
-                <i class="ph ph-currency-dollar text-slate-400"></i>
-                <span>Income: <strong id="bannerIncome">$38,000 / yr (3 pers)</strong></span>
+                <i class="ph-bold ph-currency-dollar text-slate-400"></i>
+                <span>Income: <strong id="bannerIncome" class="text-slate-800">$38,000 / yr (3 pers)</strong></span>
               </div>
               <div class="flex items-center space-x-1">
-                <i class="ph ph-warning-circle text-rose-500"></i>
-                <span>Arrears: <strong id="bannerArrears">$3,900.00</strong></span>
+                <i class="ph-bold ph-warning-circle text-rose-500"></i>
+                <span>Arrears: <strong id="bannerArrears" class="text-rose-700 font-bold">$3,900.00</strong></span>
               </div>
             </div>
           </div>
 
-          <!-- Actions -->
-          <div class="flex items-center space-x-2">
-            <button id="runAgentBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md shadow-sm transition">
-              <i class="ph-bold ph-sparkle"></i>
+          <!-- Action Buttons -->
+          <div class="flex items-center space-x-2.5">
+            <button id="runAgentBtn" class="inline-flex items-center space-x-2 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-95">
+              <i class="ph-bold ph-sparkle text-sm"></i>
               <span id="runAgentBtnText">Re-Run Agent Research</span>
             </button>
-            <button id="acceptCaseBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-md shadow-sm transition">
-              <i class="ph-bold ph-check"></i>
+            <button id="acceptCaseBtn" class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-95">
+              <i class="ph-bold ph-check text-sm"></i>
               <span>Assign To Me</span>
             </button>
-            <button id="deleteCaseBtn" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-md hover:bg-slate-100 transition" title="Withdraw / Delete Case">
+            <button id="deleteCaseBtn" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Withdraw / Delete Intake">
               <i class="ph-bold ph-trash text-base"></i>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Split Detail View: Brief (Left 60%) + Agent Copilot Chat (Right 40%) -->
+      <!-- WORKSPACE SPLIT: 7-PART BRIEF (LEFT 60%) + AGENT COPILOT CHAT (RIGHT 40%) -->
       <div class="flex-1 flex overflow-hidden">
         
-        <!-- Center Column: 7-Part Tenant Stabilization Brief -->
+        <!-- CENTER PANEL: 7-PART TENANT STABILIZATION BRIEF -->
         <div class="flex-1 overflow-y-auto p-6 space-y-5">
           
-          <!-- Evidentiary Boundary Banner -->
-          <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg shadow-sm">
+          <!-- Evidentiary Boundary Alert -->
+          <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl shadow-sm">
             <div class="flex items-start space-x-3">
-              <i class="ph-bold ph-warning text-amber-600 text-lg shrink-0 mt-0.5"></i>
-              <div class="text-xs text-amber-900 space-y-1">
-                <p class="font-bold uppercase tracking-wider text-[11px] text-amber-800">Legal Boundary & Evidentiary Rules</p>
+              <i class="ph-fill ph-warning text-amber-600 text-xl shrink-0 mt-0.5"></i>
+              <div class="text-xs text-amber-950 space-y-1 leading-relaxed">
+                <p class="font-bold uppercase tracking-wider text-[11px] text-amber-900">Evidentiary Boundary & Proof Limitations</p>
                 <p id="evidentiaryCaveatText">
                   Public 311/HPD records are aggregated at the 100-block level and corroborate street conditions, not private apartment leases. 
                   Furthermore, while records corroborate <strong>NO HOT WATER</strong> and <strong>BOILER LOCKOUT</strong>, 
-                  <span class="underline decoration-amber-600 font-bold">no public record explicitly states "no heat"</span>. 
+                  <span class="underline decoration-amber-600 font-bold text-amber-950">no public record explicitly states "no heat"</span>. 
                   Heat claims must be substantiated via tenant temperature logs and attorney photo exhibits.
                 </p>
               </div>
             </div>
           </div>
 
-          <!-- Section 1: Corroborating Records -->
+          <!-- Section 1: Corroborating Records (HPD/311) -->
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-              <div class="flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">1</span>
-                <h3 class="text-sm font-bold text-slate-800">Corroborating City Records (311 / HPD)</h3>
+            <div class="flex items-center justify-between mb-3.5 border-b border-slate-100 pb-2.5">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">1</span>
+                <h3 class="text-sm font-bold text-slate-900">Corroborating City Records (HPD 311 Violations)</h3>
               </div>
-              <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
                 4 Active Class C Violations
               </span>
             </div>
-            <div id="corroboratingList" class="space-y-2">
+            <div id="corroboratingList" class="space-y-2.5">
               <!-- Dynamically populated -->
             </div>
           </div>
 
-          <!-- Section 2: Excluded Records & Defenses -->
+          <!-- Section 2: Excluded Records & Decoy Audits -->
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-              <div class="flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">2</span>
-                <h3 class="text-sm font-bold text-slate-800">Excluded Records (False Positives / Decoys Filtered)</h3>
+            <div class="flex items-center justify-between mb-3.5 border-b border-slate-100 pb-2.5">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">2</span>
+                <h3 class="text-sm font-bold text-slate-900">Excluded Records & Decoy Audit Log</h3>
               </div>
-              <span class="text-xs text-slate-500">Audit-Safe Filtering</span>
+              <span class="text-xs text-slate-500 font-mono">View: v_decoy_audit_dictionary</span>
             </div>
-            <div id="excludedList" class="space-y-2">
+            <div id="excludedList" class="space-y-2.5">
               <!-- Dynamically populated -->
             </div>
           </div>
 
-          <!-- Section 3 & 4: Statutes & Relief Programs Side by Side -->
+          <!-- Sections 3 & 4: Statutes & Relief Programs -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <!-- Statutes -->
             <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <div class="flex items-center space-x-2 mb-3 border-b border-slate-100 pb-2">
-                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">3</span>
-                <h3 class="text-sm font-bold text-slate-800">Applicable Housing Statutes</h3>
+              <div class="flex items-center space-x-2.5 mb-3.5 border-b border-slate-100 pb-2.5">
+                <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-xs">3</span>
+                <h3 class="text-sm font-bold text-slate-900">Applicable Housing Statutes</h3>
               </div>
               <div id="statutesList" class="space-y-2 text-xs">
                 <!-- Dynamically populated -->
@@ -246,9 +285,9 @@
 
             <!-- Relief Programs -->
             <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <div class="flex items-center space-x-2 mb-3 border-b border-slate-100 pb-2">
-                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">4</span>
-                <h3 class="text-sm font-bold text-slate-800">Relief Programs Screened</h3>
+              <div class="flex items-center space-x-2.5 mb-3.5 border-b border-slate-100 pb-2.5">
+                <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-xs">4</span>
+                <h3 class="text-sm font-bold text-slate-900">Relief Programs Screened</h3>
               </div>
               <div id="reliefList" class="space-y-2 text-xs">
                 <!-- Dynamically populated -->
@@ -256,57 +295,72 @@
             </div>
           </div>
 
-          <!-- Section 5: Neighborhood Context -->
+          <!-- Section 5: Neighborhood Context & Compounding Risk -->
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center space-x-2 mb-3 border-b border-slate-100 pb-2">
-              <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">5</span>
-              <h3 class="text-sm font-bold text-slate-800">Census Tract & Displacement Vulnerability</h3>
+            <div class="flex items-center justify-between mb-3.5 border-b border-slate-100 pb-2.5">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs">5</span>
+                <h3 class="text-sm font-bold text-slate-900">Census Tract & Displacement Vulnerability</h3>
+              </div>
+              <span class="text-xs text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 font-mono">
+                View: v_tract_compounding_risk
+              </span>
             </div>
             <div id="neighborhoodContextView" class="grid grid-cols-3 gap-3 text-center">
               <!-- Dynamically populated -->
             </div>
           </div>
 
-          <!-- Section 7: Draft Intake Memo -->
+          <!-- Section 7: Formal Draft Intake Memo for Supervising Attorney -->
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-              <div class="flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">7</span>
-                <h3 class="text-sm font-bold text-slate-800">Draft Intake Memo for Supervising Attorney</h3>
+            <div class="flex items-center justify-between mb-3.5 border-b border-slate-100 pb-2.5">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-xs">7</span>
+                <h3 class="text-sm font-bold text-slate-900">Draft Intake Memo for Supervising Attorney</h3>
               </div>
-              <button id="copyMemoBtn" class="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 rounded border border-brand-200 transition">
+              <button id="copyMemoBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-lg border border-brand-200 transition">
                 <i class="ph-bold ph-copy"></i>
-                <span>Copy Memo</span>
+                <span>Copy Memo to Clipboard</span>
               </button>
             </div>
-            <pre id="draftMemoContent" class="text-xs font-mono bg-slate-50 p-4 rounded-lg border border-slate-200 text-slate-800 whitespace-pre-wrap leading-relaxed">
+            <pre id="draftMemoContent" class="text-xs font-mono bg-slate-50 p-4 rounded-lg border border-slate-200 text-slate-800 whitespace-pre-wrap leading-relaxed shadow-inner">
               <!-- Dynamically populated -->
             </pre>
           </div>
 
         </div>
 
-        <!-- Right Column: Interactive Copilot Chat -->
+        <!-- RIGHT PANEL: INTERACTIVE COPILOT CHAT -->
         <div class="w-96 bg-white border-l border-slate-200 flex flex-col shrink-0 shadow-lg">
           <div class="p-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
             <div class="flex items-center space-x-2">
-              <div class="w-2.5 h-2.5 rounded-full bg-brand-500"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Navigator Agent Copilot</h3>
             </div>
-            <span class="text-[11px] text-slate-400 font-mono">gemini-3.8-flash</span>
+            <span class="text-[11px] font-mono text-slate-400">gemini-3.8-flash</span>
           </div>
 
-          <!-- Chat Message Thread -->
-          <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+          <!-- Chat Thread Container -->
+          <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60">
             <!-- Messages rendered via JS -->
+          </div>
+
+          <!-- Chat Quick Prompts -->
+          <div class="px-3 py-2 bg-slate-50 border-t border-slate-200 flex items-center space-x-1.5 overflow-x-auto text-[11px]">
+            <button class="quick-prompt px-2 py-1 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-700 border border-slate-200 rounded text-nowrap transition">
+              Can we plead heat defense?
+            </button>
+            <button class="quick-prompt px-2 py-1 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-700 border border-slate-200 rounded text-nowrap transition">
+              One-Shot eligibility rules?
+            </button>
           </div>
 
           <!-- Chat Input -->
           <div class="p-3 bg-white border-t border-slate-200">
             <form id="chatForm" class="flex items-center space-x-2">
-              <input id="chatInput" type="text" placeholder="Ask agent: e.g. 'Can we plead heat defense?'"
-                     class="flex-1 text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-500 focus:bg-white transition">
-              <button type="submit" class="p-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition shrink-0">
+              <input id="chatInput" type="text" placeholder="Ask copilot: e.g. 'What evidence do we need?'"
+                     class="flex-1 text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition">
+              <button type="submit" class="p-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition shrink-0 active:scale-95 shadow-sm">
                 <i class="ph-bold ph-paper-plane-right text-sm"></i>
               </button>
             </form>
@@ -320,22 +374,24 @@
 
   </main>
 
-  <!-- Slide-Over Drawer: New Walk-In Intake Form -->
+  <!-- SLIDE-OVER DRAWER: NEW WALK-IN INTAKE MODAL -->
   <div id="newIntakeDrawer" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
-    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" id="drawerBackdrop"></div>
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="drawerBackdrop"></div>
     <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
       <div class="pointer-events-auto w-screen max-w-lg bg-white shadow-2xl flex flex-col">
         
         <!-- Drawer Header -->
-        <div class="px-6 py-4 bg-brand-800 text-white flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <i class="ph-bold ph-user-plus text-xl text-brand-300"></i>
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center">
+              <i class="ph-bold ph-user-plus text-lg"></i>
+            </div>
             <div>
-              <h2 class="text-sm font-bold leading-tight">New Walk-In Tenant Intake</h2>
-              <p class="text-[11px] text-brand-200">Auto-coarsens address to 100-block before AI agent research</p>
+              <h2 class="text-sm font-bold text-white">New Walk-In Tenant Intake</h2>
+              <p class="text-[11px] text-slate-400">Strict PII Guard: Address is coarsened to 100-block before AI agent dispatch</p>
             </div>
           </div>
-          <button id="closeDrawerBtn" class="text-brand-300 hover:text-white transition">
+          <button id="closeDrawerBtn" class="text-slate-400 hover:text-white transition">
             <i class="ph-bold ph-x text-lg"></i>
           </button>
         </div>
@@ -345,18 +401,18 @@
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tenant Full Name</label>
             <input type="text" id="intakeTenantName" required placeholder="e.g. Carlos Mendoza" 
-                   class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Phone Number</label>
               <input type="text" id="intakePhone" placeholder="(917) 555-0199" 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Borough</label>
-              <select id="intakeBorough" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none bg-white">
+              <select id="intakeBorough" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-white">
                 <option value="Manhattan">Manhattan</option>
                 <option value="Brooklyn">Brooklyn</option>
                 <option value="Bronx">Bronx</option>
@@ -370,30 +426,34 @@
             <div class="col-span-2">
               <label class="block font-semibold text-slate-700 mb-1">Street Address</label>
               <input type="text" id="intakeStreet" required placeholder="e.g. 1342 St Nicholas Ave" 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Unit / Apt #</label>
               <input type="text" id="intakeUnit" placeholder="e.g. Apt 3B" 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
           </div>
 
-          <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-md flex items-center justify-between">
-            <span class="text-slate-500 font-medium">Auto-Coarsened Block:</span>
-            <span id="coarsenPreview" class="font-mono font-semibold text-brand-700">Type address above...</span>
+          <!-- Live Coarsening Preview -->
+          <div class="p-3 bg-brand-50/60 border border-brand-200 rounded-lg flex items-center justify-between">
+            <div class="flex items-center space-x-1.5 text-brand-900 font-medium">
+              <i class="ph-bold ph-shield-check text-brand-600 text-sm"></i>
+              <span>Sanitized 100-Block:</span>
+            </div>
+            <span id="coarsenPreview" class="font-mono font-bold text-brand-800">Type address above...</span>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Court Hearing Date</label>
               <input type="date" id="intakeCourtDate" required 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Court Docket / Index #</label>
               <input type="text" id="intakeDocket" placeholder="LT-304912-26/NY" 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
           </div>
 
@@ -401,31 +461,31 @@
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Household Size</label>
               <input type="number" id="intakeHouseholdSize" value="3" min="1" max="15" 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Annual Income ($)</label>
               <input type="number" id="intakeIncome" value="38000" step="500" 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Rent Arrears ($)</label>
               <input type="number" id="intakeArrears" value="3900" step="100" 
-                     class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
             </div>
           </div>
 
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Walk-In Intake Narrative & Issues</label>
             <textarea id="intakeNarrative" rows="3" required placeholder="Describe housing conditions, notice served, landlord actions..." 
-                      class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand-500 focus:outline-none"></textarea>
+                      class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none"></textarea>
           </div>
 
           <div class="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
-            <button type="button" id="cancelDrawerBtn" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 font-medium">
+            <button type="button" id="cancelDrawerBtn" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 font-semibold transition">
               Cancel
             </button>
-            <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-md font-semibold shadow-sm transition">
+            <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-bold shadow-md shadow-brand-500/20 transition">
               Create & Queue Intake
             </button>
           </div>
@@ -435,15 +495,142 @@
     </div>
   </div>
 
-  <!-- Client-side Application Script -->
+  <!-- MODAL: BIGQUERY 12-TABLE ARCHITECTURE VIEWER -->
+  <div id="schemaModal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="schemaModalBackdrop"></div>
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+      
+      <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full border border-slate-200">
+        
+        <!-- Modal Header -->
+        <div class="bg-slate-900 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+              <i class="ph-bold ph-database text-lg"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Google Cloud BigQuery Architecture (12 Tables & Views)</h3>
+              <p class="text-xs text-slate-400 font-mono">Dataset: qwiklabs-gcp-00-2ca531b59c66.a4i_housing</p>
+            </div>
+          </div>
+          <button id="closeSchemaModalBtn" class="text-slate-400 hover:text-white transition">
+            <i class="ph-bold ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Modal Content Table -->
+        <div class="p-6 overflow-x-auto max-h-[70vh]">
+          <table class="w-full text-left text-xs border border-slate-200 divide-y divide-slate-200">
+            <thead class="bg-slate-50 font-bold text-slate-700">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">Object Name</th>
+                <th class="p-2.5">Kind</th>
+                <th class="p-2.5">Role in Navigator Pipeline</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-sans text-slate-700">
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">01</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">acs_tract_housing_tenure</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Base Table</span></td>
+                <td class="p-2.5">Census demographics, renter households, severe rent burden rates, poverty statistics.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">02</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">court_eviction_filings</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Base Table</span></td>
+                <td class="p-2.5">Quarterly modeled court eviction filings and arrears distributions per census tract.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">03</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">municipal_311_housing_complaints</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Base Table</span></td>
+                <td class="p-2.5">Raw 311 housing maintenance complaints across NYC (contains 9 planted decoys).</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">04</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">municipal_housing_ordinance_statutes</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Base Table</span></td>
+                <td class="p-2.5">Municipal housing codes, Warranty of Habitability citations (RPL § 235-b), repair standards.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">05</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">rental_relief_program_bulletins</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Base Table</span></td>
+                <td class="p-2.5">Emergency cash assistance rules (NYC HRA One-Shot Deal, HEAP, CityFHEPS).</td>
+              </tr>
+              <tr class="hover:bg-indigo-50/50 bg-indigo-50/30">
+                <td class="p-2.5 font-mono text-slate-400">06</td>
+                <td class="p-2.5 font-mono font-bold text-indigo-900">complaints_embedded</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Vector Search</span></td>
+                <td class="p-2.5">311 complaints with 3072-dimensional embeddings generated by <code class="font-mono text-indigo-700">gemini-embedding-2</code>.</td>
+              </tr>
+              <tr class="hover:bg-emerald-50/50 bg-emerald-50/30">
+                <td class="p-2.5 font-mono text-slate-400">07</td>
+                <td class="p-2.5 font-mono font-bold text-emerald-900">v_active_residential_complaints</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Curated View</span></td>
+                <td class="p-2.5">Filters out commercial properties, closed complaints, abated cases, and all 9 planted decoys.</td>
+              </tr>
+              <tr class="hover:bg-emerald-50/50 bg-emerald-50/30">
+                <td class="p-2.5 font-mono text-slate-400">08</td>
+                <td class="p-2.5 font-mono font-bold text-emerald-900">v_tract_compounding_risk</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Curated View</span></td>
+                <td class="p-2.5">Pre-aggregates 4 quarters of court filings per tract. <strong>Immunized against the 4x fan-out trap.</strong></td>
+              </tr>
+              <tr class="hover:bg-emerald-50/50 bg-emerald-50/30">
+                <td class="p-2.5 font-mono text-slate-400">09</td>
+                <td class="p-2.5 font-mono font-bold text-emerald-900">v_decoy_audit_dictionary</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Curated View</span></td>
+                <td class="p-2.5">Legal exclusion rationales and audit dictionary explaining why near-miss decoys are rejected.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">10</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">fpl_poverty_guidelines</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Reference Table</span></td>
+                <td class="p-2.5">2026 HHS Federal Poverty Guidelines (100% and 200% thresholds) for household sizes 1–8.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">11</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">golden_eval_benchmark</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Eval Suite</span></td>
+                <td class="p-2.5">5 golden intake benchmarks (St. Nicholas, Gates Ave, decoys, silent distress) for automated testing.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-400">12</td>
+                <td class="p-2.5 font-mono font-bold text-slate-900">statutory_protections</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">Curated View</span></td>
+                <td class="p-2.5">Curated view of NY / NYC statutory habitability citations (RPL § 235-b, Housing Maintenance Code).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-right">
+          <button id="closeSchemaModalFooterBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition">
+            Close Architecture
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION CLIENT LOGIC -->
   <script>
     let cases = [];
     let selectedCaseId = null;
+    let criticalFilterActive = false;
 
-    // Elements
+    // Element References
     const caseListContainer = document.getElementById("caseListContainer");
     const caseCountBadge = document.getElementById("caseCountBadge");
     const searchQueueInput = document.getElementById("searchQueueInput");
+    const filterCriticalOnlyBtn = document.getElementById("filterCriticalOnlyBtn");
+    const refreshCasesBtn = document.getElementById("refreshCasesBtn");
+    
+    // Drawer
     const newIntakeDrawer = document.getElementById("newIntakeDrawer");
     const openNewIntakeBtn = document.getElementById("openNewIntakeBtn");
     const closeDrawerBtn = document.getElementById("closeDrawerBtn");
@@ -451,8 +638,16 @@
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const newIntakeForm = document.getElementById("newIntakeForm");
     const intakeStreet = document.getElementById("intakeStreet");
-    const intakeUnit = document.getElementById("intakeUnit");
     const coarsenPreview = document.getElementById("coarsenPreview");
+
+    // Modal
+    const schemaModal = document.getElementById("schemaModal");
+    const openSchemaModalBtn = document.getElementById("openSchemaModalBtn");
+    const closeSchemaModalBtn = document.getElementById("closeSchemaModalBtn");
+    const closeSchemaModalFooterBtn = document.getElementById("closeSchemaModalFooterBtn");
+    const schemaModalBackdrop = document.getElementById("schemaModalBackdrop");
+
+    // Workspace Actions
     const runAgentBtn = document.getElementById("runAgentBtn");
     const acceptCaseBtn = document.getElementById("acceptCaseBtn");
     const deleteCaseBtn = document.getElementById("deleteCaseBtn");
@@ -461,7 +656,7 @@
     const chatInput = document.getElementById("chatInput");
     const chatMessagesContainer = document.getElementById("chatMessagesContainer");
 
-    // Address Coarsener Preview
+    // Coarsen Address Preview
     function updateCoarsenPreview() {
       const street = intakeStreet.value.trim();
       if (!street) {
@@ -480,10 +675,8 @@
     }
     intakeStreet.addEventListener("input", updateCoarsenPreview);
 
-    // Drawer Visibility
-    function openDrawer() {
-      newIntakeDrawer.classList.remove("hidden");
-    }
+    // Drawer Controls
+    function openDrawer() { newIntakeDrawer.classList.remove("hidden"); }
     function closeDrawer() {
       newIntakeDrawer.classList.add("hidden");
       newIntakeForm.reset();
@@ -494,7 +687,24 @@
     cancelDrawerBtn.addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
 
-    // Fetch Cases
+    // Schema Modal Controls
+    function openSchemaModal() { schemaModal.classList.remove("hidden"); }
+    function closeSchemaModal() { schemaModal.classList.add("hidden"); }
+    openSchemaModalBtn.addEventListener("click", openSchemaModal);
+    closeSchemaModalBtn.addEventListener("click", closeSchemaModal);
+    closeSchemaModalFooterBtn.addEventListener("click", closeSchemaModal);
+    schemaModalBackdrop.addEventListener("click", closeSchemaModal);
+
+    // Critical Filter Toggle
+    filterCriticalOnlyBtn.addEventListener("click", () => {
+      criticalFilterActive = !criticalFilterActive;
+      filterCriticalOnlyBtn.className = criticalFilterActive
+        ? "px-2 py-1 text-[10px] font-bold rounded bg-rose-600 text-white border border-rose-600 transition"
+        : "px-2 py-1 text-[10px] font-semibold rounded bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition";
+      renderQueue();
+    });
+
+    // Load Cases from Server
     async function loadCases() {
       try {
         const res = await fetch("/api/cases");
@@ -514,47 +724,52 @@
     // Render Queue Cards
     function renderQueue() {
       const query = (searchQueueInput.value || "").toLowerCase();
-      const filtered = cases.filter(c => 
+      let filtered = cases.filter(c => 
         c.tenant_name.toLowerCase().includes(query) ||
         c.street_address.toLowerCase().includes(query) ||
-        c.case_number.toLowerCase().includes(query)
+        c.case_number.toLowerCase().includes(query) ||
+        (c.court_docket && c.court_docket.toLowerCase().includes(query))
       );
+
+      if (criticalFilterActive) {
+        filtered = filtered.filter(c => c.priority === "CRITICAL");
+      }
 
       caseCountBadge.textContent = filtered.length;
       caseListContainer.innerHTML = "";
 
       if (filtered.length === 0) {
-        caseListContainer.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No cases match search.</div>`;
+        caseListContainer.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No cases match filter.</div>`;
         return;
       }
 
       filtered.forEach(c => {
         const isSelected = c.case_id === selectedCaseId;
         const card = document.createElement("div");
-        card.className = `p-3.5 rounded-lg border cursor-pointer transition ${
+        card.className = `p-3.5 rounded-xl border cursor-pointer transition ${
           isSelected 
-            ? "bg-brand-50/60 border-brand-300 shadow-sm ring-1 ring-brand-400" 
-            : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50"
+            ? "bg-brand-50/70 border-brand-400 shadow-sm ring-1 ring-brand-400" 
+            : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
         }`;
         card.onclick = () => selectCase(c.case_id);
 
         const priorityBadge = c.priority === "CRITICAL"
-          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">CRITICAL</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">HIGH</span>`;
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200">CRITICAL</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">HIGH</span>`;
 
         card.innerHTML = `
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-mono text-slate-500">${c.case_number}</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-mono font-bold text-slate-500">${c.case_number}</span>
             ${priorityBadge}
           </div>
           <h4 class="text-xs font-bold text-slate-900 truncate">${c.tenant_name}</h4>
-          <p class="text-xs text-slate-600 truncate">${c.street_address}, ${c.unit_number}</p>
-          <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
-            <span class="flex items-center space-x-1 text-rose-600 font-semibold">
+          <p class="text-xs text-slate-600 truncate mt-0.5">${c.street_address}, ${c.unit_number}</p>
+          <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100 text-[11px]">
+            <span class="flex items-center space-x-1 text-rose-600 font-bold">
               <i class="ph-bold ph-calendar"></i>
               <span>${c.court_date}</span>
             </span>
-            <span class="${c.has_agent_run ? 'text-emerald-600 font-medium' : 'text-slate-400'}">
+            <span class="${c.has_agent_run ? 'text-emerald-700 font-bold' : 'text-slate-400'}">
               ${c.has_agent_run ? '● Brief Ready' : '○ Needs Agent'}
             </span>
           </div>
@@ -564,7 +779,7 @@
     }
 
     searchQueueInput.addEventListener("input", renderQueue);
-    document.getElementById("refreshCasesBtn").addEventListener("click", loadCases);
+    refreshCasesBtn.addEventListener("click", loadCases);
 
     // Select and Display Case Details
     function selectCase(caseId) {
@@ -585,9 +800,9 @@
       const priorityBadge = document.getElementById("bannerPriorityBadge");
       priorityBadge.textContent = c.priority;
       if (c.priority === "CRITICAL") {
-        priorityBadge.className = "px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-rose-100 text-rose-800 border border-rose-200";
+        priorityBadge.className = "px-2 py-0.5 rounded text-xs font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800 border border-rose-200";
       } else {
-        priorityBadge.className = "px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200";
+        priorityBadge.className = "px-2 py-0.5 rounded text-xs font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200";
       }
 
       // Check if brief exists
@@ -597,7 +812,7 @@
         renderPlaceholderBrief(c);
       }
 
-      // Render Chat
+      // Render Chat History
       renderChat(c.chat_history || []);
     }
 
@@ -608,16 +823,16 @@
       // Corroborating Records
       const corrContainer = document.getElementById("corroboratingList");
       corrContainer.innerHTML = brief.corroborating_records.map(r => `
-        <div class="p-2.5 rounded-lg bg-emerald-50/50 border border-emerald-200 flex items-start justify-between">
+        <div class="p-3 rounded-lg bg-emerald-50/50 border border-emerald-200 flex items-start justify-between shadow-xs">
           <div>
             <div class="flex items-center space-x-2">
-              <span class="font-mono font-bold text-xs text-emerald-800">${r.request_id}</span>
-              <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-rose-100 text-rose-800">${r.class}</span>
-              <span class="text-[11px] text-slate-500">${r.block}</span>
+              <span class="font-mono font-bold text-xs text-emerald-900">${r.request_id}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">${r.class}</span>
+              <span class="text-[11px] text-slate-500 font-mono">${r.block}</span>
             </div>
-            <p class="text-xs text-slate-700 mt-1">${r.description}</p>
+            <p class="text-xs text-slate-800 mt-1 font-medium">${r.description}</p>
           </div>
-          <span class="text-xs font-bold text-emerald-700 uppercase tracking-wide shrink-0 ml-2">Verified</span>
+          <span class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wide shrink-0 ml-3">Verified</span>
         </div>
       `).join("");
 
@@ -626,31 +841,31 @@
       exclContainer.innerHTML = brief.excluded_records.map(r => `
         <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-start justify-between">
           <div>
-            <span class="font-mono font-bold text-xs text-slate-600">${r.request_id}</span>
+            <span class="font-mono font-bold text-xs text-slate-700">${r.request_id}</span>
             <p class="text-xs text-slate-600 mt-0.5">${r.reason}</p>
           </div>
-          <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded shrink-0 ml-2">Excluded</span>
+          <span class="text-[11px] font-semibold text-slate-500 bg-slate-200 px-2 py-0.5 rounded shrink-0 ml-3">Excluded</span>
         </div>
       `).join("");
 
       // Statutes
       const statContainer = document.getElementById("statutesList");
       statContainer.innerHTML = brief.statutes.map(s => `
-        <div class="p-2 rounded bg-slate-50 border border-slate-200">
-          <p class="font-bold text-brand-800">${s.citation}</p>
-          <p class="text-slate-600 mt-0.5">${s.summary}</p>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="font-bold text-brand-900">${s.citation}</p>
+          <p class="text-slate-600 mt-0.5 leading-relaxed">${s.summary}</p>
         </div>
       `).join("");
 
       // Relief Programs
       const reliefContainer = document.getElementById("reliefList");
       reliefContainer.innerHTML = brief.relief_programs.map(p => `
-        <div class="p-2 rounded bg-emerald-50/50 border border-emerald-200">
+        <div class="p-2.5 rounded-lg bg-emerald-50/50 border border-emerald-200">
           <div class="flex items-center justify-between">
             <p class="font-bold text-slate-900">${p.name}</p>
-            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">${p.status}</span>
+            <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">${p.status}</span>
           </div>
-          <p class="text-slate-600 mt-1 text-[11px]">${p.requirements}</p>
+          <p class="text-slate-600 mt-1 text-[11px] leading-relaxed">${p.requirements}</p>
         </div>
       `).join("");
 
@@ -658,16 +873,16 @@
       const nView = document.getElementById("neighborhoodContextView");
       nView.innerHTML = `
         <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
-          <p class="text-[11px] text-slate-500">Census Tract</p>
+          <p class="text-[11px] text-slate-500 font-medium">Census Tract</p>
           <p class="font-bold text-xs text-slate-800 font-mono mt-0.5">${brief.neighborhood_context.tract}</p>
         </div>
         <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
-          <p class="text-[11px] text-slate-500">Severe Rent Burden</p>
-          <p class="font-bold text-base text-rose-600 mt-0.5">${brief.neighborhood_context.severe_rent_burden_pct}</p>
+          <p class="text-[11px] text-slate-500 font-medium">Severe Rent Burden</p>
+          <p class="font-bold text-lg text-rose-600 mt-0.5">${brief.neighborhood_context.severe_rent_burden_pct}</p>
         </div>
         <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
-          <p class="text-[11px] text-slate-500">Annual Filings</p>
-          <p class="font-bold text-base text-brand-700 mt-0.5">${brief.neighborhood_context.modeled_annual_eviction_filings}</p>
+          <p class="text-[11px] text-slate-500 font-medium">Annual Filings</p>
+          <p class="font-bold text-lg text-brand-700 mt-0.5">${brief.neighborhood_context.modeled_annual_eviction_filings}</p>
         </div>
       `;
 
@@ -678,15 +893,15 @@
 
     function renderPlaceholderBrief(c) {
       document.getElementById("corroboratingList").innerHTML = `
-        <div class="p-4 text-center bg-slate-50 rounded-lg border border-dashed border-slate-300 text-xs text-slate-500">
-          Agent research has not been triggered yet for this case. Click "Run Agent Research" to query BigQuery and assemble the brief.
+        <div class="p-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500">
+          Agent research has not been triggered yet for this case. Click "Run Agent Research" to query BigQuery and assemble the 7-part brief.
         </div>
       `;
-      document.getElementById("excludedList").innerHTML = `<div class="p-2 text-center text-xs text-slate-400">Pending research</div>`;
-      document.getElementById("statutesList").innerHTML = `<div class="p-2 text-center text-xs text-slate-400">Pending research</div>`;
-      document.getElementById("reliefList").innerHTML = `<div class="p-2 text-center text-xs text-slate-400">Pending research</div>`;
-      document.getElementById("neighborhoodContextView").innerHTML = `<div class="col-span-3 p-3 text-center text-xs text-slate-400">Pending research</div>`;
-      document.getElementById("draftMemoContent").textContent = "Click 'Run Agent Research' to generate the 7-part legal intake memo.";
+      document.getElementById("excludedList").innerHTML = `<div class="p-3 text-center text-xs text-slate-400">Pending research</div>`;
+      document.getElementById("statutesList").innerHTML = `<div class="p-3 text-center text-xs text-slate-400">Pending research</div>`;
+      document.getElementById("reliefList").innerHTML = `<div class="p-3 text-center text-xs text-slate-400">Pending research</div>`;
+      document.getElementById("neighborhoodContextView").innerHTML = `<div class="col-span-3 p-4 text-center text-xs text-slate-400">Pending research</div>`;
+      document.getElementById("draftMemoContent").textContent = "Click 'Run Agent Research' to query BigQuery and compile the 7-part legal intake memo.";
       document.getElementById("runAgentBtnText").textContent = "Run Agent Research";
     }
 
@@ -694,7 +909,7 @@
       chatMessagesContainer.innerHTML = "";
       if (messages.length === 0) {
         chatMessagesContainer.innerHTML = `
-          <div class="p-4 text-center text-xs text-slate-400">
+          <div class="p-5 text-center text-xs text-slate-400">
             No chat history yet. Ask the Navigator Agent copilot any questions about defenses, statutes, or relief programs.
           </div>
         `;
@@ -705,7 +920,7 @@
         const msgDiv = document.createElement("div");
         msgDiv.className = `flex ${isUser ? "justify-end" : "justify-start"}`;
         msgDiv.innerHTML = `
-          <div class="max-w-[85%] rounded-lg p-3 text-xs leading-relaxed ${
+          <div class="max-w-[85%] rounded-xl p-3 text-xs leading-relaxed ${
             isUser 
               ? "bg-brand-600 text-white rounded-br-none shadow-sm" 
               : "bg-white text-slate-800 border border-slate-200 rounded-bl-none shadow-sm"
@@ -746,7 +961,7 @@
         await loadCases();
         selectCase(created.case_id);
       } catch (err) {
-        alert("Failed to create intake case: " + err);
+        alert("Failed to create intake: " + err);
       }
     });
 
@@ -754,7 +969,7 @@
     runAgentBtn.addEventListener("click", async () => {
       if (!selectedCaseId) return;
       runAgentBtn.disabled = true;
-      runAgentBtn.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i><span>Analyzing Block Records...</span>`;
+      runAgentBtn.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i><span>Querying 12 BQ Tables...</span>`;
 
       try {
         const res = await fetch(`/api/cases/${selectedCaseId}/research`, { method: "POST" });
@@ -792,7 +1007,7 @@
     // Delete Case Button
     deleteCaseBtn.addEventListener("click", async () => {
       if (!selectedCaseId) return;
-      if (!confirm("Are you sure you want to withdraw/delete this case?")) return;
+      if (!confirm("Are you sure you want to withdraw/delete this intake case?")) return;
       try {
         await fetch(`/api/cases/${selectedCaseId}`, { method: "DELETE" });
         selectedCaseId = null;
@@ -806,21 +1021,16 @@
     copyMemoBtn.addEventListener("click", () => {
       const text = document.getElementById("draftMemoContent").textContent;
       navigator.clipboard.writeText(text).then(() => {
-        copyMemoBtn.innerHTML = `<i class="ph-bold ph-check"></i><span>Copied!</span>`;
+        copyMemoBtn.innerHTML = `<i class="ph-bold ph-check"></i><span>Copied Memo!</span>`;
         setTimeout(() => {
-          copyMemoBtn.innerHTML = `<i class="ph-bold ph-copy"></i><span>Copy Memo</span>`;
+          copyMemoBtn.innerHTML = `<i class="ph-bold ph-copy"></i><span>Copy Memo to Clipboard</span>`;
         }, 2000);
       });
     });
 
-    // Copilot Chat Form
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = chatInput.value.trim();
+    // Chat Handler
+    async function sendChatMessage(msg) {
       if (!msg || !selectedCaseId) return;
-
-      chatInput.value = "";
-      // Optimistic append
       const c = cases.find(item => item.case_id === selectedCaseId);
       if (c) {
         c.chat_history.push({ role: "user", text: msg });
@@ -841,6 +1051,20 @@
       } catch (err) {
         console.error("Chat error:", err);
       }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = chatInput.value.trim();
+      chatInput.value = "";
+      sendChatMessage(msg);
+    });
+
+    // Quick prompt buttons
+    document.querySelectorAll(".quick-prompt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sendChatMessage(btn.textContent.trim());
+      });
     });
 
     // Initial Load
