@@ -503,6 +503,7 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Property Street View</h4>
+              <span class="text-[10px] text-amber-700 font-semibold">View of the 100-block, not the tenant's building.</span>
               <span id="streetViewCaption" class="text-[10px] text-slate-400"></span>
             </div>
             <div class="rounded-lg border border-slate-200 bg-slate-100 overflow-hidden aspect-[16/9] max-w-2xl flex items-center justify-center">
@@ -550,7 +551,7 @@
                 <span id="intakeExactAddress" class="font-mono font-semibold text-slate-800">1342 St Nicholas Ave, Apt 3B</span>
               </div>
               <div class="flex items-center justify-between text-[11px]">
-                <span class="text-slate-500">Google Validated Address:</span>
+                <span class="text-slate-500">Map Location (100-block only):</span>
                 <span class="flex items-center space-x-1.5">
                   <span id="intakeValidatedAddress" class="font-mono font-semibold text-slate-800">Not validated</span>
                   <span id="intakeValidationBadge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold uppercase"></span>
@@ -561,7 +562,7 @@
                 <span id="intakeCoarsenedBlock" class="font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">1300 block St Nicholas Avenue</span>
               </div>
               <p class="text-[11px] text-slate-500 leading-relaxed pt-1 border-t border-slate-200">
-                Note: In accordance with Challenge 02 privacy requirements, exact apartment numbers and building numbers are stripped prior to vector embedding lookup against <code>municipal_311_housing_complaints</code> to preserve tenant confidentiality. The building address (never the unit) is sent to Google Maps only for address validation and Street View imagery for internal paralegal use; the agent pipeline still receives only the 100-block.
+                Note: In accordance with Challenge 02 privacy requirements, exact apartment numbers and building numbers are stripped prior to vector embedding lookup against <code>municipal_311_housing_complaints</code> to preserve tenant confidentiality. Street View is located from the 100-block only. On a new intake, the building address (never the unit) is sent to Google for address validation. The agent receives only the 100-block.
               </p>
             </div>
           </div>
@@ -948,7 +949,7 @@
       document.getElementById("intakeIncomeTotal").textContent = `$${(c.household_income || 0).toLocaleString()} / yr`;
       document.getElementById("intakeExactAddress").textContent = `${c.street_address}, ${c.unit_number} (${c.borough})`;
       document.getElementById("intakeCoarsenedBlock").textContent = c.block_address;
-      renderValidatedAddress(c.address_validation);
+      renderValidatedAddress({ ...(c.address_validation || {}), formatted_address: c.block_address });
       loadStreetView(c.case_id);
 
       // Populate Chat Tab
@@ -1002,10 +1003,6 @@
       if (caseId !== selectedCaseId) return;
 
       const c = cases.find(item => item.case_id === caseId);
-      if (c && meta.formatted_address) {
-        c.address_validation = c.address_validation || { formatted_address: meta.formatted_address, verdict: meta.verdict };
-        renderValidatedAddress(c.address_validation);
-      }
 
       if (!meta.available) {
         showStreetViewPlaceholder(meta.status === "NOT_CONFIGURED"
