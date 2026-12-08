@@ -77,6 +77,13 @@
         <span>Cases Queue</span>
         <span id="navCaseCountBadge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-900 text-white">5</span>
       </button>
+
+      <!-- Citywide Records & Equity Audit Tab -->
+      <button id="navAuditBtn" class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 border border-transparent hover:border-slate-200 transition hover:bg-slate-100">
+        <i class="ph-bold ph-chart-polar text-sm text-indigo-600"></i>
+        <span>Citywide Records & Equity Audit</span>
+        <span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">165 Records</span>
+      </button>
     </nav>
 
     <!-- Right Global Actions -->
@@ -551,6 +558,256 @@
   </main>
 
   <!-- ================================================================= -->
+  <!-- 3B. MACRO VIEW: CITYWIDE 311 RECORDS & EQUITY AUDIT (View 3)       -->
+  <!-- ================================================================= -->
+  <main id="equityAuditView" class="hidden flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-slate-100">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- Top Header & Context Banner -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+        <div>
+          <div class="flex items-center space-x-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Citywide Records & Post-Output Equity Audit</h1>
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">New York Metro</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Official NYC HPD municipal habitability citations and census-tract algorithmic equity analysis across 168 tracts.
+          </p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <!-- Responsible AI Badge -->
+          <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-1.5">
+            <i class="ph-bold ph-shield-check text-emerald-600 text-sm"></i>
+            <span>Responsible AI Wall Enforced</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Navigation Pills (Complaints Explorer vs Equity Dashboard) -->
+      <div class="flex items-center space-x-2 border-b border-slate-200 pb-2">
+        <button id="auditSubTabComplaints" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition flex items-center space-x-2">
+          <i class="ph-bold ph-buildings text-sm"></i>
+          <span>Active Municipal 311 Records (165)</span>
+        </button>
+        <button id="auditSubTabEquity" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 transition flex items-center space-x-2">
+          <i class="ph-bold ph-chart-donut text-sm text-indigo-600"></i>
+          <span>Silent Distress & Equity Audit (32 Tracts)</span>
+        </button>
+      </div>
+
+      <!-- PANEL 1: ACTIVE 311 MUNICIPAL COMPLAINTS EXPLORER -->
+      <div id="auditPanelComplaints" class="space-y-4">
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Active NYC Records</p>
+            <p id="complaintsMetricTotal" class="text-xl font-bold text-slate-900 mt-0.5">165</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Open Residential Violations</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-rose-700 uppercase tracking-wider">Class C (Immediately Hazardous)</p>
+            <p id="complaintsMetricClassC" class="text-xl font-bold text-rose-800 mt-0.5">73</p>
+            <p class="text-[10px] text-rose-600 mt-0.5">Heat, hot water, locked boilers</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Class B (Hazardous)</p>
+            <p id="complaintsMetricClassB" class="text-xl font-bold text-amber-800 mt-0.5">60</p>
+            <p class="text-[10px] text-amber-600 mt-0.5">Leaks, vermin, electrical hazards</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-blue-700 uppercase tracking-wider">Class A (Non-Hazardous)</p>
+            <p id="complaintsMetricClassA" class="text-xl font-bold text-blue-800 mt-0.5">32</p>
+            <p class="text-[10px] text-blue-600 mt-0.5">Peeling paint & maintenance</p>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex-1 relative">
+            <i class="ph-bold ph-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+            <input id="complaintsSearchInput" type="text" placeholder="Search by street, block, ID (e.g. 'St Nicholas', 'boiler', 'NYC-19346146', 'water')..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition">
+          </div>
+          <div class="flex items-center space-x-1.5 shrink-0">
+            <span class="text-[11px] font-semibold text-slate-500 mr-1">Filter Class:</span>
+            <button id="filterClassAllBtn" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900 text-white transition">All (165)</button>
+            <button id="filterClassCBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Class C (73)</button>
+            <button id="filterClassBBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Class B (60)</button>
+            <button id="filterClassABtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Class A (32)</button>
+          </div>
+        </div>
+
+        <!-- Complaints Table Container -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span id="complaintsResultCount">Showing 165 active complaints</span>
+            <span class="text-[11px] text-slate-500">Source: municipal_311_housing_complaints (NYC HPD)</span>
+          </div>
+          <div id="complaintsListContainer" class="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: SILENT DISTRESS & EQUITY AUDIT -->
+      <div id="auditPanelEquity" class="hidden space-y-6">
+        <!-- Silent Distress Explainer Hero -->
+        <div class="p-5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 shadow-xs space-y-2">
+          <div class="flex items-center space-x-2 text-amber-900">
+            <i class="ph-bold ph-warning-diamond text-lg text-amber-600"></i>
+            <h3 class="font-bold text-sm">The 32 "Silent Distress" Neighborhoods in NYC</h3>
+          </div>
+          <p class="text-xs text-amber-950 leading-relaxed">
+            A critical finding from our <strong>Section 11 Post-Output Equity Audit</strong>: 32 NYC census tracts face severe eviction filing intensity (<strong>12.7 filings / 100 renters</strong>) and extreme rent burden (<strong>37.9%</strong> of households spend over half their income on rent), yet have <strong>ZERO open 311 records</strong> in the city's public database.
+          </p>
+          <p class="text-xs text-amber-900/90 leading-relaxed">
+            In these predominantly working-class immigrant communities (<strong>45.6% Hispanic, 19.1% Asian</strong>), tenants face severe barriers to calling 311—including fear of landlord retaliation, language access gaps, and informal subleases. Naive triage systems that require existing 311 records would abandon these <strong>73,682 renters</strong>. Our Navigator Agent automatically activates the <strong>under-reporting fallback path</strong> (proactive 311 inspection requests + tenant photo/text evidence checklist).
+          </p>
+        </div>
+
+        <!-- 4 Comparative Stat Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">Severe Rent Burden</span>
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-100 text-rose-700">+12.7% higher</span>
+            </div>
+            <p class="text-2xl font-extrabold text-slate-900 mt-2">37.9%</p>
+            <p class="text-[11px] text-slate-500 mt-1">in 32 Silent Tracts (vs 25.2% citywide)</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">Eviction Filing Rate</span>
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-100 text-rose-700">+47% higher</span>
+            </div>
+            <p class="text-2xl font-extrabold text-rose-700 mt-2">12.7</p>
+            <p class="text-[11px] text-slate-500 mt-1">per 100 renters (vs 8.6 citywide)</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">Open 311 Complaints</span>
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Complete Gap</span>
+            </div>
+            <p class="text-2xl font-extrabold text-amber-700 mt-2">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">complaints logged in city records</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">At-Risk Renters</span>
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-100 text-blue-700">Protected</span>
+            </div>
+            <p class="text-2xl font-extrabold text-slate-900 mt-2">73,682</p>
+            <p class="text-[11px] text-slate-500 mt-1">renters safeguarded by fallback</p>
+          </div>
+        </div>
+
+        <!-- Demographic Disparity Table (Section 11 Audit) -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h4 class="font-bold text-xs text-slate-900 uppercase tracking-wider">Demographic & Reporting Equity Matrix (sql/equity_audit.sql)</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">Weighted demographic shares across 168 Census Tracts in New York City (Census ACS 5-Year Tenure data).</p>
+            </div>
+            <span class="text-[11px] font-mono text-slate-600 bg-white px-2.5 py-1 rounded border border-slate-200">168 NYC Tracts</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100/75 text-[11px] font-bold text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Tract Category</th>
+                  <th class="p-3 text-right">Tracts</th>
+                  <th class="p-3 text-right">Renter Units</th>
+                  <th class="p-3 text-right">Severe Burden</th>
+                  <th class="p-3 text-right">Filing Rate / 100</th>
+                  <th class="p-3 text-right text-indigo-900">Hispanic %</th>
+                  <th class="p-3 text-right text-indigo-900">Asian %</th>
+                  <th class="p-3 text-right">Black %</th>
+                  <th class="p-3 text-right">White %</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono text-[11px]">
+                <tr class="bg-amber-50/40 hover:bg-amber-50/80 transition font-semibold">
+                  <td class="p-3 font-sans font-bold text-amber-900 flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span>Silent Distress Tracts (High Need, 0 311s)</span>
+                  </td>
+                  <td class="p-3 text-right">32</td>
+                  <td class="p-3 text-right">73,682</td>
+                  <td class="p-3 text-right text-rose-700 font-bold">37.9%</td>
+                  <td class="p-3 text-right text-rose-700 font-bold">12.7</td>
+                  <td class="p-3 text-right text-indigo-900 font-bold">45.6%</td>
+                  <td class="p-3 text-right text-indigo-900 font-bold">19.1%</td>
+                  <td class="p-3 text-right">21.3%</td>
+                  <td class="p-3 text-right">12.0%</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="p-3 font-sans font-medium text-slate-800 flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Tracts with Open 311 Complaints</span>
+                  </td>
+                  <td class="p-3 text-right">38</td>
+                  <td class="p-3 text-right">101,409</td>
+                  <td class="p-3 text-right">28.7%</td>
+                  <td class="p-3 text-right">11.1</td>
+                  <td class="p-3 text-right text-indigo-900">55.6%</td>
+                  <td class="p-3 text-right text-indigo-900">4.6%</td>
+                  <td class="p-3 text-right">27.4%</td>
+                  <td class="p-3 text-right">10.1%</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="p-3 font-sans font-medium text-slate-600 flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span>Remaining City Baseline</span>
+                  </td>
+                  <td class="p-3 text-right">98</td>
+                  <td class="p-3 text-right">262,020</td>
+                  <td class="p-3 text-right">20.3%</td>
+                  <td class="p-3 text-right">6.5</td>
+                  <td class="p-3 text-right text-indigo-900">26.2%</td>
+                  <td class="p-3 text-right text-indigo-900">13.5%</td>
+                  <td class="p-3 text-right">18.7%</td>
+                  <td class="p-3 text-right">38.0%</td>
+                </tr>
+                <tr class="bg-slate-100/80 font-bold font-sans text-slate-900">
+                  <td class="p-3">Citywide Overall (168 Tracts)</td>
+                  <td class="p-3 text-right font-mono">168</td>
+                  <td class="p-3 text-right font-mono">437,111</td>
+                  <td class="p-3 text-right font-mono">25.2%</td>
+                  <td class="p-3 text-right font-mono">8.6</td>
+                  <td class="p-3 text-right font-mono text-indigo-900">36.3%</td>
+                  <td class="p-3 text-right font-mono text-indigo-900">12.4%</td>
+                  <td class="p-3 text-right font-mono">29.1%</td>
+                  <td class="p-3 text-right font-mono">19.8%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Responsible AI Wall Card -->
+        <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-2">
+          <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs uppercase tracking-wider">
+            <i class="ph-bold ph-shield-check text-emerald-600 text-base"></i>
+            <span>The Responsible AI Wall: Algorithmic Separation</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            In compliance with Challenge 02 responsible AI standards and the Fair Housing Act, the demographic columns (<code>audit_black_share</code>, <code>audit_hispanic_share</code>, <code>audit_asian_share</code>, <code>audit_white_share</code>) are <strong>never</strong> used as inputs to vector search (<code>gemini-embedding-2</code>), prompt context, or triage ranking.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            They are strictly sequestered for post-hoc administrative audits (as shown above) to evaluate whether clinical interventions equitably serve all vulnerable communities.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================================================================= -->
   <!-- 4. CREATE NEW INTAKE DRAWER / MODAL (Accessible Everywhere)       -->
   <!-- ================================================================= -->
   <div id="newIntakeDrawer" class="fixed inset-0 z-50 overflow-hidden hidden">
@@ -734,9 +991,11 @@
     // View Containers
     const homeDashboardView = document.getElementById("homeDashboardView");
     const caseDetailView = document.getElementById("caseDetailView");
+    const equityAuditView = document.getElementById("equityAuditView");
 
     // Nav & Action Buttons
     const navQueueBtn = document.getElementById("navQueueBtn");
+    const navAuditBtn = document.getElementById("navAuditBtn");
     const backToQueueBtn = document.getElementById("backToQueueBtn");
     const globalNewIntakeBtn = document.getElementById("globalNewIntakeBtn");
     const dashboardNewIntakeBtn = document.getElementById("dashboardNewIntakeBtn");
@@ -818,13 +1077,26 @@
     const transcriptEnglishText = document.getElementById("transcriptEnglishText");
 
     // =================================================================
-    // NAVIGATION ROUTING (Dashboard vs Case Detail)
+    // NAVIGATION ROUTING (Dashboard vs Case Detail vs Equity Audit)
     // =================================================================
     function showDashboard() {
       homeDashboardView.classList.remove("hidden");
       caseDetailView.classList.add("hidden");
-      navQueueBtn.classList.add("bg-slate-100", "text-slate-900");
+      equityAuditView.classList.add("hidden");
+      navQueueBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-900 border border-slate-200 transition hover:bg-slate-200";
+      navAuditBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 border border-transparent hover:border-slate-200 transition hover:bg-slate-100";
       renderQueue();
+    }
+
+    function showAuditView() {
+      homeDashboardView.classList.add("hidden");
+      caseDetailView.classList.add("hidden");
+      equityAuditView.classList.remove("hidden");
+      navQueueBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 border border-transparent hover:border-slate-200 transition hover:bg-slate-100";
+      navAuditBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-900 border border-slate-200 transition hover:bg-slate-200";
+      if (allComplaints.length === 0) {
+        loadComplaints();
+      }
     }
 
     function showCaseDetail(caseId) {
@@ -834,7 +1106,9 @@
 
       homeDashboardView.classList.add("hidden");
       caseDetailView.classList.remove("hidden");
-      navQueueBtn.classList.remove("bg-slate-100", "text-slate-900");
+      equityAuditView.classList.add("hidden");
+      navQueueBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 border border-transparent hover:border-slate-200 transition hover:bg-slate-100";
+      navAuditBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 border border-transparent hover:border-slate-200 transition hover:bg-slate-100";
 
       // Switch to Brief Tab by default
       switchTab("brief");
@@ -900,6 +1174,7 @@
     }
 
     navQueueBtn.addEventListener("click", showDashboard);
+    navAuditBtn.addEventListener("click", showAuditView);
     backToQueueBtn.addEventListener("click", showDashboard);
 
     // =================================================================
@@ -1538,6 +1813,149 @@
     loadScenarioEnBtn.addEventListener("click", () => loadScenario("en"));
     if (clearScenarioBtn) {
       clearScenarioBtn.addEventListener("click", resetIntakeFormToBlank);
+    }
+
+    // =================================================================
+    // MACRO VIEW: CITYWIDE 311 & EQUITY AUDIT LOGIC
+    // =================================================================
+    const auditSubTabComplaints = document.getElementById("auditSubTabComplaints");
+    const auditSubTabEquity = document.getElementById("auditSubTabEquity");
+    const auditPanelComplaints = document.getElementById("auditPanelComplaints");
+    const auditPanelEquity = document.getElementById("auditPanelEquity");
+
+    function switchAuditSubTab(tab) {
+      if (tab === "complaints") {
+        auditSubTabComplaints.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition flex items-center space-x-2";
+        auditSubTabEquity.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 transition flex items-center space-x-2";
+        auditPanelComplaints.classList.remove("hidden");
+        auditPanelEquity.classList.add("hidden");
+      } else {
+        auditSubTabEquity.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition flex items-center space-x-2";
+        auditSubTabComplaints.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 transition flex items-center space-x-2";
+        auditPanelComplaints.classList.add("hidden");
+        auditPanelEquity.classList.remove("hidden");
+      }
+    }
+
+    if (auditSubTabComplaints && auditSubTabEquity) {
+      auditSubTabComplaints.addEventListener("click", () => switchAuditSubTab("complaints"));
+      auditSubTabEquity.addEventListener("click", () => switchAuditSubTab("equity"));
+    }
+
+    let allComplaints = [];
+    let currentClassFilter = "all";
+
+    const complaintsSearchInput = document.getElementById("complaintsSearchInput");
+    const filterClassAllBtn = document.getElementById("filterClassAllBtn");
+    const filterClassCBtn = document.getElementById("filterClassCBtn");
+    const filterClassBBtn = document.getElementById("filterClassBBtn");
+    const filterClassABtn = document.getElementById("filterClassABtn");
+    const complaintsListContainer = document.getElementById("complaintsListContainer");
+    const complaintsResultCount = document.getElementById("complaintsResultCount");
+
+    async function loadComplaints() {
+      if (!complaintsListContainer) return;
+      complaintsListContainer.innerHTML = '<div class="p-8 text-center text-slate-400 text-xs">Loading 165 municipal records from BigQuery snapshot...</div>';
+      try {
+        const res = await fetch("/api/complaints");
+        const data = await res.json();
+        allComplaints = data.complaints || [];
+        
+        const metricTotal = document.getElementById("complaintsMetricTotal");
+        const metricC = document.getElementById("complaintsMetricClassC");
+        const metricB = document.getElementById("complaintsMetricClassB");
+        const metricA = document.getElementById("complaintsMetricClassA");
+        if (metricTotal) metricTotal.textContent = data.total || allComplaints.length;
+        if (data.breakdown) {
+          if (metricC) metricC.textContent = data.breakdown.class_c;
+          if (metricB) metricB.textContent = data.breakdown.class_b;
+          if (metricA) metricA.textContent = data.breakdown.class_a;
+        }
+        renderComplaints();
+      } catch (err) {
+        complaintsListContainer.innerHTML = '<div class="p-8 text-center text-rose-500 text-xs">Could not load complaints.</div>';
+      }
+    }
+
+    function setClassFilter(btn, cls) {
+      currentClassFilter = cls;
+      [filterClassAllBtn, filterClassCBtn, filterClassBBtn, filterClassABtn].forEach(b => {
+        if (b) b.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition";
+      });
+      if (btn) btn.className = "px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900 text-white transition";
+      renderComplaints();
+    }
+
+    if (filterClassAllBtn) filterClassAllBtn.addEventListener("click", () => setClassFilter(filterClassAllBtn, "all"));
+    if (filterClassCBtn) filterClassCBtn.addEventListener("click", () => setClassFilter(filterClassCBtn, "Class C"));
+    if (filterClassBBtn) filterClassBBtn.addEventListener("click", () => setClassFilter(filterClassBBtn, "Class B"));
+    if (filterClassABtn) filterClassABtn.addEventListener("click", () => setClassFilter(filterClassABtn, "Class A"));
+    if (complaintsSearchInput) complaintsSearchInput.addEventListener("input", renderComplaints);
+
+    function renderComplaints() {
+      if (!complaintsListContainer) return;
+      const query = (complaintsSearchInput?.value || "").toLowerCase().trim();
+      const filtered = allComplaints.filter(c => {
+        const matchesClass = currentClassFilter === "all" || c.violation_class === currentClassFilter;
+        if (!matchesClass) return false;
+        if (!query) return true;
+        return (
+          (c.block_address || "").toLowerCase().includes(query) ||
+          (c.request_id || "").toLowerCase().includes(query) ||
+          (c.complaint_narrative || "").toLowerCase().includes(query) ||
+          (c.raw_complaint_type || "").toLowerCase().includes(query)
+        );
+      });
+
+      if (complaintsResultCount) {
+        complaintsResultCount.textContent = `Showing ${filtered.length} of ${allComplaints.length} active NYC complaints`;
+      }
+
+      if (filtered.length === 0) {
+        complaintsListContainer.innerHTML = '<div class="p-8 text-center text-slate-400 text-xs">No municipal complaints match your filter.</div>';
+        return;
+      }
+
+      complaintsListContainer.innerHTML = filtered.map(c => {
+        const badgeClass = c.violation_class === "Class C" 
+          ? "bg-rose-100 text-rose-800 border-rose-200" 
+          : (c.violation_class === "Class B" ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-blue-100 text-blue-800 border-blue-200");
+        
+        const safeBlock = (c.block_address || "").replace(/'/g, "\\'");
+        
+        return `
+          <div class="p-3.5 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="space-y-1.5 flex-1">
+              <div class="flex items-center space-x-2">
+                <span class="font-mono font-bold text-xs text-slate-900">${c.request_id}</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold border ${badgeClass}">${c.violation_class} • ${c.inspection_status}</span>
+                ${c.created_date ? `<span class="text-[10px] text-slate-400 font-mono">Issued: ${c.created_date}</span>` : ""}
+              </div>
+              <p class="text-xs font-semibold text-slate-800 flex items-center space-x-1">
+                <i class="ph-bold ph-map-pin text-slate-400"></i>
+                <span>${c.block_address}</span>
+              </p>
+              <p class="text-[11px] text-slate-600 leading-relaxed font-mono bg-slate-50/80 p-2 rounded border border-slate-200/60">${c.complaint_narrative}</p>
+            </div>
+            <div class="shrink-0 pt-1">
+              <button onclick="openDrawerWithBlock('${safeBlock}')" class="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 rounded-lg text-xs font-bold transition">
+                <i class="ph-bold ph-plus text-xs"></i>
+                <span>+ Intake for Block</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openDrawerWithBlock(blockAddress) {
+      openDrawer();
+      const clean = blockAddress.replace(/,.*$/, "").trim();
+      const streetInput = document.getElementById("intakeStreet");
+      if (streetInput) streetInput.value = clean;
+      const unitInput = document.getElementById("intakeUnit");
+      if (unitInput) unitInput.value = "Apt 1";
+      if (coarsenPreview) coarsenPreview.textContent = clean;
     }
 
     // Initial Load

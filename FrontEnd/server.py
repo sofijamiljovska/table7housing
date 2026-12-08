@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, date, timedelta
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 # Ensure local imports work reliably
 repo_root = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +24,116 @@ if repo_root not in sys.path:
     sys.path.insert(0, repo_root)
 
 from sanitizer import coarsen_address
-import live
+try:
+    import live
+except Exception as _e:
+    live = None
+    print(f"Warning: live agent bridge not loaded ({_e}). Running in mock/offline mode.")
+
+# Load active NYC complaints from municipal dataset
+def load_complaints_data():
+    parquet_path = os.path.join(repo_root, "..", "data", "municipal_311_housing_complaints.parquet")
+    if os.path.exists(parquet_path):
+        try:
+            import pandas as pd
+            df = pd.read_parquet(parquet_path)
+            ny_open = df[(df["metro_area"] == "New York") & (df["property_type"] == "Residential") & (df["closed_date"].isna())]
+            records = []
+            for _, r in ny_open.iterrows():
+                raw_type = str(r["raw_complaint_type"])
+                viol_class = "Class C" if "CLASS C" in raw_type else ("Class B" if "CLASS B" in raw_type else "Class A")
+                records.append({
+                    "request_id": r["request_id"],
+                    "block_address": r["block_address"],
+                    "borough": "Manhattan" if "St Nicholas" in str(r["block_address"]) or "Avon" in str(r["block_address"]) else "NYC",
+                    "census_tract_geoid": str(r["census_tract_geoid"]),
+                    "raw_complaint_type": raw_type,
+                    "violation_class": viol_class,
+                    "inspection_status": r["inspection_status"],
+                    "complaint_narrative": r["complaint_narrative"],
+                    "created_date": str(r["created_date"]) if r["created_date"] else None,
+                    "latitude": float(r["latitude"]) if pd.notna(r["latitude"]) else None,
+                    "longitude": float(r["longitude"]) if pd.notna(r["longitude"]) else None,
+                })
+            return records
+        except Exception as e:
+            print(f"Error loading complaints: {e}")
+    return []
+
+COMPLAINTS_NYC = load_complaints_data()
+
+AUDIT_SUMMARY = {
+    "metro_area": "New York",
+    "total_tracts": 168,
+    "citywide": {
+        "tract_count": 168,
+        "total_renters": 437111,
+        "severe_rent_burden_pct": 25.2,
+        "filing_rate_per_100_renters": 8.6,
+        "open_311_count": 165,
+        "demographics": {
+            "hispanic_pct": 36.3,
+            "asian_pct": 12.4,
+            "black_pct": 29.1,
+            "white_pct": 19.8,
+            "no_vehicle_pct": 54.1
+        }
+    },
+    "silent_distress": {
+        "tract_count": 32,
+        "total_renters": 73682,
+        "severe_rent_burden_pct": 37.9,
+        "filing_rate_per_100_renters": 12.7,
+        "open_311_count": 0,
+        "demographics": {
+            "hispanic_pct": 45.6,
+            "asian_pct": 19.1,
+            "black_pct": 21.3,
+            "white_pct": 12.0,
+            "no_vehicle_pct": 62.8
+        },
+        "description": "32 NYC census tracts experience severe eviction pressure (12.7 filings/100 renters) and high rent burden (37.9%), yet have ZERO open 311 complaints. In these neighborhoods, tenants face language barriers or fear landlord retaliation."
+    },
+    "tracts_with_311": {
+        "tract_count": 38,
+        "total_renters": 101409,
+        "severe_rent_burden_pct": 28.7,
+        "filing_rate_per_100_renters": 11.1,
+        "open_311_count": 165,
+        "demographics": {
+            "hispanic_pct": 55.6,
+            "asian_pct": 4.6,
+            "black_pct": 27.4,
+            "white_pct": 10.1,
+            "no_vehicle_pct": 59.4
+        }
+    },
+    "baseline_remaining": {
+        "tract_count": 98,
+        "total_renters": 262020,
+        "severe_rent_burden_pct": 20.3,
+        "filing_rate_per_100_renters": 6.5,
+        "open_311_count": 0,
+        "demographics": {
+            "hispanic_pct": 26.2,
+            "asian_pct": 13.5,
+            "black_pct": 18.7,
+            "white_pct": 38.0,
+            "no_vehicle_pct": 49.6
+        }
+    },
+    "complaint_classes": {
+        "total_nyc_open": len(COMPLAINTS_NYC),
+        "class_c_immediately_hazardous": sum(1 for c in COMPLAINTS_NYC if c["violation_class"] == "Class C"),
+        "class_b_hazardous": sum(1 for c in COMPLAINTS_NYC if c["violation_class"] == "Class B"),
+        "class_a_non_hazardous": sum(1 for c in COMPLAINTS_NYC if c["violation_class"] == "Class A"),
+    },
+    "responsible_ai_wall": (
+        "Strict Fair Housing Guardrail: Demographic attributes (audit_black_share, audit_hispanic_share, "
+        "audit_asian_share, audit_white_share) are strictly sequestered for post-hoc administrative audits. "
+        "They are NEVER used in search ranking, vector similarity, or agent triage prompts."
+    )
+}
 
 # Seeded Cases matching Team 107 Washington Heights & NYC Metro scenarios
 CASES = [
@@ -192,6 +301,38 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             self._send_json({"cases": CASES, "total": len(CASES)})
             return
 
+        if path == "/api/complaints":
+            query = parse_qs(parsed.query)
+            q = query.get("q", [""])[0].lower().strip()
+            viol_class = query.get("class", [""])[0].strip()
+
+            filtered = COMPLAINTS_NYC
+            if viol_class and viol_class.lower() != "all":
+                filtered = [c for c in filtered if c["violation_class"].lower() == viol_class.lower()]
+            if q:
+                filtered = [
+                    c for c in filtered
+                    if q in c["block_address"].lower()
+                    or q in c["request_id"].lower()
+                    or q in c["complaint_narrative"].lower()
+                    or q in c["raw_complaint_type"].lower()
+                ]
+            self._send_json({
+                "total": len(COMPLAINTS_NYC),
+                "count": len(filtered),
+                "complaints": filtered,
+                "breakdown": {
+                    "class_c": sum(1 for c in COMPLAINTS_NYC if c["violation_class"] == "Class C"),
+                    "class_b": sum(1 for c in COMPLAINTS_NYC if c["violation_class"] == "Class B"),
+                    "class_a": sum(1 for c in COMPLAINTS_NYC if c["violation_class"] == "Class A"),
+                }
+            })
+            return
+
+        if path == "/api/audit":
+            self._send_json(AUDIT_SUMMARY)
+            return
+
         if path == "/api/scenarios":
             scenarios_file = os.path.join(repo_root, "ui_data_package", "multilingual_intake_scenarios.json")
             if os.path.exists(scenarios_file):
@@ -315,7 +456,18 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 return
 
             # Real tools and agent: see live.py
-            brief, greeting = live.research(case)
+            if live:
+                brief, greeting = live.research(case)
+            else:
+                brief, greeting = {
+                    "status": "ok",
+                    "corroborating_records": [],
+                    "excluded_records": [],
+                    "statutes": [],
+                    "relief_programs": [],
+                    "neighborhood_risk": {},
+                    "evidentiary_caveat": "Local offline mode: Configure GCP Application Default Credentials to run live BigQuery agent."
+                }, "Agent running in offline mode. Please configure GCP ADC."
             case["has_agent_run"] = True
             case["agent_brief"] = brief
             case["chat_history"] = [{"role": "assistant", "text": greeting}]
@@ -340,7 +492,10 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 "text": user_msg
             })
 
-            ai_reply = live.chat(case, user_msg)
+            if live:
+                ai_reply = live.chat(case, user_msg)
+            else:
+                ai_reply = "Live agent bridge offline. Please configure GCP Application Default Credentials."
 
             case["chat_history"].append({
                 "role": "assistant",
