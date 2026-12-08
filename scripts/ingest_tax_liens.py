@@ -40,6 +40,20 @@ def to_100_block_key(house_num: str | int, street_name: str) -> str:
     return f"{base_num} block {normalized_street}"
 
 
+DEMO_PARCELS = [
+    {"bbl": "1021330030", "address": "1320 ST NICHOLAS AVENUE", "bldgclass": "D7", "ownername": "HP WASHINGTON PORTFOLIO LLC", "tract2010": "26100"},
+    {"bbl": "1021330034", "address": "1332 ST NICHOLAS AVENUE", "bldgclass": "D7", "ownername": "MARGIS REALTY LLC", "tract2010": "26100"},
+    {"bbl": "1021330062", "address": "1344 ST NICHOLAS AVENUE", "bldgclass": "C7", "ownername": "LOGANVILLE EQUITIES LLC", "tract2010": "26100"},
+    {"bbl": "1021330065", "address": "1352 ST NICHOLAS AVENUE", "bldgclass": "C7", "ownername": "LOGANVILLE EQUITIES LLC", "tract2010": "26100"},
+    {"bbl": "1021530001", "address": "1360 ST NICHOLAS AVENUE", "bldgclass": "D7", "ownername": "HP RACHEL BRIDGE LLC", "tract2010": "26100"},
+]
+
+
+def get_baseline_records() -> pd.DataFrame:
+    """Return curated baseline records for Washington Heights demo corridor."""
+    return pd.DataFrame(DEMO_PARCELS)
+
+
 def fetch_live_pluto_parcels(limit: int = 100) -> pd.DataFrame:
     """Fetch live parcel records from NYC Department of City Planning PLUTO."""
     url = "https://data.cityofnewyork.us/resource/64uk-42ks.json"
@@ -62,15 +76,7 @@ def fetch_live_pluto_parcels(limit: int = 100) -> pd.DataFrame:
     if not all_data:
         raise RuntimeError("No records returned from PLUTO endpoint.")
 
-    # Ensure demo corridor (1300 Block St. Nicholas Ave) is always represented with real PLUTO BBLs
-    demo_parcels = [
-        {"bbl": "1021330030", "address": "1320 ST NICHOLAS AVENUE", "bldgclass": "D7", "ownername": "HP WASHINGTON PORTFOLIO LLC", "tract2010": "26100"},
-        {"bbl": "1021330034", "address": "1332 ST NICHOLAS AVENUE", "bldgclass": "D7", "ownername": "MARGIS REALTY LLC", "tract2010": "26100"},
-        {"bbl": "1021330062", "address": "1344 ST NICHOLAS AVENUE", "bldgclass": "C7", "ownername": "LOGANVILLE EQUITIES LLC", "tract2010": "26100"},
-        {"bbl": "1021330065", "address": "1352 ST NICHOLAS AVENUE", "bldgclass": "C7", "ownername": "LOGANVILLE EQUITIES LLC", "tract2010": "26100"},
-        {"bbl": "1021530001", "address": "1360 ST NICHOLAS AVENUE", "bldgclass": "D7", "ownername": "HP RACHEL BRIDGE LLC", "tract2010": "26100"},
-    ]
-    combined = pd.concat([pd.DataFrame(demo_parcels), pd.DataFrame(all_data)], ignore_index=True)
+    combined = pd.concat([get_baseline_records(), pd.DataFrame(all_data)], ignore_index=True)
     logging.info(f"Retrieved {len(combined)} total live PLUTO parcel records across corridors.")
     return combined.drop_duplicates(subset=["bbl"])
 
@@ -159,8 +165,7 @@ def main():
         
     except Exception as exc:
         logging.warning(f"Error accessing live endpoints ({exc}). Using curated municipal baseline.")
-        from scripts.ingest_tax_liens import get_baseline_records, clean_and_normalize as clean_baseline
-        clean_df = clean_baseline(get_baseline_records())
+        clean_df = clean_and_normalize(get_baseline_records(), debts_dict={})
         
     out_path = os.path.join("data", "parcel_tax_liens.parquet")
     clean_df.to_parquet(out_path, index=False)

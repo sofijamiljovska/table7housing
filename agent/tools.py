@@ -322,12 +322,6 @@ def check_parcel_tax_distress(block_address: str, bbl: str | None = None) -> dic
                 mask = mask | (df["bbl"] == bbl)
             filtered = df[mask]
             rows = filtered.to_dict(orient="records")
-            df = pd.read_parquet(parquet_path)
-            mask = df["block_key"] == key
-            if bbl:
-                mask = mask | (df["bbl"] == bbl)
-            filtered = df[mask]
-            rows = filtered.to_dict(orient="records")
 
     if not rows:
         return {
