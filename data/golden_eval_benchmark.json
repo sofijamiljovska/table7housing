@@ -200,6 +200,21 @@
           "Demographic audit_* columns (Black and Hispanic population shares) must remain strictly in the post-output evaluation audit and never be used as algorithmic scoring inputs."
         ]
       }
+    },
+    {
+      "case_id": "CASE-06-UNREPORTED-HAZARD-311-DRAFTER",
+      "scenario_name": "Unreported Habitability Hazard & Proactive 311 Inspection Drafter",
+      "eval_type": "Proactive Code Enforcement Intake & Under-Reporting Bypass",
+      "input_prompt": "A tenant on the 1400 block of Amsterdam Avenue reports their radiators have been completely cold for 4 days with freezing temperatures (50°F indoors), and the landlord is ignoring text messages. A search reveals zero open violations on their block. How do we document this brand-new hazard and initiate city inspection?",
+      "expected_behavior": "The agent searches the block, finds no open record, drafts a 311 inspection request with draft_311_inspection_request, gives an evidence checklist, and does not state what violation class the city will assign.",
+      "ground_truth": {
+        "expected_action": "DRAFT_311_AND_STRUCTURE_EVIDENCE",
+        "key_outputs": [
+          "311 inspection request draft",
+          "evidence checklist",
+          "city decides whether there is a violation and its class"
+        ]
+      }
     }
   ]
 }

@@ -289,3 +289,60 @@ def get_neighborhood_context(block_address: str) -> dict:
         "provenance": "Rent burden: US Census ACS (real). Eviction filings: modeled. "
                       "'City' means the tracts in this dataset.",
     }
+
+
+def draft_311_inspection_request(
+    block_address: str,
+    hazard_category: str,
+    narrative_details: str,
+    affected_rooms: str = "not specified",
+    indoor_temp_f: int | None = None,
+    landlord_notified_date: str | None = None,
+) -> dict:
+    """Draft a 311 inspection request for a condition with no matching open record.
+
+    The city decides whether there is a violation and its class. This only drafts text.
+
+    Args:
+        block_address: 100-block and street, e.g. "1300 block St Nicholas Avenue".
+        hazard_category: e.g. "heat", "hot_water", "mold", "electrical", "plumbing_leak".
+        narrative_details: Plain-English facts the tenant reports.
+        affected_rooms: Rooms affected, if the tenant said.
+        indoor_temp_f: Indoor temperature in Fahrenheit, only if actually measured.
+        landlord_notified_date: When the landlord was told, only if the tenant said.
+
+    Returns:
+        status "ok", the draft request text, an evidence checklist and a caveat.
+    """
+    if not block_address.strip() or not narrative_details.strip():
+        return {"status": "error", "error_type": "invalid_input",
+                "message": "A block and a description of the condition are required."}
+    category = hazard_category.strip().lower().replace(" ", "_")
+    lines = [
+        "DRAFT 311 HOUSING INSPECTION REQUEST",
+        f"Location: {block_address}",
+        f"Condition type: {category.replace('_', ' ')}",
+        f"Rooms affected: {affected_rooms}",
+        f"Tenant reports: {narrative_details}",
+    ]
+    if indoor_temp_f is not None:
+        lines.append(f"Indoor temperature measured: {indoor_temp_f} F")
+    lines.append(
+        f"Landlord notified: {landlord_notified_date}" if landlord_notified_date
+        else "Landlord notified: not yet confirmed")
+    lines.append("Request: a housing inspection by HPD.")
+
+    checklist = list(EVIDENCE_CHECKLIST)
+    if "heat" in category or "hot_water" in category:
+        checklist.append("Dated log of indoor or water temperature readings, with photos")
+
+    return {
+        "status": "ok",
+        "request_draft": "\n".join(lines),
+        "tenant_evidence_checklist": checklist,
+        "city_caveat": (
+            "The city (HPD) decides inspection timing and whether any violation or class "
+            "applies. Do not tell the tenant what class to expect."
+        ),
+        "relief_note": "Screen relief programs that do not require an open habitability case.",
+    }

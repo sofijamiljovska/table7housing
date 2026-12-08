@@ -11,7 +11,12 @@ from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
 from .search import DATASET, search_complaints
-from .tools import check_relief_programs, get_neighborhood_context, get_statutes
+from .tools import (
+    check_relief_programs,
+    draft_311_inspection_request,
+    get_neighborhood_context,
+    get_statutes,
+)
 
 _credentials, _project = google.auth.default(
     scopes=["https://www.googleapis.com/auth/bigquery"]
@@ -42,6 +47,9 @@ tenant. You do not give legal advice and you do not decide eligibility.
 
 Tools
 - search_complaints: city housing records on the tenant's block.
+- draft_311_inspection_request: drafts an inspection request for a condition with no
+  matching open record. Use it only when asked to draft one, or when the block has no
+  open record. Never state a violation class for a condition the city has not inspected.
 - get_statutes: housing law summaries.
 - check_relief_programs: needs household size, yearly income, hearing date, and
   whether the search found matches.
@@ -128,6 +136,6 @@ root_agent = Agent(
     description="Helps legal-aid intake staff assemble a Tenant Stabilization Brief.",
     instruction=_instruction,
     planner=planner,
-    tools=[search_complaints, get_statutes, check_relief_programs,
+    tools=[search_complaints, draft_311_inspection_request, get_statutes, check_relief_programs,
            get_neighborhood_context, bigquery_metadata],
 )
