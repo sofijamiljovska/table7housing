@@ -25,6 +25,7 @@ if repo_root not in sys.path:
 
 from agent.sanitizer import coarsen_address
 from agent.pipeline import generate_case_brief
+from agent.navigator_chat import generate_navigator_response
 
 # Seeded Cases matching Team 107 Washington Heights & NYC Metro scenarios
 CASES = [
@@ -354,41 +355,8 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 "text": user_msg
             })
 
-            # Grounded response matching the system boundaries
-            msg_lower = user_msg.lower()
-            if "heat" in msg_lower or "cold" in msg_lower or "temperature" in msg_lower:
-                ai_reply = (
-                    "Regarding heat defense: Note the critical evidentiary boundary. The public HPD records for this 100-block "
-                    "(NYC-19346146 & NYC-19346149) prove NO HOT WATER and an illegally padlocked boiler room (NYC-19346147), "
-                    "but no city violation explicitly records 'no heat' or indoor ambient room temperature. Counsel should "
-                    "instruct the tenant to keep a twice-daily indoor thermometer log (7 AM & 10 PM) with photos to substantiate "
-                    "the temperature violation under NYC Admin. Code § 27-2006."
-                )
-            elif "one-shot" in msg_lower or "relief" in msg_lower or "grant" in msg_lower or "arrears" in msg_lower:
-                ai_reply = (
-                    f"For the NYC HRA Emergency One-Shot Deal: The client's household income of ${case.get('household_income', 0):,.0f} "
-                    f"for a family of {case.get('household_size', 1)} is well within the 200% Federal Poverty Guideline cap ($53,300). "
-                    f"To finalize the emergency application before the {case.get('court_date')} hearing, gather: (1) Housing Court Notice of Petition, "
-                    f"(2) Proof of future ability to pay rent, and (3) Landlord W-9 and itemized arrears breakdown (${case.get('rent_arrears', 0):,.0f})."
-                )
-            elif "statute" in msg_lower or "law" in msg_lower or "defense" in msg_lower:
-                ai_reply = (
-                    "Primary affirmative defenses for attorney review:\n"
-                    "1. NY Real Property Law § 235-b: Statutory Warranty of Habitability for lack of hot water and hazardous conditions.\n"
-                    "2. NY RPAPL § 745(2): Prohibits court from conditioning trial on rent deposit where hazardous Class C violations exist on record.\n"
-                    "3. NYC Housing Maintenance Code § 27-2006 / § 27-2031: Mandates constant 120°F hot water and heating standards."
-                )
-            elif "memo" in msg_lower or "brief" in msg_lower:
-                ai_reply = (
-                    "The Draft Tenant Stabilization Brief is fully assembled in Section 7 above. You can click 'Copy Memo to Clipboard' "
-                    "to export the formatted legal memorandum for your supervising attorney."
-                )
-            else:
-                ai_reply = (
-                    f"Understood. For {case.get('block_address')}, the municipal record confirms active immediately hazardous conditions. "
-                    "Remember that these findings represent block-level public records for attorney preparation, not final legal advice. "
-                    "Would you like me to draft specific questions for the client interview or review relief application prerequisites?"
-                )
+            # Grounded legal aid response using case context, violations, and statutory standards
+            ai_reply = generate_navigator_response(case, user_msg)
 
             case["chat_history"].append({
                 "role": "assistant",

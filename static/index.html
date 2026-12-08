@@ -579,7 +579,7 @@
               <span class="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">60%+ Non-English NYC</span>
             </div>
             <p class="text-[11px] text-slate-600 leading-relaxed">
-              Load real-world Spanish/English phone recordings. Displays native transcript and instant English translation side-by-side, auto-extracting all 5 case parameters:
+              By default, this form accepts <strong>blank walk-in tenants</strong>. Click an audio demo to populate transcribed recordings, or use <strong>Start Over</strong> to reset:
             </p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button type="button" id="loadScenarioEsBtn" class="px-2.5 py-1.5 bg-white hover:bg-indigo-50 border border-indigo-200 rounded-lg text-left text-[11px] font-bold text-indigo-950 shadow-2xs transition">
@@ -607,10 +607,16 @@
                   <p id="transcriptEnglishText" class="text-slate-800 text-[10px] mt-1 leading-tight max-h-24 overflow-y-auto"></p>
                 </div>
               </div>
-              <p class="text-[10px] text-emerald-800 font-semibold flex items-center space-x-1">
-                <i class="ph-bold ph-check-circle"></i>
-                <span>Auto-extracted: Problem, 100-Block, Household Size, Income, and Hearing Date.</span>
-              </p>
+              <div class="flex items-center justify-between pt-1">
+                <p class="text-[10px] text-emerald-800 font-semibold flex items-center space-x-1">
+                  <i class="ph-bold ph-check-circle"></i>
+                  <span>Auto-extracted 5 triage parameters.</span>
+                </p>
+                <button type="button" id="clearScenarioBtn" class="inline-flex items-center space-x-1 px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 rounded-md text-[10px] font-bold shadow-2xs transition">
+                  <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                  <span>Clear / Start Over (Blank Walk-In)</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -686,15 +692,15 @@
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Persons</label>
-              <input id="intakeHouseholdSize" type="number" min="1" value="3" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+              <input id="intakeHouseholdSize" type="number" min="1" placeholder="e.g. 3" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Income ($/yr)</label>
-              <input id="intakeIncome" type="number" min="0" value="32000" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+              <input id="intakeIncome" type="number" min="0" placeholder="e.g. 26400" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Arrears ($)</label>
-              <input id="intakeArrears" type="number" min="0" value="3900" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 font-bold text-rose-700">
+              <input id="intakeArrears" type="number" min="0" placeholder="e.g. 2300" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 font-bold text-rose-700">
             </div>
           </div>
 
@@ -802,6 +808,7 @@
     // Multilingual Audio Scenario Elements
     const loadScenarioEsBtn = document.getElementById("loadScenarioEsBtn");
     const loadScenarioEnBtn = document.getElementById("loadScenarioEnBtn");
+    const clearScenarioBtn = document.getElementById("clearScenarioBtn");
     const scenarioSideBySide = document.getElementById("scenarioSideBySide");
     const transcriptLangBadge = document.getElementById("transcriptLangBadge");
     const transcriptNativeText = document.getElementById("transcriptNativeText");
@@ -1352,16 +1359,44 @@
     // =================================================================
     // NEW INTAKE DRAWER & ADDRESS COARSENING PREVIEW
     // =================================================================
+    function resetIntakeFormToBlank() {
+      newIntakeForm.reset();
+      document.getElementById("intakeTenantName").value = "";
+      document.getElementById("intakePhone").value = "";
+      document.getElementById("intakeBorough").value = "Manhattan";
+      document.getElementById("intakeStreet").value = "";
+      document.getElementById("intakeUnit").value = "";
+      document.getElementById("intakeDocket").value = "";
+      document.getElementById("intakeHouseholdSize").value = "";
+      document.getElementById("intakeIncome").value = "";
+      document.getElementById("intakeArrears").value = "";
+      document.getElementById("intakeNarrative").value = "";
+
+      // Default Priority & Court Date
+      document.getElementById("intakePriority").value = "CRITICAL";
+      document.getElementById("intakeCourtDate").value = "2026-12-15";
+
+      // Hide audio side-by-side
+      scenarioSideBySide.classList.add("hidden");
+      transcriptNativeText.textContent = "";
+      transcriptEnglishText.textContent = "";
+
+      // Reset preview
+      coarsenPreview.textContent = "Type address above to preview 100-block...";
+
+      // Reset scenario button active highlight
+      loadScenarioEsBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+      loadScenarioEnBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+    }
+
     function openDrawer() {
+      resetIntakeFormToBlank();
       newIntakeDrawer.classList.remove("hidden");
     }
 
     function closeDrawer() {
       newIntakeDrawer.classList.add("hidden");
-      newIntakeForm.reset();
-      document.getElementById("intakeCourtDate").value = "2026-12-15";
-      document.getElementById("intakePriority").value = "CRITICAL";
-      coarsenPreview.textContent = "Type address above to preview 100-block...";
+      resetIntakeFormToBlank();
     }
 
     globalNewIntakeBtn.addEventListener("click", openDrawer);
@@ -1400,9 +1435,9 @@
         street_address: document.getElementById("intakeStreet").value.trim(),
         unit_number: document.getElementById("intakeUnit").value.trim(),
         court_docket: document.getElementById("intakeDocket").value.trim() || "Pending Index",
-        household_size: document.getElementById("intakeHouseholdSize").value,
-        household_income: document.getElementById("intakeIncome").value,
-        rent_arrears: document.getElementById("intakeArrears").value,
+        household_size: parseInt(document.getElementById("intakeHouseholdSize").value || "1", 10),
+        household_income: parseFloat(document.getElementById("intakeIncome").value || "0"),
+        rent_arrears: parseFloat(document.getElementById("intakeArrears").value || "0"),
         intake_narrative: document.getElementById("intakeNarrative").value.trim()
       };
 
@@ -1483,10 +1518,22 @@
       transcriptLangBadge.textContent = data.lang;
       transcriptNativeText.textContent = `"${data.native_text}"`;
       transcriptEnglishText.textContent = `"${data.english_text}"`;
+
+      // Highlight active scenario button
+      if (key === "es") {
+        loadScenarioEsBtn.classList.add("ring-2", "ring-indigo-600", "bg-indigo-50");
+        loadScenarioEnBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+      } else {
+        loadScenarioEnBtn.classList.add("ring-2", "ring-indigo-600", "bg-indigo-50");
+        loadScenarioEsBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+      }
     }
 
     loadScenarioEsBtn.addEventListener("click", () => loadScenario("es"));
     loadScenarioEnBtn.addEventListener("click", () => loadScenario("en"));
+    if (clearScenarioBtn) {
+      clearScenarioBtn.addEventListener("click", resetIntakeFormToBlank);
+    }
 
     // Initial Load
     loadCases();
