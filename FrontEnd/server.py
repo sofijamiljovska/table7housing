@@ -23,22 +23,14 @@ from urllib.parse import urlparse, parse_qs
 
 # Ensure local imports work reliably
 repo_root = os.path.dirname(os.path.abspath(__file__))
-if repo_root not in sys.path:
-    sys.path.insert(0, repo_root)
+parent_dir = os.path.dirname(repo_root)
+for _p in (repo_root, parent_dir):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from sanitizer import coarsen_address
-try:
-    import live
-except Exception as _e:
-    live = None
-    print(f"Warning: live agent bridge not loaded ({_e}). Running in mock/offline mode.")
-
-try:
-    from agent.tools import draft_311_inspection_request
-except Exception as _te:
-    draft_311_inspection_request = None
-    print(f"Warning: draft_311 tool not loaded ({_te}).")
-
+import live
+from agent.tools import draft_311_inspection_request
 import maps
 
 # Street View JPEG bytes per case_id, kept out of the case JSON.
@@ -540,28 +532,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 return
 
             # Real tools and agent: see live.py
-            if live:
-                brief, greeting = live.research(case)
-            else:
-                first_allegation = (case.get("allegations", ["habitability"])[0].lower().replace("no_", "").replace("_", " "))
-                offline_311 = None
-                if draft_311_inspection_request:
-                    offline_311 = draft_311_inspection_request(
-                        block_address=case.get("block_address", "NYC block"),
-                        hazard_category=first_allegation,
-                        narrative_details=case.get("intake_narrative", ""),
-                        affected_rooms="living areas / apartment"
-                    )
-                brief, greeting = {
-                    "status": "ok",
-                    "draft_311": offline_311,
-                    "corroborating_records": [],
-                    "excluded_records": [],
-                    "statutes": [],
-                    "relief_programs": [],
-                    "neighborhood_risk": {},
-                    "evidentiary_caveat": "Local offline mode: Configure GCP Application Default Credentials to run live BigQuery agent."
-                }, "Agent running in offline mode. Please configure GCP ADC."
+            brief, greeting = live.research(case)
             case["has_agent_run"] = True
             case["agent_brief"] = brief
             case["chat_history"] = [{"role": "assistant", "text": greeting}]
@@ -584,30 +555,20 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
             indoor_temp = payload.get("indoor_temp_f")
             landlord_date = payload.get("landlord_notified_date")
 
-            if draft_311_inspection_request:
-                try:
-                    temp_val = int(indoor_temp) if indoor_temp is not None and str(indoor_temp).strip().lstrip("-").isdigit() else None
-                except Exception:
-                    temp_val = None
-                draft_res = draft_311_inspection_request(
-                    block_address=case.get("block_address", "NYC block"),
-                    hazard_category=hazard_cat,
-                    narrative_details=narrative,
-                    affected_rooms=affected_rooms,
-                    indoor_temp_f=temp_val,
-                    landlord_notified_date=landlord_date
-                )
-            else:
-                draft_res = {
-                    "status": "ok",
-                    "request_draft": f"DRAFT 311 HOUSING INSPECTION REQUEST\nLocation: {case.get('block_address', 'NYC')}\nCondition: {hazard_cat}\nRooms: {affected_rooms}\nTenant reports: {narrative}",
-                    "tenant_evidence_checklist": [
-                        "Date- and time-stamped photos or video of condition",
-                        "Copies or screenshots of repair requests sent to landlord",
-                        "Lease or court papers showing tenant unit"
-                    ],
-                    "city_caveat": "The city (HPD) decides inspection timing and whether any violation applies."
-                }
+            try:
+                temp_val = int(indoor_temp) if indoor_temp is not None and str(indoor_temp).strip().lstrip("-").isdigit() else None
+            except Exception:
+                temp_val = None
+
+            # Calls official agent tool directly:
+            draft_res = draft_311_inspection_request(
+                block_address=case.get("block_address", "NYC block"),
+                hazard_category=hazard_cat,
+                narrative_details=narrative,
+                affected_rooms=affected_rooms,
+                indoor_temp_f=temp_val,
+                landlord_notified_date=landlord_date
+            )
 
             case["draft_311"] = draft_res
             if case.get("agent_brief") and isinstance(case["agent_brief"], dict):
@@ -633,11 +594,7 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
                 "text": user_msg
             })
 
-            if live:
-                ai_reply = live.chat(case, user_msg)
-            else:
-                ai_reply = "Live agent bridge offline. Please configure GCP Application Default Credentials."
-
+            ai_reply = live.chat(case, user_msg)
             case["chat_history"].append({
                 "role": "assistant",
                 "text": ai_reply
