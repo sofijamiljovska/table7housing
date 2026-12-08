@@ -6,7 +6,7 @@ from datetime import date
 import google.auth
 from google.cloud import bigquery
 
-from .search import DATASET, _block_key
+from .search import DATASET, EVIDENCE_CHECKLIST, _block_key
 
 METRO = "New York"
 
@@ -20,6 +20,28 @@ _STATUTE_CAUTIONS = {
         "tenants receiving public assistance. Not yet verified."
     ),
 }
+
+def _hearing_plan(days_left: int) -> dict:
+    """Deterministic priority order based on days until the hearing."""
+    if days_left <= 3:
+        return {
+            "priority": "court_day_first",
+            "cutoff_rule": "3 days or fewer until hearing",
+            "steps": [
+                "Prepare court-day packet first with cited 100-block record IDs and tenant evidence",
+                "Flag a possible adjournment request for the supervising attorney to consider",
+                "Screen emergency relief programs that do not require an open habitability case",
+            ],
+        }
+    return {
+        "priority": "inspection_first",
+        "cutoff_rule": "More than 3 days until hearing",
+        "steps": [
+            "Submit a 311 inspection request first for any hazard not yet in the public record",
+            "Gather tenant-side evidence before the hearing date",
+            "Screen matching relief programs and confirm open-case and income requirements",
+        ],
+    }
 
 
 def _query(sql: str) -> list[dict]:
@@ -124,14 +146,16 @@ def check_relief_programs(
     )
 
     defense_strategy = (
-        "EMERGENCY TIER (<=72h): Hearing is imminent. Prioritize filing an emergency Order to Show Cause (OSC) "
-        "for a Stay of Eviction to halt warrant execution, paired with fast-disbursing emergency cash assistance (e.g. One-Shot Deal). "
-        "Standard multi-week vouchers cannot disburse in time."
+        "EMERGENCY TIER (<=3 days): Hearing is imminent. Put court-day preparation first; "
+        "flag a possible adjournment or stay request for the attorney to consider, paired with "
+        "fast-disbursing emergency cash assistance (e.g. One-Shot Deal)."
         if days_left <= 3
-        else "STANDARD DEFENSE TIER (>=20d): Sufficient preparation window. Prioritize substantive statutory habitability defenses "
-        "(Warranty of Habitability rent abatement calculation, rent escrow deposit, repair-and-deduct) and complete ongoing subsidy applications."
+        else "STANDARD DEFENSE TIER (>=20 days): Sufficient preparation window. Put 311 inspection "
+        "requests and evidence collection first, and flag habitability defenses for the attorney "
+        "to assess alongside ongoing subsidy applications."
         if days_left >= 20
-        else "NEAR-TERM TIER: Pursue expedited emergency arrears grant while preparing statutory habitability answer."
+        else "NEAR-TERM TIER (>3 days): Put 311 inspection requests for uncorroborated hazards first "
+        "while screening expedited emergency arrears grants and preparing the intake packet for attorney review."
     )
 
     for program in programs:
@@ -169,13 +193,39 @@ def check_relief_programs(
         else:
             program["urgency_priority"] = "STANDARD_PRIORITY"
 
+    no_open_case_programs = [
+        p["program_name"] for p in programs if not p["requires_open_habitability_case"]
+    ]
+    uncorroborated_fallback = {
+        "applies_when": (
+            "Any reported hazard has no matching open 100-block record "
+            "(for example, no heat when records only show hot water, or zero open records on the block)."
+        ),
+        "evidence_checklist": EVIDENCE_CHECKLIST,
+        "nyc_311_report_template": (
+            "Residential tenant reporting: <uncorroborated condition>. "
+            "Requesting an HPD housing inspection for the apartment."
+        ),
+        "city_caveat": (
+            "The city (HPD) decides inspection timing and whether any violation or class applies; "
+            "filing a 311 report does not guarantee a specific violation class."
+        ),
+        "programs_without_open_case_requirement": no_open_case_programs,
+        "attorney_note": (
+            "Any request to adjourn the hearing or raise a statutory defense is for the "
+            "supervising attorney to consider, not legal advice."
+        ),
+    }
+
     return {
         "status": "ok",
         "days_until_hearing": days_left,
+        "hearing_plan": _hearing_plan(days_left),
         "urgency_tier": urgency_tier,
         "deadline_defense_strategy": defense_strategy,
         "income_screen": income,
         "programs": programs,
+        "uncorroborated_hazard_fallback": uncorroborated_fallback,
     }
 
 

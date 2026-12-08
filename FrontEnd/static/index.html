@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Housing Navigator Console | Legal Aid Eviction Defense NYC</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons CDN -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Menlo', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom sleek scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f8fafc; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased select-none">
+  <div role="note" style="background:#fde68a;color:#451a03;padding:6px 12px;font-size:13px;font-weight:700;text-align:center;flex:none">
+    PROTOTYPE with made-up tenants. Records, programs, memo and chat come from the live agent. Not legal advice.
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- 1. GLOBAL TOP NAVIGATION BAR (Visible Everywhere)                  -->
+  <!-- ================================================================= -->
+  <header class="h-14 bg-white border-b border-slate-200 px-4 md:px-6 flex items-center justify-between shrink-0 z-20 shadow-xs">
+    <!-- Brand / Title -->
+    <div class="flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white shadow-xs">
+        <i class="ph-fill ph-scales text-lg"></i>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <span class="font-extrabold text-sm tracking-tight text-slate-900">Housing Navigator</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-brand-50 text-brand-700 border border-brand-200">Legal Aid NYC</span>
+        </div>
+        <p class="text-[11px] text-slate-500 hidden sm:block">Tenant Eviction Defense & Municipal BigQuery Research</p>
+      </div>
+    </div>
+
+    <!-- Center Navigation Links -->
+    <nav class="flex items-center space-x-1 sm:space-x-2">
+      <!-- Home / Queue Link -->
+      <button id="navQueueBtn" class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-900 border border-slate-200 transition hover:bg-slate-200">
+        <i class="ph-bold ph-list-dashes text-sm"></i>
+        <span>Cases Queue</span>
+        <span id="navCaseCountBadge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-900 text-white">5</span>
+      </button>
+    </nav>
+
+    <!-- Right Global Actions -->
+    <div class="flex items-center space-x-2 sm:space-x-3">
+      <!-- Global Create New Intake Button -->
+      <button id="globalNewIntakeBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg shadow-xs transition transform active:scale-95">
+        <i class="ph-bold ph-plus text-sm"></i>
+        <span>Create New Intake</span>
+      </button>
+
+      <!-- User Profile Pill -->
+      <div class="hidden lg:flex items-center space-x-2 pl-2 border-l border-slate-200">
+        <div class="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center text-slate-700 font-bold text-xs border border-slate-300">
+          ER
+        </div>
+        <div class="text-left text-xs">
+          <p class="font-semibold text-slate-800 leading-tight">Elena Rostova</p>
+          <div class="flex items-center space-x-1 text-[10px] text-emerald-600 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Paralegal Navigator</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================================================================= -->
+  <!-- 2. HOME SCREEN: CASES QUEUE & DASHBOARD (View 1)                   -->
+  <!-- ================================================================= -->
+  <main id="homeDashboardView" class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-slate-100">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- Header Title & Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Tenant Eviction Intake Queue</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Review active housing clinic walk-ins, triage hearing urgency, and open cases to execute AI municipal verification.</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="dashboardNewIntakeBtn" class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-xs transition">
+            <i class="ph-bold ph-plus"></i>
+            <span>+ Walk-In Intake</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric Stat Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Total In Queue -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i class="ph-bold ph-folder-simple text-xl"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total in Queue</p>
+            <p id="statTotalCases" class="text-xl font-bold text-slate-900">4</p>
+          </div>
+        </div>
+
+        <!-- Critical Urgency -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-rose-200 shadow-xs flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <i class="ph-bold ph-warning-circle text-xl"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-rose-600 uppercase tracking-wider">Critical (&le; 7 Days)</p>
+            <p id="statCriticalCases" class="text-xl font-bold text-rose-700">2</p>
+          </div>
+        </div>
+
+        <!-- Awaiting Agent Research -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i class="ph-bold ph-sparkle text-xl"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Awaiting Research</p>
+            <p id="statAwaitingResearch" class="text-xl font-bold text-slate-900">4</p>
+          </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i class="ph-bold ph-user-check text-xl"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">In Progress</p>
+            <p id="statInProgress" class="text-xl font-bold text-slate-900">1</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Filter & Search Bar -->
+      <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs space-y-3">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <!-- Text Search -->
+          <div class="flex-1 relative">
+            <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+            <input 
+              id="filterSearchInput" 
+              type="text" 
+              placeholder="Search by tenant name, street, case #, docket, or allegations..." 
+              class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:bg-white"
+            >
+          </div>
+
+          <!-- Priority Filter Dropdown -->
+          <div class="w-full md:w-44">
+            <select id="filterPrioritySelect" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-brand-500">
+              <option value="ALL">All Priorities</option>
+              <option value="CRITICAL">Critical (&le; 7 Days)</option>
+              <option value="HIGH">High (&le; 21 Days)</option>
+              <option value="NORMAL">Normal / Clinic Review</option>
+            </select>
+          </div>
+
+          <!-- Status Filter Dropdown -->
+          <div class="w-full md:w-40">
+            <select id="filterStatusSelect" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-brand-500">
+              <option value="ALL">All Statuses</option>
+              <option value="ready_for_triage">Ready for Triage</option>
+              <option value="in_progress">In Progress</option>
+            </select>
+          </div>
+
+          <!-- Borough Filter Dropdown -->
+          <div class="w-full md:w-36">
+            <select id="filterBoroughSelect" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-brand-500">
+              <option value="ALL">All Boroughs</option>
+              <option value="Manhattan">Manhattan</option>
+              <option value="Brooklyn">Brooklyn</option>
+              <option value="Bronx">Bronx</option>
+              <option value="Queens">Queens</option>
+            </select>
+          </div>
+
+          <!-- Sort Order Dropdown -->
+          <div class="w-full md:w-44">
+            <select id="sortOrderSelect" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-brand-500">
+              <option value="HEARING_SOONEST">Hearing: Soonest First</option>
+              <option value="PRIORITY_HIGHEST">Priority: Critical First</option>
+              <option value="ARREARS_HIGHEST">Arrears: Highest First</option>
+              <option value="NEWEST_INTAKE">Intake: Newest First</option>
+            </select>
+          </div>
+
+          <!-- Reset Filter Button -->
+          <button id="resetFiltersBtn" class="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition shrink-0">
+            Reset
+          </button>
+        </div>
+
+        <!-- Filter Count Pill -->
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+          <span>Showing <strong id="filterMatchesCount" class="text-slate-800">4</strong> of <span id="filterTotalCount">4</span> cases</span>
+          <span class="text-[11px] text-slate-400">Defaulted: Priority & Hearing Date Triage Active</span>
+        </div>
+      </div>
+
+      <!-- Cases List Table / Cards -->
+      <div id="casesListContainer" class="space-y-3">
+        <!-- Rendered dynamically via JavaScript -->
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- 3. CASE DETAIL VIEW: SIMPLE, AESTHETIC, UNCLUTTERED (View 2)       -->
+  <!-- ================================================================= -->
+  <main id="caseDetailView" class="hidden flex-1 overflow-y-auto bg-slate-100 p-4 md:p-6 lg:p-8">
+    <div class="max-w-6xl mx-auto space-y-4">
+
+      <!-- Back Navigation & Top Actions Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center space-x-3">
+          <!-- Back to Queue Button -->
+          <button id="backToQueueBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg border border-slate-300 transition">
+            <i class="ph-bold ph-arrow-left"></i>
+            <span>Back to Cases Queue</span>
+          </button>
+          
+          <div class="h-4 w-px bg-slate-200"></div>
+
+          <div>
+            <div class="flex items-center space-x-2">
+              <span id="detailCaseNumber" class="font-mono font-bold text-xs text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">INT-2026-10701</span>
+              <span id="detailPriorityBadge" class="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200">CRITICAL</span>
+              <span id="detailStatusBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Ready for Triage</span>
+            </div>
+            <h2 id="detailTenantTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-1">Marcus Vance — 1342 St Nicholas Ave, Apt 3B</h2>
+          </div>
+        </div>
+
+        <!-- Detail Actions -->
+        <div class="flex items-center space-x-2 self-end sm:self-auto">
+          <!-- Assign Case Button -->
+          <button id="detailAcceptBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 shadow-xs transition">
+            <i class="ph-bold ph-check text-emerald-600"></i>
+            <span id="detailAcceptText">Assign To Me</span>
+          </button>
+
+          <!-- Run Agent Research Button -->
+          <button id="detailRunAgentBtn" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg shadow-xs transition">
+            <i class="ph-bold ph-sparkle"></i>
+            <span id="detailRunAgentBtnText">Run Agent & Assemble Brief</span>
+          </button>
+
+          <!-- Delete Case Button -->
+          <button id="detailDeleteBtn" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Withdraw Intake">
+            <i class="ph-bold ph-trash text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Context Ribbon (Summary metrics) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs text-xs">
+        <div>
+          <p class="text-slate-400 font-medium">Hearing Date / Docket</p>
+          <p id="ribbonCourtDate" class="font-bold text-slate-800 mt-0.5 text-xs">Dec 14, 2026 (in 6 days)</p>
+          <p id="ribbonDocket" class="text-[11px] text-slate-500 font-mono">LT-304912-26/NY</p>
+        </div>
+        <div>
+          <p class="text-slate-400 font-medium">Coarsened 100-Block (PII Safe)</p>
+          <p id="ribbonBlockAddress" class="font-bold text-slate-800 mt-0.5 text-xs">1300 block St Nicholas Avenue</p>
+          <p class="text-[11px] text-emerald-600 flex items-center space-x-1 font-medium">
+            <i class="ph-bold ph-shield-check"></i>
+            <span>BigQuery Vector Key</span>
+          </p>
+        </div>
+        <div>
+          <p class="text-slate-400 font-medium">Income & Poverty Screen</p>
+          <p id="ribbonIncome" class="font-bold text-slate-800 mt-0.5 text-xs">$38,000 / yr (3 pers)</p>
+          <p class="text-[11px] text-emerald-700 font-medium">Income screen: see relief programs in the brief</p>
+        </div>
+        <div>
+          <p class="text-slate-400 font-medium">Rent Arrears / Claims</p>
+          <p id="ribbonArrears" class="font-bold text-rose-700 mt-0.5 text-xs">$3,900 overdue</p>
+          <div id="ribbonAllegations" class="flex flex-wrap gap-1 mt-1">
+            <!-- Allegations tags -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TABS CONTAINER: Keeps the UI Simple, Calm, and NOT Overwhelming -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <!-- Tab Bar -->
+        <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 space-x-2">
+          <button id="tabBriefBtn" class="px-4 py-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-700 flex items-center space-x-2 transition">
+            <i class="ph-bold ph-file-text"></i>
+            <span>Tenant Stabilization Brief</span>
+          </button>
+          <button id="tabChatBtn" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center space-x-2 transition">
+            <i class="ph-bold ph-chat-circle-dots"></i>
+            <span>Agent Navigator</span>
+          </button>
+          <button id="tabIntakeBtn" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center space-x-2 transition">
+            <i class="ph-bold ph-identification-card"></i>
+            <span>Intake & Triage Profile</span>
+          </button>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- TAB 1 CONTENT: Tenant Stabilization Brief                    -->
+        <!-- ============================================================= -->
+        <div id="tabContentBrief" class="p-4 md:p-6 space-y-6">
+          
+          <!-- UNRESEARCHED CLEAN EMPTY STATE (Shown until paralegal runs agent) -->
+          <div id="emptyResearchState" class="py-12 px-6 text-center max-w-lg mx-auto space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-600">
+              <i class="ph-bold ph-sparkle text-2xl"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Case Open — Ready for Agent Research</h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                This intake is queued for legal review. Run the agent to search open city records on the 100-block, leave out commercial and closed records, and draft the brief. It takes about a minute.
+              </p>
+            </div>
+            <button id="emptyStateRunBtn" class="inline-flex items-center space-x-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg shadow-xs transition">
+              <i class="ph-bold ph-sparkle"></i>
+              <span>Run Agent & Assemble Brief</span>
+            </button>
+          </div>
+
+          <!-- BRIEF CONTENT CONTAINER (Populated when Agent has run) -->
+          <div id="briefContentContainer" class="hidden space-y-6">
+            
+            <!-- Evidentiary Caveat Banner -->
+            <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 flex items-start space-x-3 text-xs">
+              <i class="ph-bold ph-shield-warning text-amber-700 text-base shrink-0 mt-0.5"></i>
+              <div>
+                <p class="font-bold text-amber-900">Strict Evidentiary Boundary Notice</p>
+                <p id="evidentiaryCaveatText" class="text-amber-800 mt-0.5 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Section 1 & 2: Corroborating Violations & Decoy Audit -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Corroborating Records -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>1. Open Records on the Block</span>
+                  </h4>
+                  <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">For attorney review</span>
+                </div>
+                <div id="corroboratingList" class="space-y-2">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Excluded Records (Decoys) -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span>2. Filtered Decoy Audit (Exclusions)</span>
+                  </h4>
+                  <span class="text-[11px] text-slate-600 font-bold bg-slate-100 px-2 py-0.5 rounded border border-slate-200">Filtered</span>
+                </div>
+                <div id="excludedList" class="space-y-2">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3 & 4: Statutory Defenses & Relief Programs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Statutes & Defenses -->
+              <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">3. Statutory Habitability Defenses</h4>
+                <div id="statutesList" class="space-y-2 text-xs">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Relief Screening -->
+              <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">4. Emergency Rental Relief Screening</h4>
+                <div id="reliefList" class="space-y-2 text-xs">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 5: Neighborhood Context -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">5. Neighborhood Compounding Risk (Census Tract)</h4>
+              <div id="neighborhoodContextView" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Section 7: Draft Legal Memorandum -->
+            <div class="space-y-2 pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">7. Draft Attorney Legal Memorandum</h4>
+                <button id="copyMemoBtn" class="inline-flex items-center space-x-1.5 px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition">
+                  <i class="ph-bold ph-copy"></i>
+                  <span>Copy Memo</span>
+                </button>
+              </div>
+              <pre id="draftMemoContent" class="p-4 bg-slate-900 text-slate-200 font-mono text-[11px] rounded-lg overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-80 select-text"></pre>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- TAB 2 CONTENT: Agent Navigator Chat                           -->
+        <!-- ============================================================= -->
+        <div id="tabContentChat" class="hidden p-4 md:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Agent Navigator</h3>
+              <p class="text-xs text-slate-500">Ask grounded questions regarding municipal code violations, evidentiary boundaries, and relief prerequisites.</p>
+            </div>
+            <span class="text-[10px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 uppercase tracking-wider">Grounded BigQuery AI</span>
+          </div>
+
+          <!-- Quick Suggestion Prompt Chips -->
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="text-slate-400 font-medium py-1">Quick Prompts:</span>
+            <button class="quick-prompt px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium transition">
+              Explain Evidentiary Boundaries
+            </button>
+            <button class="quick-prompt px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium transition">
+              One-Shot Deal Prerequisites
+            </button>
+            <button class="quick-prompt px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium transition">
+              Statutory Habitability Defenses
+            </button>
+            <button class="quick-prompt px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium transition">
+              What can the record not prove?
+            </button>
+          </div>
+
+          <!-- Chat Stream Messages -->
+          <div id="chatMessagesContainer" class="space-y-3 min-h-[280px] max-h-[420px] overflow-y-auto p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <!-- Messages rendered dynamically -->
+          </div>
+
+          <!-- Chat Input Form -->
+          <form id="chatForm" class="flex items-center space-x-2 pt-1">
+            <input 
+              id="chatInput" 
+              type="text" 
+              placeholder="Ask the Navigator Agent about violations, relief guidelines, or statutory citations..." 
+              class="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500"
+            >
+            <button type="submit" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg shadow-xs transition">
+              <i class="ph-bold ph-paper-plane-right"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- TAB 3 CONTENT: Full Intake Narrative & Triage Profile        -->
+        <!-- ============================================================= -->
+        <div id="tabContentIntake" class="hidden p-4 md:p-6 space-y-6 text-xs">
+          <!-- Tenant Narrative -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Tenant Intake Statement (Verbatim)</h4>
+            <div id="intakeNarrativeBox" class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 leading-relaxed font-mono text-[11px]">
+              <!-- Verbatim narrative -->
+            </div>
+          </div>
+
+          <!-- Financial & Poverty Triage -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">HHS Federal Poverty Guideline & Arrears Profile</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <p class="text-slate-400">Monthly Rent</p>
+                <p id="intakeMonthlyRent" class="font-bold text-slate-800 text-sm mt-0.5">$1,950 / mo</p>
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <p class="text-slate-400">Arrears Claimed</p>
+                <p id="intakeArrearsTotal" class="font-bold text-rose-700 text-sm mt-0.5">$3,900</p>
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <p class="text-slate-400">Annual Household Income</p>
+                <p id="intakeIncomeTotal" class="font-bold text-slate-800 text-sm mt-0.5">$38,000 / yr</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Privacy & Vector Key -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">PII Sanitization & 100-Block Resolution</h4>
+            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">Street Address & Unit:</span>
+                <span id="intakeExactAddress" class="font-mono font-semibold text-slate-800">1342 St Nicholas Ave, Apt 3B</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">Coarsened 100-Block Representation:</span>
+                <span id="intakeCoarsenedBlock" class="font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">1300 block St Nicholas Avenue</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed pt-1 border-t border-slate-200">
+                Note: In accordance with Challenge 02 privacy requirements, exact apartment numbers and building numbers are stripped prior to vector embedding lookup against <code>municipal_311_housing_complaints</code> to preserve tenant confidentiality.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- 4. CREATE NEW INTAKE DRAWER / MODAL (Accessible Everywhere)       -->
+  <!-- ================================================================= -->
+  <div id="newIntakeDrawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+    <!-- Backdrop -->
+    <div id="drawerBackdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+    
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i class="ph-bold ph-user-plus text-brand-400 text-base"></i>
+            <h2 class="text-sm font-bold tracking-tight">New Walk-In Tenant Intake</h2>
+          </div>
+          <button id="closeDrawerBtn" class="text-slate-400 hover:text-white p-1 rounded transition">
+            <i class="ph-bold ph-x text-base"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Form Body -->
+        <form id="newIntakeForm" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+          <!-- Multilingual Audio & Phone Intake Feature Panel -->
+          <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-indigo-900 flex items-center space-x-1.5 uppercase tracking-wider">
+                <i class="ph-bold ph-translate text-sm text-indigo-700"></i>
+                <span>🎙️ Multilingual Phone & Audio Intake</span>
+              </span>
+              <span class="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">60%+ Non-English NYC</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              By default, this form accepts <strong>blank walk-in tenants</strong>. Click an audio demo to populate transcribed recordings, or use <strong>Start Over</strong> to reset:
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="loadScenarioEsBtn" class="px-2.5 py-1.5 bg-white hover:bg-indigo-50 border border-indigo-200 rounded-lg text-left text-[11px] font-bold text-indigo-950 shadow-2xs transition">
+                <span class="block">🇪🇸 Maria Santos</span>
+                <span class="text-[10px] font-normal text-slate-500">Spanish • Washington Hts</span>
+              </button>
+              <button type="button" id="loadScenarioEnBtn" class="px-2.5 py-1.5 bg-white hover:bg-indigo-50 border border-indigo-200 rounded-lg text-left text-[11px] font-bold text-indigo-950 shadow-2xs transition">
+                <span class="block">🇺🇸 Jerome Jenkins</span>
+                <span class="text-[10px] font-normal text-slate-500">English • Bed-Stuy</span>
+              </button>
+            </div>
+
+            <!-- Side-by-side transcript comparison (hidden until scenario loaded) -->
+            <div id="scenarioSideBySide" class="hidden pt-2 border-t border-indigo-200/60 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div class="p-2 bg-white rounded-lg border border-slate-200">
+                  <p class="font-bold text-indigo-900 flex items-center justify-between text-[10px] uppercase">
+                    <span>Tenant Audio Transcript</span>
+                    <span id="transcriptLangBadge" class="text-indigo-600 font-mono">Spanish (es)</span>
+                  </p>
+                  <p id="transcriptNativeText" class="text-slate-700 text-[10px] mt-1 italic leading-tight max-h-24 overflow-y-auto"></p>
+                </div>
+                <div class="p-2 bg-emerald-50/70 rounded-lg border border-emerald-200">
+                  <p class="font-bold text-emerald-900 text-[10px] uppercase">Paralegal English Translation</p>
+                  <p id="transcriptEnglishText" class="text-slate-800 text-[10px] mt-1 leading-tight max-h-24 overflow-y-auto"></p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <p class="text-[10px] text-emerald-800 font-semibold flex items-center space-x-1">
+                  <i class="ph-bold ph-check-circle"></i>
+                  <span>Auto-extracted 5 triage parameters.</span>
+                </p>
+                <button type="button" id="clearScenarioBtn" class="inline-flex items-center space-x-1 px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 rounded-md text-[10px] font-bold shadow-2xs transition">
+                  <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                  <span>Clear / Start Over (Blank Walk-In)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Priority Default -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Triage Priority (Defaulted by Urgency)</label>
+            <select id="intakePriority" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold text-slate-800">
+              <option value="CRITICAL" selected>CRITICAL (&le; 7 Days to Eviction Hearing)</option>
+              <option value="HIGH">HIGH (&le; 21 Days to Eviction Hearing)</option>
+              <option value="NORMAL">NORMAL (Clinic Review)</option>
+            </select>
+          </div>
+
+          <!-- Hearing Date Default -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Eviction Court Hearing Date (Defaulted +7 Days)</label>
+            <input id="intakeCourtDate" type="date" value="2026-12-15" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 font-mono">
+            <p class="text-[10px] text-slate-500 mt-0.5">Pre-filled with upcoming clinic calendar threshold.</p>
+          </div>
+
+          <!-- Tenant Name & Phone -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tenant Name *</label>
+              <input id="intakeTenantName" type="text" placeholder="e.g. Carlos Gomez" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Phone</label>
+              <input id="intakePhone" type="text" placeholder="(212) 555-0144" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+            </div>
+          </div>
+
+          <!-- Borough & Address -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-1">
+              <label class="block font-semibold text-slate-700 mb-1">Borough</label>
+              <select id="intakeBorough" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+                <option value="Manhattan" selected>Manhattan</option>
+                <option value="Brooklyn">Brooklyn</option>
+                <option value="Bronx">Bronx</option>
+                <option value="Queens">Queens</option>
+                <option value="Staten Island">Staten Island</option>
+              </select>
+            </div>
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Street Address *</label>
+              <input id="intakeStreet" type="text" placeholder="e.g. 520 W 138th St" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+            </div>
+          </div>
+
+          <!-- Unit Number & Docket -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Unit / Apt</label>
+              <input id="intakeUnit" type="text" placeholder="Apt 4A" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Court Docket / Index #</label>
+              <input id="intakeDocket" type="text" placeholder="LT-302110-26/NY" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 font-mono">
+            </div>
+          </div>
+
+          <!-- Live Coarsening Preview Box -->
+          <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+            <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider flex items-center space-x-1">
+              <i class="ph-bold ph-shield-check"></i>
+              <span>Live Address Coarsening Preview (PII Safe)</span>
+            </p>
+            <p id="coarsenPreview" class="font-mono text-[11px] text-emerald-900 mt-1 font-bold">Type address above to preview 100-block...</p>
+          </div>
+
+          <!-- Financial Profile -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Persons</label>
+              <input id="intakeHouseholdSize" type="number" min="1" placeholder="e.g. 3" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Income ($/yr)</label>
+              <input id="intakeIncome" type="number" min="0" placeholder="e.g. 26400" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Arrears ($)</label>
+              <input id="intakeArrears" type="number" min="0" placeholder="e.g. 2300" class="w-full px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 font-bold text-rose-700">
+            </div>
+          </div>
+
+          <!-- Narrative -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tenant Intake Narrative *</label>
+            <textarea id="intakeNarrative" rows="3" required placeholder="Describe habitability conditions, lack of heat/water, boiler room access, and landlord actions..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-brand-500"></textarea>
+          </div>
+
+          <!-- Submit Buttons -->
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-end space-x-2">
+            <button type="button" id="cancelDrawerBtn" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition">Cancel</button>
+            <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-bold shadow-xs transition">Add to Queue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- 5. JAVASCRIPT: APPLICATION LOGIC, NAVIGATION & API HANDLERS       -->
+  <!-- ================================================================= -->
+  <script>
+    // In-memory cases state
+    let cases = [];
+    let selectedCaseId = null;
+
+    // View Containers
+    const homeDashboardView = document.getElementById("homeDashboardView");
+    const caseDetailView = document.getElementById("caseDetailView");
+
+    // Nav & Action Buttons
+    const navQueueBtn = document.getElementById("navQueueBtn");
+    const backToQueueBtn = document.getElementById("backToQueueBtn");
+    const globalNewIntakeBtn = document.getElementById("globalNewIntakeBtn");
+    const dashboardNewIntakeBtn = document.getElementById("dashboardNewIntakeBtn");
+    const navCaseCountBadge = document.getElementById("navCaseCountBadge");
+
+    // Filter Elements
+    const filterSearchInput = document.getElementById("filterSearchInput");
+    const filterPrioritySelect = document.getElementById("filterPrioritySelect");
+    const filterStatusSelect = document.getElementById("filterStatusSelect");
+    const filterBoroughSelect = document.getElementById("filterBoroughSelect");
+    const sortOrderSelect = document.getElementById("sortOrderSelect");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const filterMatchesCount = document.getElementById("filterMatchesCount");
+    const filterTotalCount = document.getElementById("filterTotalCount");
+
+    // Cases List Container
+    const casesListContainer = document.getElementById("casesListContainer");
+
+    // Stats
+    const statTotalCases = document.getElementById("statTotalCases");
+    const statCriticalCases = document.getElementById("statCriticalCases");
+    const statAwaitingResearch = document.getElementById("statAwaitingResearch");
+    const statInProgress = document.getElementById("statInProgress");
+
+    // Detail Elements
+    const detailCaseNumber = document.getElementById("detailCaseNumber");
+    const detailPriorityBadge = document.getElementById("detailPriorityBadge");
+    const detailStatusBadge = document.getElementById("detailStatusBadge");
+    const detailTenantTitle = document.getElementById("detailTenantTitle");
+    const detailAcceptBtn = document.getElementById("detailAcceptBtn");
+    const detailAcceptText = document.getElementById("detailAcceptText");
+    const detailRunAgentBtn = document.getElementById("detailRunAgentBtn");
+    const detailRunAgentBtnText = document.getElementById("detailRunAgentBtnText");
+    const detailDeleteBtn = document.getElementById("detailDeleteBtn");
+
+    // Ribbon Elements
+    const ribbonCourtDate = document.getElementById("ribbonCourtDate");
+    const ribbonDocket = document.getElementById("ribbonDocket");
+    const ribbonBlockAddress = document.getElementById("ribbonBlockAddress");
+    const ribbonIncome = document.getElementById("ribbonIncome");
+    const ribbonArrears = document.getElementById("ribbonArrears");
+    const ribbonAllegations = document.getElementById("ribbonAllegations");
+
+    // Detail Tabs
+    const tabBriefBtn = document.getElementById("tabBriefBtn");
+    const tabChatBtn = document.getElementById("tabChatBtn");
+    const tabIntakeBtn = document.getElementById("tabIntakeBtn");
+    const tabContentBrief = document.getElementById("tabContentBrief");
+    const tabContentChat = document.getElementById("tabContentChat");
+    const tabContentIntake = document.getElementById("tabContentIntake");
+
+    // Brief & Empty State
+    const emptyResearchState = document.getElementById("emptyResearchState");
+    const emptyStateRunBtn = document.getElementById("emptyStateRunBtn");
+    const briefContentContainer = document.getElementById("briefContentContainer");
+    const copyMemoBtn = document.getElementById("copyMemoBtn");
+
+    // Chat
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessagesContainer = document.getElementById("chatMessagesContainer");
+
+    // Drawer Elements
+    const newIntakeDrawer = document.getElementById("newIntakeDrawer");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const cancelDrawerBtn = document.getElementById("cancelDrawerBtn");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const newIntakeForm = document.getElementById("newIntakeForm");
+    const intakeStreet = document.getElementById("intakeStreet");
+    const coarsenPreview = document.getElementById("coarsenPreview");
+
+    // Multilingual Audio Scenario Elements
+    const loadScenarioEsBtn = document.getElementById("loadScenarioEsBtn");
+    const loadScenarioEnBtn = document.getElementById("loadScenarioEnBtn");
+    const clearScenarioBtn = document.getElementById("clearScenarioBtn");
+    const scenarioSideBySide = document.getElementById("scenarioSideBySide");
+    const transcriptLangBadge = document.getElementById("transcriptLangBadge");
+    const transcriptNativeText = document.getElementById("transcriptNativeText");
+    const transcriptEnglishText = document.getElementById("transcriptEnglishText");
+
+    // =================================================================
+    // NAVIGATION ROUTING (Dashboard vs Case Detail)
+    // =================================================================
+    function showDashboard() {
+      homeDashboardView.classList.remove("hidden");
+      caseDetailView.classList.add("hidden");
+      navQueueBtn.classList.add("bg-slate-100", "text-slate-900");
+      renderQueue();
+    }
+
+    function showCaseDetail(caseId) {
+      selectedCaseId = caseId;
+      const c = cases.find(item => item.case_id === caseId);
+      if (!c) return;
+
+      homeDashboardView.classList.add("hidden");
+      caseDetailView.classList.remove("hidden");
+      navQueueBtn.classList.remove("bg-slate-100", "text-slate-900");
+
+      // Switch to Brief Tab by default
+      switchTab("brief");
+
+      // Populate Detail Header
+      detailCaseNumber.textContent = c.case_number;
+      detailTenantTitle.textContent = `${c.tenant_name} — ${c.street_address}, ${c.unit_number}`;
+      
+      // Status Badge
+      detailStatusBadge.textContent = c.status === "in_progress" ? "In Progress" : "Ready for Triage";
+      detailStatusBadge.className = c.status === "in_progress" 
+        ? "px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200"
+        : "px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200";
+
+      // Priority Badge
+      detailPriorityBadge.textContent = c.priority;
+      detailPriorityBadge.className = c.priority === "CRITICAL"
+        ? "px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200"
+        : "px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200";
+
+      // Assign Button State
+      if (c.assigned_paralegal && c.assigned_paralegal !== "Unassigned") {
+        detailAcceptText.textContent = `Assigned (${c.assigned_paralegal})`;
+        detailAcceptBtn.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-800");
+      } else {
+        detailAcceptText.textContent = "Assign To Me";
+        detailAcceptBtn.classList.remove("bg-emerald-50", "border-emerald-200", "text-emerald-800");
+      }
+
+      // Ribbon Summary
+      ribbonCourtDate.textContent = `${c.court_date} (${getDaysRemainingText(c.court_date)})`;
+      ribbonDocket.textContent = c.court_docket;
+      ribbonBlockAddress.textContent = c.block_address;
+      ribbonIncome.textContent = `$${c.household_income.toLocaleString()} / yr (${c.household_size} pers)`;
+      ribbonArrears.textContent = `$${c.rent_arrears.toLocaleString()} overdue`;
+      
+      ribbonAllegations.innerHTML = (c.allegations || []).map(a => `
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${a.replace(/_/g, " ")}</span>
+      `).join("");
+
+      // Brief State: Empty vs Researched
+      if (c.has_agent_run && c.agent_brief) {
+        emptyResearchState.classList.add("hidden");
+        briefContentContainer.classList.remove("hidden");
+        renderBrief(c.agent_brief);
+        detailRunAgentBtnText.textContent = "Re-Run Agent Research";
+      } else {
+        emptyResearchState.classList.remove("hidden");
+        briefContentContainer.classList.add("hidden");
+        detailRunAgentBtnText.textContent = "Run Agent & Assemble Brief";
+      }
+
+      // Populate Intake Tab
+      document.getElementById("intakeNarrativeBox").textContent = c.intake_narrative || "No additional intake statement provided.";
+      document.getElementById("intakeMonthlyRent").textContent = `$${(c.monthly_rent || 0).toLocaleString()} / mo`;
+      document.getElementById("intakeArrearsTotal").textContent = `$${(c.rent_arrears || 0).toLocaleString()}`;
+      document.getElementById("intakeIncomeTotal").textContent = `$${(c.household_income || 0).toLocaleString()} / yr`;
+      document.getElementById("intakeExactAddress").textContent = `${c.street_address}, ${c.unit_number} (${c.borough})`;
+      document.getElementById("intakeCoarsenedBlock").textContent = c.block_address;
+
+      // Populate Chat Tab
+      renderChat(c.chat_history || []);
+    }
+
+    navQueueBtn.addEventListener("click", showDashboard);
+    backToQueueBtn.addEventListener("click", showDashboard);
+
+    // =================================================================
+    // TAB SWITCHER LOGIC
+    // =================================================================
+    function switchTab(tab) {
+      // Reset tab button styles
+      [tabBriefBtn, tabChatBtn, tabIntakeBtn].forEach(b => {
+        b.className = "px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center space-x-2 transition";
+      });
+      // Hide all contents
+      tabContentBrief.classList.add("hidden");
+      tabContentChat.classList.add("hidden");
+      tabContentIntake.classList.add("hidden");
+
+      if (tab === "brief") {
+        tabBriefBtn.className = "px-4 py-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-700 flex items-center space-x-2 transition";
+        tabContentBrief.classList.remove("hidden");
+      } else if (tab === "chat") {
+        tabChatBtn.className = "px-4 py-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-700 flex items-center space-x-2 transition";
+        tabContentChat.classList.remove("hidden");
+      } else if (tab === "intake") {
+        tabIntakeBtn.className = "px-4 py-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-700 flex items-center space-x-2 transition";
+        tabContentIntake.classList.remove("hidden");
+      }
+    }
+
+    tabBriefBtn.addEventListener("click", () => switchTab("brief"));
+    tabChatBtn.addEventListener("click", () => switchTab("chat"));
+    tabIntakeBtn.addEventListener("click", () => switchTab("intake"));
+
+    // =================================================================
+    // DATA FETCHING & QUEUE RENDERING
+    // =================================================================
+    async function loadCases() {
+      try {
+        const res = await fetch("/api/cases");
+        const data = await res.json();
+        cases = data.cases || [];
+        updateStats();
+        renderQueue();
+      } catch (err) {
+        console.error("Failed to load cases:", err);
+      }
+    }
+
+    function getDaysRemainingText(courtDateStr) {
+      if (!courtDateStr) return "Pending Notice";
+      try {
+        const cDate = new Date(courtDateStr);
+        const today = new Date("2026-12-08"); // Current environment date
+        const diffDays = Math.ceil((cDate - today) / (1000 * 60 * 60 * 24));
+        if (diffDays <= 0) return "Hearing Today / Immediate";
+        if (diffDays === 1) return "Hearing Tomorrow";
+        return `in ${diffDays} days`;
+      } catch (e) {
+        return courtDateStr;
+      }
+    }
+
+    function updateStats() {
+      const total = cases.length;
+      const critical = cases.filter(c => c.priority === "CRITICAL").length;
+      const awaiting = cases.filter(c => !c.has_agent_run).length;
+      const inProg = cases.filter(c => c.status === "in_progress").length;
+
+      statTotalCases.textContent = total;
+      statCriticalCases.textContent = critical;
+      statAwaitingResearch.textContent = awaiting;
+      statInProgress.textContent = inProg;
+      navCaseCountBadge.textContent = total;
+      filterTotalCount.textContent = total;
+    }
+
+    function renderQueue() {
+      const query = (filterSearchInput.value || "").toLowerCase().trim();
+      const priorityFilter = filterPrioritySelect.value;
+      const statusFilter = filterStatusSelect.value;
+      const boroughFilter = filterBoroughSelect.value;
+      const sortOrder = sortOrderSelect.value;
+
+      let filtered = cases.filter(c => {
+        // Query search
+        if (query) {
+          const match = c.tenant_name.toLowerCase().includes(query) ||
+                        c.street_address.toLowerCase().includes(query) ||
+                        c.case_number.toLowerCase().includes(query) ||
+                        (c.court_docket || "").toLowerCase().includes(query) ||
+                        (c.allegations || []).some(a => a.toLowerCase().includes(query));
+          if (!match) return false;
+        }
+
+        // Priority filter
+        if (priorityFilter !== "ALL" && c.priority !== priorityFilter) return false;
+
+        // Status filter
+        if (statusFilter !== "ALL" && c.status !== statusFilter) return false;
+
+        // Borough filter
+        if (boroughFilter !== "ALL" && c.borough !== boroughFilter) return false;
+
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (sortOrder === "HEARING_SOONEST") {
+          return new Date(a.court_date || "2099-01-01") - new Date(b.court_date || "2099-01-01");
+        } else if (sortOrder === "PRIORITY_HIGHEST") {
+          const rank = { "CRITICAL": 3, "HIGH": 2, "NORMAL": 1 };
+          return (rank[b.priority] || 0) - (rank[a.priority] || 0);
+        } else if (sortOrder === "ARREARS_HIGHEST") {
+          return (b.rent_arrears || 0) - (a.rent_arrears || 0);
+        } else if (sortOrder === "NEWEST_INTAKE") {
+          return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+        }
+        return 0;
+      });
+
+      filterMatchesCount.textContent = filtered.length;
+      casesListContainer.innerHTML = "";
+
+      if (filtered.length === 0) {
+        casesListContainer.innerHTML = `
+          <div class="p-8 text-center bg-white rounded-xl border border-slate-200 text-xs text-slate-400">
+            No cases match the active filter criteria. Click "Reset" or adjust filters.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(c => {
+        const isCritical = c.priority === "CRITICAL";
+        const isResearched = c.has_agent_run && c.agent_brief;
+        const daysText = getDaysRemainingText(c.court_date);
+
+        const card = document.createElement("div");
+        card.className = "bg-white p-4 rounded-xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-sm transition flex flex-col md:flex-row md:items-center justify-between gap-4";
+
+        card.innerHTML = `
+          <!-- Left: Case Identification & Location -->
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center space-x-2">
+              <span class="font-mono font-bold text-xs text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">${c.case_number}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                isCritical ? "bg-rose-100 text-rose-800 border border-rose-200" : "bg-amber-100 text-amber-800 border border-amber-200"
+              }">${c.priority}</span>
+              <span class="text-xs text-slate-400 font-medium">• ${c.borough}</span>
+              <span class="text-[11px] font-medium text-slate-500">${c.assigned_paralegal !== "Unassigned" ? `• Assigned: ${c.assigned_paralegal}` : "• Unassigned"}</span>
+            </div>
+
+            <div class="flex flex-wrap items-baseline gap-2">
+              <h3 class="text-sm font-bold text-slate-900">${c.tenant_name}</h3>
+              <span class="text-xs text-slate-500">${c.tenant_phone || "No phone"}</span>
+            </div>
+
+            <p class="text-xs text-slate-700">
+              <strong class="font-semibold">${c.street_address}, ${c.unit_number}</strong>
+              <span class="text-slate-400 ml-1">(${c.block_address})</span>
+            </p>
+
+            <!-- Allegation Pills -->
+            <div class="flex flex-wrap gap-1 pt-0.5">
+              ${(c.allegations || []).map(a => `
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">${a.replace(/_/g, " ")}</span>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Middle: Hearing Date, Arrears & Status -->
+          <div class="flex items-center space-x-6 text-xs shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium">Court Hearing</p>
+              <p class="font-bold ${isCritical ? "text-rose-700" : "text-slate-800"} flex items-center space-x-1 mt-0.5">
+                ${isCritical ? '<i class="ph-bold ph-warning-circle text-rose-600"></i>' : ""}
+                <span>${c.court_date}</span>
+              </p>
+              <p class="text-[10px] text-slate-500">${daysText}</p>
+            </div>
+
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium">Rent Arrears</p>
+              <p class="font-bold text-slate-900 mt-0.5">$${(c.rent_arrears || 0).toLocaleString()}</p>
+              <p class="text-[10px] text-slate-500">$${(c.household_income || 0).toLocaleString()}/yr</p>
+            </div>
+
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium">Agent Research</p>
+              <div class="mt-0.5">
+                ${isResearched 
+                  ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-200">Brief Assembled</span>'
+                  : '<span class="px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 bg-slate-100 border border-slate-200">Ready to Run</span>'
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Open Case Button -->
+          <div class="flex items-center justify-end shrink-0 pt-2 md:pt-0">
+            <button class="open-case-btn inline-flex items-center space-x-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-xs transition" data-id="${c.case_id}">
+              <span>Open Case</span>
+              <i class="ph-bold ph-arrow-right text-xs"></i>
+            </button>
+          </div>
+        `;
+
+        card.querySelector(".open-case-btn").onclick = () => showCaseDetail(c.case_id);
+        casesListContainer.appendChild(card);
+      });
+    }
+
+    // Filter Listeners
+    filterSearchInput.addEventListener("input", renderQueue);
+    filterPrioritySelect.addEventListener("change", renderQueue);
+    filterStatusSelect.addEventListener("change", renderQueue);
+    filterBoroughSelect.addEventListener("change", renderQueue);
+    sortOrderSelect.addEventListener("change", renderQueue);
+
+    resetFiltersBtn.addEventListener("click", () => {
+      filterSearchInput.value = "";
+      filterPrioritySelect.value = "ALL";
+      filterStatusSelect.value = "ALL";
+      filterBoroughSelect.value = "ALL";
+      sortOrderSelect.value = "HEARING_SOONEST";
+      renderQueue();
+    });
+
+    // =================================================================
+    // CASE ACTIONS (Run Agent, Accept, Delete, Copy Memo)
+    // =================================================================
+    async function triggerAgentResearch() {
+      if (!selectedCaseId) return;
+      
+      detailRunAgentBtn.disabled = true;
+      emptyStateRunBtn.disabled = true;
+
+      const runIcon = detailRunAgentBtn.querySelector("i");
+      if (runIcon) runIcon.className = "ph-bold ph-spinner animate-spin";
+      detailRunAgentBtnText.textContent = "Agent working (about 1 min)...";
+
+      const emptyIcon = emptyStateRunBtn.querySelector("i");
+      if (emptyIcon) emptyIcon.className = "ph-bold ph-spinner animate-spin";
+      const emptyText = emptyStateRunBtn.querySelector("span");
+      if (emptyText) emptyText.textContent = "Querying BigQuery...";
+
+      try {
+        const res = await fetch(`/api/cases/${selectedCaseId}/research`, { method: "POST" });
+        const updated = await res.json();
+        const updatedCase = updated.case_id ? updated : (updated.case || null);
+        if (updatedCase) {
+          const idx = cases.findIndex(c => c.case_id === selectedCaseId);
+          if (idx !== -1) cases[idx] = updatedCase;
+        }
+        showCaseDetail(selectedCaseId);
+        updateStats();
+      } catch (err) {
+        alert("Agent research error: " + err);
+      } finally {
+        detailRunAgentBtn.disabled = false;
+        emptyStateRunBtn.disabled = false;
+        if (runIcon) runIcon.className = "ph-bold ph-sparkle";
+        detailRunAgentBtnText.textContent = "Re-Run Agent Research";
+        if (emptyIcon) emptyIcon.className = "ph-bold ph-sparkle";
+        if (emptyText) emptyText.textContent = "Run Agent & Assemble Brief";
+      }
+    }
+
+    detailRunAgentBtn.addEventListener("click", triggerAgentResearch);
+    emptyStateRunBtn.addEventListener("click", triggerAgentResearch);
+
+    // Accept Case Action
+    detailAcceptBtn.addEventListener("click", async () => {
+      if (!selectedCaseId) return;
+      try {
+        const res = await fetch(`/api/cases/${selectedCaseId}/accept`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paralegal_name: "Elena Rostova" })
+        });
+        const updated = await res.json();
+        const idx = cases.findIndex(c => c.case_id === selectedCaseId);
+        if (idx !== -1) cases[idx] = updated;
+        showCaseDetail(selectedCaseId);
+        updateStats();
+        alert("Case successfully assigned to Elena Rostova (In Progress).");
+      } catch (err) {
+        alert("Accept error: " + err);
+      }
+    });
+
+    // Delete Case Action
+    detailDeleteBtn.addEventListener("click", async () => {
+      if (!selectedCaseId) return;
+      if (!confirm("Are you sure you want to withdraw/delete this intake case?")) return;
+      try {
+        await fetch(`/api/cases/${selectedCaseId}`, { method: "DELETE" });
+        cases = cases.filter(c => c.case_id !== selectedCaseId);
+        selectedCaseId = null;
+        updateStats();
+        showDashboard();
+      } catch (err) {
+        alert("Delete error: " + err);
+      }
+    });
+
+    // Copy Memo Action
+    copyMemoBtn.addEventListener("click", () => {
+      const text = document.getElementById("draftMemoContent").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        copyMemoBtn.innerHTML = `<i class="ph-bold ph-check text-emerald-600"></i><span>Copied!</span>`;
+        setTimeout(() => {
+          copyMemoBtn.innerHTML = `<i class="ph-bold ph-copy"></i><span>Copy Memo</span>`;
+        }, 2000);
+      });
+    });
+
+    // =================================================================
+    // BRIEF RENDERING LOGIC
+    // =================================================================
+    function renderBrief(brief) {
+      document.getElementById("evidentiaryCaveatText").textContent = brief.evidentiary_caveat;
+
+      // 1. Corroborating Records
+      const corrContainer = document.getElementById("corroboratingList");
+      corrContainer.innerHTML = brief.corroborating_records.map(r => `
+        <div class="p-2.5 rounded-lg bg-emerald-50/50 border border-emerald-200 flex items-start justify-between">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-mono font-bold text-xs text-emerald-900">${r.request_id}</span>
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-rose-100 text-rose-800">${r.class || r.violation_class}</span>
+              <span class="text-[11px] text-slate-500 font-mono">${r.block || r.block_address}</span>
+            </div>
+            <p class="text-xs text-slate-800 mt-1">${r.description || r.complaint_narrative}</p>
+          </div>
+          <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ml-2">Open record</span>
+        </div>
+      `).join("") || '<p class="text-xs text-slate-500">No open city record on this block.</p>';
+
+      // 2. Excluded Records
+      const exclContainer = document.getElementById("excludedList");
+      exclContainer.innerHTML = brief.excluded_records.map(r => `
+        <div class="p-2 rounded bg-slate-50 border border-slate-200 flex items-start justify-between text-xs">
+          <div>
+            <span class="font-mono font-bold text-slate-700">${r.request_id}</span>
+            <p class="text-slate-600 mt-0.5">${r.reason}</p>
+          </div>
+          <span class="text-[10px] text-slate-500 bg-slate-200 px-1.5 py-0.5 rounded shrink-0 ml-2">Excluded</span>
+        </div>
+      `).join("");
+
+      // 3. Statutes
+      const statContainer = document.getElementById("statutesList");
+      statContainer.innerHTML = brief.statutes.map(s => `
+        <div class="p-2 rounded bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">${s.citation}</p>
+          <p class="text-slate-600 mt-0.5 leading-relaxed">${s.summary}</p>
+        </div>
+      `).join("");
+
+      // 4. Relief Programs
+      const reliefContainer = document.getElementById("reliefList");
+      reliefContainer.innerHTML = brief.relief_programs.map(p => `
+        <div class="p-2 rounded bg-emerald-50/40 border border-emerald-200">
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-slate-900">${p.name}</p>
+            <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">${p.status}</span>
+          </div>
+          <p class="text-slate-600 mt-1 text-[11px] leading-relaxed">${p.requirements}</p>
+        </div>
+      `).join("");
+
+      // 5. Neighborhood Context
+      const nView = document.getElementById("neighborhoodContextView");
+      nView.innerHTML = `
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
+          <p class="text-[11px] text-slate-500">Census Tract</p>
+          <p class="font-bold text-xs text-slate-800 font-mono mt-0.5">${brief.neighborhood_context.tract}</p>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
+          <p class="text-[11px] text-slate-500">Severe Rent Burden</p>
+          <p class="font-bold text-base text-rose-600 mt-0.5">${brief.neighborhood_context.severe_rent_burden_pct}</p>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
+          <p class="text-[11px] text-slate-500">Annual Filings</p>
+          <p class="font-bold text-base text-slate-800 mt-0.5">${brief.neighborhood_context.modeled_annual_eviction_filings}</p>
+        </div>
+      `;
+
+      // 7. Draft Memo
+      document.getElementById("draftMemoContent").textContent = brief.draft_memo;
+    }
+
+    // =================================================================
+    // AGENT NAVIGATOR CHAT LOGIC
+    // =================================================================
+    function renderChat(messages) {
+      chatMessagesContainer.innerHTML = "";
+      if (messages.length === 0) {
+        chatMessagesContainer.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400">
+            Open a case and run agent research to activate Agent Navigator assistance for legal defenses and relief.
+          </div>
+        `;
+        return;
+      }
+      messages.forEach(m => {
+        const isUser = m.role === "user";
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `flex ${isUser ? "justify-end" : "justify-start"}`;
+        msgDiv.innerHTML = `
+          <div class="max-w-[85%] rounded-lg p-2.5 text-xs leading-relaxed ${
+            isUser 
+              ? "bg-slate-900 text-white rounded-br-none shadow-xs" 
+              : "bg-white text-slate-800 border border-slate-200 rounded-bl-none shadow-xs"
+          }">
+          </div>
+        `;
+        // Plain text only: messages come from the user and the model.
+        msgDiv.firstElementChild.textContent = m.text;
+        msgDiv.firstElementChild.classList.add("whitespace-pre-wrap");
+        chatMessagesContainer.appendChild(msgDiv);
+      });
+      chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }
+
+    async function sendChat(msg) {
+      if (!msg || !selectedCaseId) return;
+      const c = cases.find(item => item.case_id === selectedCaseId);
+      if (c) {
+        c.chat_history = c.chat_history || [];
+        c.chat_history.push({ role: "user", text: msg });
+        renderChat(c.chat_history);
+      }
+
+      try {
+        const res = await fetch(`/api/cases/${selectedCaseId}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        if (c && data.chat_history) {
+          c.chat_history = data.chat_history;
+          renderChat(c.chat_history);
+        }
+      } catch (err) {
+        console.error("Chat error:", err);
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = chatInput.value.trim();
+      chatInput.value = "";
+      sendChat(msg);
+    });
+
+    document.querySelectorAll(".quick-prompt").forEach(btn => {
+      btn.addEventListener("click", () => sendChat(btn.textContent.trim()));
+    });
+
+    // =================================================================
+    // NEW INTAKE DRAWER & ADDRESS COARSENING PREVIEW
+    // =================================================================
+    function resetIntakeFormToBlank() {
+      newIntakeForm.reset();
+      document.getElementById("intakeTenantName").value = "";
+      document.getElementById("intakePhone").value = "";
+      document.getElementById("intakeBorough").value = "Manhattan";
+      document.getElementById("intakeStreet").value = "";
+      document.getElementById("intakeUnit").value = "";
+      document.getElementById("intakeDocket").value = "";
+      document.getElementById("intakeHouseholdSize").value = "";
+      document.getElementById("intakeIncome").value = "";
+      document.getElementById("intakeArrears").value = "";
+      document.getElementById("intakeNarrative").value = "";
+
+      // Default Priority & Court Date
+      document.getElementById("intakePriority").value = "CRITICAL";
+      document.getElementById("intakeCourtDate").value = "2026-12-15";
+
+      // Hide audio side-by-side
+      scenarioSideBySide.classList.add("hidden");
+      transcriptNativeText.textContent = "";
+      transcriptEnglishText.textContent = "";
+
+      // Reset preview
+      coarsenPreview.textContent = "Type address above to preview 100-block...";
+
+      // Reset scenario button active highlight
+      loadScenarioEsBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+      loadScenarioEnBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+    }
+
+    function openDrawer() {
+      resetIntakeFormToBlank();
+      newIntakeDrawer.classList.remove("hidden");
+    }
+
+    function closeDrawer() {
+      newIntakeDrawer.classList.add("hidden");
+      resetIntakeFormToBlank();
+    }
+
+    globalNewIntakeBtn.addEventListener("click", openDrawer);
+    dashboardNewIntakeBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    cancelDrawerBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    // Live Coarsener preview in Drawer
+    intakeStreet.addEventListener("input", () => {
+      const street = intakeStreet.value.trim();
+      if (!street) {
+        coarsenPreview.textContent = "Type address above to preview 100-block...";
+        return;
+      }
+      const match = street.match(/^(\d+)\s+(.+)$/);
+      if (match) {
+        const num = parseInt(match[1], 10);
+        const name = match[2];
+        const block = num < 100 ? `0-${num}` : Math.floor(num / 100) * 100;
+        coarsenPreview.textContent = `${block} block ${name}`;
+      } else {
+        coarsenPreview.textContent = street;
+      }
+    });
+
+    // Submit New Intake
+    newIntakeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        priority: document.getElementById("intakePriority").value,
+        court_date: document.getElementById("intakeCourtDate").value,
+        tenant_name: document.getElementById("intakeTenantName").value.trim(),
+        tenant_phone: document.getElementById("intakePhone").value.trim(),
+        borough: document.getElementById("intakeBorough").value,
+        street_address: document.getElementById("intakeStreet").value.trim(),
+        unit_number: document.getElementById("intakeUnit").value.trim(),
+        court_docket: document.getElementById("intakeDocket").value.trim() || "Pending Index",
+        household_size: parseInt(document.getElementById("intakeHouseholdSize").value || "1", 10),
+        household_income: parseFloat(document.getElementById("intakeIncome").value || "0"),
+        rent_arrears: parseFloat(document.getElementById("intakeArrears").value || "0"),
+        intake_narrative: document.getElementById("intakeNarrative").value.trim()
+      };
+
+      try {
+        const res = await fetch("/api/cases", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const created = await res.json();
+        closeDrawer();
+        await loadCases();
+        showCaseDetail(created.case_id);
+      } catch (err) {
+        alert("Failed to queue intake: " + err);
+      }
+    });
+
+    // =================================================================
+    // MULTILINGUAL SCENARIO QUICK-LOADERS
+    // =================================================================
+    const DEMO_SCENARIOS = {
+      es: {
+        tenant_name: "Maria Santos",
+        tenant_phone: "(212) 555-0891",
+        borough: "Manhattan",
+        street_address: "1340 St Nicholas Ave",
+        unit_number: "Apt 4C",
+        court_date: "2026-12-14",
+        court_docket: "LT-304812-26/NY",
+        household_size: 3,
+        household_income: 26400,
+        rent_arrears: 2300,
+        lang: "Spanish (es)",
+        native_text: "Hola buenas tardes, llamo porque tengo una audiencia de desalojo este lunes por falta de pago y no sé qué hacer. El problema es que en el edificio no tenemos agua caliente desde hace casi tres semanas y los radiadores están completamente fríos. Hablé varias veces con el dueño pero no repara nada y la puerta de la caldera en el sótano siempre está con llave. Vivimos mi esposo, mi hija y yo, y entre los dos ganamos como dos mil doscientos dólares al mes limpiando oficinas.",
+        english_text: "Hello good afternoon, I'm calling because I have an eviction hearing this Monday for nonpayment and I don't know what to do. The problem is that in the building we haven't had hot water for almost three weeks and the radiators are completely cold. I spoke several times with the landlord but he won't fix anything and the boiler room door in the cellar is always locked. My husband, my daughter, and I live here, and between the two of us we make about $2,200 a month ($26,400/yr) cleaning offices."
+      },
+      en: {
+        tenant_name: "Jerome Jenkins",
+        tenant_phone: "(718) 555-0144",
+        borough: "Brooklyn",
+        street_address: "348 Gates Ave",
+        unit_number: "Apt 2F",
+        court_date: "2026-12-15",
+        court_docket: "LT-301140-26/KN",
+        household_size: 1,
+        household_income: 22000,
+        rent_arrears: 4000,
+        lang: "English (en)",
+        native_text: "Good morning. I received an eviction petition for next Tuesday claiming four thousand dollars in back rent. But since October, severe black mold and a ceiling leak in the bathroom have collapsed the drywall. The inspector came and issued violations, but the super never showed up. I live alone on disability, making about twenty-two thousand a year.",
+        english_text: "Good morning. I received an eviction petition for next Tuesday claiming four thousand dollars in back rent. But since October, severe black mold and a ceiling leak in the bathroom have collapsed the drywall. The inspector came and issued violations, but the super never showed up. I live alone on disability, making about twenty-two thousand a year."
+      }
+    };
+
+    function loadScenario(key) {
+      const data = DEMO_SCENARIOS[key];
+      if (!data) return;
+
+      document.getElementById("intakeTenantName").value = data.tenant_name;
+      document.getElementById("intakePhone").value = data.tenant_phone;
+      document.getElementById("intakeBorough").value = data.borough;
+      document.getElementById("intakeStreet").value = data.street_address;
+      document.getElementById("intakeUnit").value = data.unit_number;
+      document.getElementById("intakeCourtDate").value = data.court_date;
+      document.getElementById("intakeDocket").value = data.court_docket;
+      document.getElementById("intakeHouseholdSize").value = data.household_size;
+      document.getElementById("intakeIncome").value = data.household_income;
+      document.getElementById("intakeArrears").value = data.rent_arrears;
+
+      // Update Narrative with side-by-side note
+      document.getElementById("intakeNarrative").value = `TENANT TRANSCRIPT (${data.lang}): "${data.native_text}"\n\nTRANSLATED INTAKE (English): "${data.english_text}"`;
+
+      // Update live preview
+      coarsenPreview.textContent = key === "es" ? "1300 block St Nicholas Avenue" : "300 block Gates Avenue";
+
+      // Show side-by-side panel
+      scenarioSideBySide.classList.remove("hidden");
+      transcriptLangBadge.textContent = data.lang;
+      transcriptNativeText.textContent = `"${data.native_text}"`;
+      transcriptEnglishText.textContent = `"${data.english_text}"`;
+
+      // Highlight active scenario button
+      if (key === "es") {
+        loadScenarioEsBtn.classList.add("ring-2", "ring-indigo-600", "bg-indigo-50");
+        loadScenarioEnBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+      } else {
+        loadScenarioEnBtn.classList.add("ring-2", "ring-indigo-600", "bg-indigo-50");
+        loadScenarioEsBtn.classList.remove("ring-2", "ring-indigo-600", "bg-indigo-50");
+      }
+    }
+
+    loadScenarioEsBtn.addEventListener("click", () => loadScenario("es"));
+    loadScenarioEnBtn.addEventListener("click", () => loadScenario("en"));
+    if (clearScenarioBtn) {
+      clearScenarioBtn.addEventListener("click", resetIntakeFormToBlank);
+    }
+
+    // Initial Load
+    loadCases();
+  </script>
+</body>
+</html>

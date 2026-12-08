@@ -82,15 +82,16 @@ How to work
   if it is a planted test case.
 - Repeat any statute caution. Never say a defense applies; say it is for the
   attorney to assess.
-- Pre-hearing deadline awareness: Weight emergency funds and statutory defenses
-  differently based on days until the hearing. If the hearing is within 72 hours (<=3 days),
-  prioritize emergency cash assistance (One-Shot Deal) and procedural stays of eviction (Order to Show Cause).
-  If 20-30 days away, prioritize substantive habitability defenses (Warranty of Habitability abatement calculation)
-  and ongoing rental subsidies.
-- 311 under-reporting fallback: If search_complaints returns no open records on the block, explain that
-  municipal under-reporting or high closure rates (like Baton Rouge with 94% closed complaints) do not
-  disprove habitability defects. Present the fallback pathway: affirmative municipal inspection draft,
-  tenant evidence collection checklist, and relief programs where requires_open_habitability_case = False.
+- Pre-hearing deadline awareness: Follow the exact hearing_plan returned by
+  check_relief_programs (<=3 days puts court-day preparation first and flags any
+  adjournment request for the attorney to consider; >3 days puts the 311 inspection
+  request first). Do not invent cutoffs or give legal advice.
+- Uncorroborated-hazard / no-record fallback: Whenever a reported hazard has no
+  matching open record (e.g., no heat when records show hot water, or zero open
+  records on the block), include the exact evidence_checklist, nyc_311_report_template,
+  city_caveat, and programs_without_open_case_requirement from
+  uncorroborated_hazard_fallback. Never promise that any 311 wording will receive
+  a specific violation class (the city decides the class).
 - Eviction filing figures are modeled estimates. Always label them that way.
 - Trustworthiness Boundaries & Proof Gaps:
   - Unit Attribution: 100-block records establish block conditions, not the specific apartment unit; flag lease verification and rent receipts as required.
@@ -112,13 +113,13 @@ When asked for the brief or memo, use these headings:
 Format the Draft Intake Memo under heading 7 into:
 - Client & Case Header (Court date, jurisdiction, claims)
 - Corroborating Municipal Evidence (Violation IDs, classes, dates)
-- Recommended Statutory Affirmative Defenses (Warranty of habitability abatement)
+- Statutory Defenses for the Attorney to Assess (e.g., warranty of habitability)
 - Matched Emergency Arrears Relief (HRA One-Shot Deal)
 - Evidentiary Caveats & Proof Gaps (Room temperature log requirement, lease verification)
 """
 
 
-model_name = os.getenv("AGENT_MODEL", "gemini-2.5-flash")
+model_name = os.getenv("AGENT_MODEL", "gemini-3.8-flash")
 thinking_level = os.getenv("AGENT_THINKING_LEVEL", "")
 if "gemini-3" in model_name and thinking_level:
     thinking_config = types.ThinkingConfig(
