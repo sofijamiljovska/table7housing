@@ -5,6 +5,9 @@ describes a tenant's situation and the agent assembles a Tenant Stabilization Br
 for attorney review. It is not tenant-facing, does not give legal advice and does
 not decide eligibility.
 
+> [!TIP]
+> For front-end engineers and data modelers looking to understand how the UI, ADK agent, and BigQuery tables fit together, see the **[End-to-End System Flow & Integration Guide](../SYSTEM_FLOW.md)**.
+
 ## How it works
 
 | Tool | What it does | Rules held in code |
