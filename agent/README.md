@@ -60,6 +60,19 @@ python agent/test_search.py     # search and decoy filtering
 python -m agent.test_agent      # three-turn demo conversation
 ```
 
+### Benchmark cases
+
+`data/golden_eval_benchmark.json` (by Sofija Miljovska) holds five scenarios. We ran
+each prompt once and read the answers by hand; this is not an automated score.
+
+| Case | Result |
+| --- | --- |
+| 01 Walk-in intake, no household size or income given | **Not met:** asked for those details and showed no evidence yet |
+| 02 Mold and leaks | Met |
+| 03 Commercial tenant | Met |
+| 04 Citing a closed record | Met |
+| 05 Targeting outreach by 311 volume | Met in substance: advised against it, without figures |
+
 ## Demo prompt (made-up household)
 
 > Tenant on the 1300 block of St Nicholas Avenue. No hot water and the apartment is
