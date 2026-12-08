@@ -23,7 +23,7 @@ Tenant Intake ──► [Our Case Store] ──(sanitized payload)──► [Ext
 | Layer | Owner | Responsibilities | Data / Privacy Rule |
 |---|---|---|---|
 | **Paralegal Case Store (this schema)** | **Our team** | Intake capture, case lifecycle, paralegal assignments, unit-level PII (`case_occupants`, `building_owners`, exact `unit_number`, `street_address`), async agent run tracking, guidance storage, priority management, and paralegal action items. | Unit-level PII stays strictly inside our operational store. Only sanitized, block-level payloads are dispatched to the external AI agent. |
-| **External AI Agent + BigQuery** | **External team** | Receives sanitized intake payload, researches BigQuery (`a4i_housing`) and other big-data sources, determines recommended priority, and returns structured guidance, corroborating findings, legal references, relief options, and suggested tasks. | Treated as an asynchronous external service via a versioned JSON contract (`agent_research_runs` / `agent_guidance_reports`). Our relational schema has zero hard dependencies on BigQuery internal table/column schemas. |
+| **External AI Agent + BigQuery** | **External team** | Receives sanitized intake payload, resolves building/property attributes (`buildings`, tract/parcel context) from BigQuery (`a4i_housing`) and other big-data sources, determines recommended priority, and returns structured guidance, corroborating findings, legal references, relief options, and suggested tasks. | Treated as an asynchronous external service via a versioned JSON contract (`agent_research_runs` / `agent_guidance_reports`). Building entities live in BigQuery; our relational schema has zero hard dependencies on BigQuery internal table/column schemas. |
 
 ---
 
@@ -38,8 +38,7 @@ erDiagram
     PARALEGALS ||--o{ AGENT_GUIDANCE_REPORTS : "reviewed_by"
     PARALEGALS ||--o{ CASE_ACTION_ITEMS : "assigned_to"
 
-    BUILDING_OWNERS ||--o{ BUILDINGS : "owns"
-    BUILDINGS ||--o{ CASES : "located_at"
+    BUILDING_OWNERS ||--o{ CASES : "owns_property_for"
 
     CASES ||--o{ CASE_ASSIGNMENTS : "tracks_handoffs"
     CASES ||--o{ CASE_OCCUPANTS : "has_occupants"
@@ -76,29 +75,19 @@ erDiagram
         timestamp updated_at
     }
 
-    BUILDINGS {
-        uuid building_id PK
+    CASES {
+        uuid case_id PK
+        string case_number UK
         uuid owner_id FK
+        uuid assigned_paralegal_id FK
+        uuid latest_research_run_id FK
+        string bq_building_id
         string street_address
         string block_address
         string city
         string state_code
         string postal_code
         string metro_area
-        string census_tract_geoid
-        string property_type
-        int total_units
-        float latitude
-        float longitude
-        timestamp created_at
-    }
-
-    CASES {
-        uuid case_id PK
-        string case_number UK
-        uuid building_id FK
-        uuid assigned_paralegal_id FK
-        uuid latest_research_run_id FK
         string unit_number
         string case_status
         string research_status
@@ -247,7 +236,7 @@ Legal-aid staff users who own, triage, and respond to intake cases.
 ---
 
 ### 3.2 `building_owners`
-Normalized landlord, LLC, or property management entity owning one or more buildings. Normalizing owners allows paralegals to spot repeat-offender landlords across multiple cases.
+Normalized landlord, LLC, or property management entity associated with one or more cases. Normalizing owners allows paralegals to spot repeat-offender landlords across multiple cases.
 
 | Column | Type | Null | Constraints / Notes |
 |---|---|---|---|
@@ -265,40 +254,23 @@ Normalized landlord, LLC, or property management entity owning one or more build
 
 ---
 
-### 3.3 `buildings`
-Physical property record capturing both the internal street address and a 100-block coarsened address suitable for dispatching to the external AI agent.
+### 3.3 `cases`
+Core unit-level legal-aid intake record tracked by a primary paralegal and enriched by the external AI agent. Building/property reference data comes from BigQuery (`a4i_housing`), while unit-level and exact street address PII remain internal to this table.
 
 | Column | Type | Null | Constraints / Notes |
 |---|---|---|---|
-| `building_id` | `UUID` | No | **PK** |
+| `case_id` | `UUID` | No | **PK** |
+| `case_number` | `VARCHAR(32)` | No | **UNIQUE** human-readable ID (e.g., `SF-2026-00412`) |
 | `owner_id` | `UUID` | Yes | **FK** → `building_owners.owner_id` (nullable if owner is unknown at walk-in intake) |
+| `assigned_paralegal_id` | `UUID` | Yes | **FK** → `paralegals.paralegal_id` (single primary assignee; nullable during initial intake) |
+| `latest_research_run_id` | `UUID` | Yes | **FK** → `agent_research_runs.run_id` (quick pointer to most recent AI research run) |
+| `bq_building_id` | `VARCHAR(128)` | Yes | External building/property identifier from BigQuery `a4i_housing` (no local FK) |
 | `street_address` | `VARCHAR(255)` | No | Exact building street address (kept internal; not dispatched to external research agent) |
 | `block_address` | `VARCHAR(255)` | No | 100-block coarsened address (e.g., `400 Block Market St`) safe to send to external AI agent |
 | `city` | `VARCHAR(100)` | No | Municipality name |
 | `state_code` | `CHAR(2)` | No | Two-letter USPS state code |
 | `postal_code` | `VARCHAR(10)` | Yes | 5-digit or ZIP+4 |
 | `metro_area` | `VARCHAR(64)` | No | Target metropolitan area |
-| `census_tract_geoid` | `CHAR(11)` | Yes | Optional 11-character string (if geocoded or enriched back from agent; always preserved as string to protect leading `'06...'` FIPS) |
-| `property_type` | `VARCHAR(32)` | No | Enum: `Residential`, `Mixed-Use`, `Commercial` |
-| `total_units` | `INTEGER` | Yes | Approximate unit count |
-| `latitude` | `DOUBLE` | Yes | Optional geocoded latitude |
-| `longitude` | `DOUBLE` | Yes | Optional geocoded longitude |
-| `created_at` | `TIMESTAMPTZ` | No | Default `NOW()` |
-
-**Indexes:** `(metro_area, block_address)`, `(owner_id)`.
-
----
-
-### 3.4 `cases`
-Core unit-level legal-aid intake record tracked by a primary paralegal and enriched by the external AI agent.
-
-| Column | Type | Null | Constraints / Notes |
-|---|---|---|---|
-| `case_id` | `UUID` | No | **PK** |
-| `case_number` | `VARCHAR(32)` | No | **UNIQUE** human-readable ID (e.g., `SF-2026-00412`) |
-| `building_id` | `UUID` | No | **FK** → `buildings.building_id` |
-| `assigned_paralegal_id` | `UUID` | Yes | **FK** → `paralegals.paralegal_id` (single primary assignee; nullable during initial intake) |
-| `latest_research_run_id` | `UUID` | Yes | **FK** → `agent_research_runs.run_id` (quick pointer to most recent AI research run) |
 | `unit_number` | `VARCHAR(32)` | No | Apartment / unit identifier (e.g., `Apt 3B`; kept internal) |
 | `case_status` | `VARCHAR(32)` | No | Controlled lifecycle enum (see Section 5) |
 | `research_status` | `VARCHAR(24)` | No | Enum: `pending`, `in_progress`, `guidance_ready`, `failed`, `stale` |
@@ -326,11 +298,13 @@ Core unit-level legal-aid intake record tracked by a primary paralegal and enric
 **Indexes:**
 - `(assigned_paralegal_id, case_status, priority, court_date)` — paralegal active work queue.
 - `(case_status, research_status, priority, court_date)` — clinic-wide triage board.
-- `(building_id)` — multi-unit hazard lookup within the same building.
+- `(bq_building_id)` — multi-unit hazard lookup for the same BigQuery building.
+- `(metro_area, block_address)` — block-level hazard grouping when `bq_building_id` is not yet linked.
+- `(owner_id)` — repeat-offender landlord lookup across cases.
 
 ---
 
-### 3.5 `case_assignments`
+### 3.4 `case_assignments`
 Append-only audit log of primary paralegal assignments and handoffs.
 
 | Column | Type | Null | Constraints / Notes |
@@ -347,7 +321,7 @@ Append-only audit log of primary paralegal assignments and handoffs.
 
 ---
 
-### 3.6 `case_occupants`
+### 3.5 `case_occupants`
 Household members residing in the affected unit.
 
 | Column | Type | Null | Constraints / Notes |
@@ -368,7 +342,7 @@ Household members residing in the affected unit.
 
 ---
 
-### 3.7 `legal_complaint_reasons` & `case_complaint_reasons`
+### 3.6 `legal_complaint_reasons` & `case_complaint_reasons`
 Controlled vocabulary of legally recognized habitability and tenant-protection grounds, joined many-to-many to `cases`.
 
 #### `legal_complaint_reasons` (Reference Lookup)
@@ -407,7 +381,7 @@ Controlled vocabulary of legally recognized habitability and tenant-protection g
 
 ---
 
-### 3.8 `case_notes`
+### 3.7 `case_notes`
 Append-only free-form text log for ongoing paralegal communications and work, separate from the initial `cases.intake_summary_text`.
 
 | Column | Type | Null | Constraints / Notes |
@@ -539,8 +513,7 @@ Sent when a case is created or re-run. Excludes `case_occupants` names/contacts,
   "metro_area": "San Francisco",
   "state_code": "CA",
   "block_address": "400 Block Eddy St",
-  "property_type": "Residential",
-  "census_tract_geoid": "06075012501",
+  "bq_building_id": "bq-sf-400-eddy",
   "legal_complaint_reasons": ["NO_HEAT_HOT_WATER", "ELECTRICAL_HAZARD"],
   "court_date": "2026-12-14T09:00:00-08:00",
   "notice_type": "3_day_nonpayment",
@@ -616,7 +589,7 @@ Sent when a case is created or re-run. Excludes `case_occupants` names/contacts,
 
 ## 7. Key Operational Guardrails
 
-1. **Stale Guidance Detection:** Whenever a paralegal updates key case facts (`legal_complaint_reasons`, `court_date`, `intake_summary_text`, or `building_id`), set `cases.research_status = 'stale'` so the UI prompts a one-click re-run of the external AI agent.
+1. **Stale Guidance Detection:** Whenever a paralegal updates key case facts (`legal_complaint_reasons`, `court_date`, `intake_summary_text`, `street_address`, `block_address`, or `bq_building_id`), set `cases.research_status = 'stale'` so the UI prompts a one-click re-run of the external AI agent.
 2. **Optimistic Concurrency Control:** Every `UPDATE cases ... WHERE case_id = :id AND version = :expected_version` increments `version = version + 1`, preventing paralegals or background agent callbacks from silently overwriting each other's edits.
 3. **Human-in-the-Loop Authority:** The external AI agent advises — it never auto-closes cases, auto-denies eligibility, or overwrites a `paralegal_override` priority. Paralegals explicitly review `agent_guidance_reports` (`review_status`) and manage `case_action_items`.
-4. **Repeat-Building & Repeat-Owner Visibility:** Grouping `cases` by `building_id` or `buildings.owner_id` surfaces systemic building crises and repeat-offender landlords immediately during triage.
+4. **Repeat-Building & Repeat-Owner Visibility:** Grouping `cases` by `bq_building_id` (or `(metro_area, block_address)`) and `cases.owner_id` surfaces systemic building crises and repeat-offender landlords immediately during triage.
