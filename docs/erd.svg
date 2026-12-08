@@ -1,0 +1,592 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2819.652 1688.3999999999999" width="2819.652" height="1688.3999999999999" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+</defs>
+<polyline class="er-relationship" data-entity1="PARALEGALS" data-entity2="CASES" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="assigned_paralegal_id (primary)" points="653.798,933.0999999999999 673.798,933.0999999999999 673.798,667.8 1022.9606666666666,667.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="PARALEGALS" data-entity2="CASE_ASSIGNMENTS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="assigned_to / assigned_by" points="653.798,963.0999999999999 1469.432,963.0999999999999 1469.432,900.1333333333333 1549.432,900.1333333333333" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="PARALEGALS" data-entity2="CASE_NOTES" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="authored_by" points="653.798,903.0999999999999 663.798,903.0999999999999 663.798,95.33333333333333 1549.432,95.33333333333334" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="PARALEGALS" data-entity2="AGENT_RESEARCH_RUNS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="triggered_by (optional)" points="653.798,993.0999999999999 683.798,993.0999999999999 683.798,1231.4666666666667 1549.432,1231.4666666666667" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="PARALEGALS" data-entity2="AGENT_GUIDANCE_REPORTS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="reviewed_by" points="653.798,1023.0999999999999 673.798,1023.0999999999999 673.798,1589.8 1991.046,1589.8 1991.046,549.5 2061.0460000000003,549.5" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="PARALEGALS" data-entity2="CASE_ACTION_ITEMS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="assigned_to" points="653.798,1053.1 663.798,1053.1 663.798,1624.1 2477.052,1624.1 2477.052,365 2547.052,365" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="BUILDING_OWNERS" data-entity2="BUILDINGS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="owns" points="239.6,465.8 454.19800000000004,465.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="BUILDINGS" data-entity2="CASES" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="located_at" points="653.798,465.8 1022.9606666666666,465.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="CASES" data-entity2="CASE_ASSIGNMENTS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="tracks_handoffs" points="1262.1606666666667,642.55 1299.494,642.55 1299.494,837.4666666666666 1549.432,837.4666666666666" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="CASES" data-entity2="CASE_OCCUPANTS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="has_occupants" points="1262.1606666666667,566.8 1549.432,566.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="CASES" data-entity2="CASE_COMPLAINT_REASONS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="alleges" points="1262.1606666666667,794.05 1279.494,794.05 1279.494,1448.8 1549.432,1448.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="LEGAL_COMPLAINT_REASONS" data-entity2="CASE_COMPLAINT_REASONS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="categorizes" points="1269.494,1496.8 1549.432,1496.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="CASES" data-entity2="CASE_NOTES" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="has_timeline_notes" points="1262.1606666666667,339.55 1279.494,339.55 1279.494,150.66666666666669 1549.432,150.66666666666669" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="CASES" data-entity2="AGENT_RESEARCH_RUNS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="spawns" points="1262.1606666666667,718.3 1289.494,718.3 1289.494,1132.1333333333332 1549.432,1132.1333333333332" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="CASES" data-entity2="AGENT_GUIDANCE_REPORTS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="receives" points="1262.1606666666667,491.05 1299.494,491.05 1299.494,334.5 2061.0460000000003,334.5" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="CASES" data-entity2="CASE_ACTION_ITEMS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="tracks_tasks" points="1262.1606666666667,415.3 1289.494,415.3 1289.494,216 2547.052,216" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="AGENT_RESEARCH_RUNS" data-entity2="AGENT_GUIDANCE_REPORTS" data-cardinality1="one" data-cardinality2="zero-one" data-identifying="true" data-label="produces" points="1808.432,1181.8 1981.046,1181.8 1981.046,442 2061.0460000000003,442" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="AGENT_GUIDANCE_REPORTS" data-entity2="CASE_ACTION_ITEMS" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="suggests" points="2313.446,442 2467.052,442 2467.052,290.5 2547.052,290.5" fill="none" stroke="var(--_line)" stroke-width="1" />
+<g class="entity" data-id="PARALEGALS" data-label="PARALEGALS">
+  <rect x="467.398" y="873.0999999999999" width="186.4" height="210" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="467.398" y="873.0999999999999" width="186.4" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="560.5980000000001" y="890.0999999999999" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">PARALEGALS</text>
+  <line x1="467.398" y1="907.0999999999999" x2="653.798" y2="907.0999999999999" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="473.398" y="911.0999999999999" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="484.553" y="918.0999999999999" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="503.708" y="918.0999999999999" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="645.798" y="918.0999999999999" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">paralegal_id</tspan></text>
+  <rect x="473.398" y="933.0999999999999" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="484.553" y="940.0999999999999" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="503.708" y="940.0999999999999" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="940.0999999999999" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">email</tspan></text>
+  <text x="475.398" y="962.0999999999999" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="962.0999999999999" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">full_name</tspan></text>
+  <text x="475.398" y="984.0999999999999" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="984.0999999999999" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">role</tspan></text>
+  <text x="475.398" y="1006.0999999999999" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="1006.0999999999999" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">metro_area</tspan></text>
+  <text x="475.398" y="1028.1" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="645.798" y="1028.1" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">is_active</tspan></text>
+  <text x="475.398" y="1050.1" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="645.798" y="1050.1" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">max_active_caseload</tspan></text>
+  <text x="475.398" y="1072.1" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="645.798" y="1072.1" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+</g>
+<g class="entity" data-id="CASES" data-label="CASES">
+  <rect x="1022.9606666666666" y="263.8" width="239.2" height="606" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1022.9606666666666" y="263.8" width="239.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1142.5606666666665" y="280.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">CASES</text>
+  <line x1="1022.9606666666666" y1="297.8" x2="1262.1606666666667" y2="297.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1028.9606666666666" y="301.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1040.1156666666666" y="308.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1059.2706666666666" y="308.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1254.1606666666667" y="308.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <rect x="1028.9606666666666" y="323.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1040.1156666666666" y="330.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="1059.2706666666666" y="330.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="330.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_number</tspan></text>
+  <rect x="1028.9606666666666" y="345.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1040.1156666666666" y="352.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1059.2706666666666" y="352.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1254.1606666666667" y="352.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">building_id</tspan></text>
+  <rect x="1028.9606666666666" y="367.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1040.1156666666666" y="374.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1059.2706666666666" y="374.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1254.1606666666667" y="374.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">assigned_paralegal_id</tspan></text>
+  <rect x="1028.9606666666666" y="389.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1040.1156666666666" y="396.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1059.2706666666666" y="396.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1254.1606666666667" y="396.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">latest_research_run_id</tspan></text>
+  <text x="1030.9606666666666" y="418.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="418.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">unit_number</tspan></text>
+  <text x="1030.9606666666666" y="440.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="440.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_status</tspan></text>
+  <text x="1030.9606666666666" y="462.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="462.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">research_status</tspan></text>
+  <text x="1030.9606666666666" y="484.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="484.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">priority</tspan></text>
+  <text x="1030.9606666666666" y="506.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="506.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">priority_source</tspan></text>
+  <text x="1030.9606666666666" y="528.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="1254.1606666666667" y="528.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">priority_rationale</tspan></text>
+  <text x="1030.9606666666666" y="550.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">date</tspan></text>
+  <text x="1254.1606666666667" y="550.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">intake_date</tspan></text>
+  <text x="1030.9606666666666" y="572.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">datetime</tspan></text>
+  <text x="1254.1606666666667" y="572.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">court_date</tspan></text>
+  <text x="1030.9606666666666" y="594.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="594.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">court_case_number</tspan></text>
+  <text x="1030.9606666666666" y="616.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="616.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">court_name_and_room</tspan></text>
+  <text x="1030.9606666666666" y="638.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="638.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">notice_type</tspan></text>
+  <text x="1030.9606666666666" y="660.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">decimal</tspan></text>
+  <text x="1254.1606666666667" y="660.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">monthly_rent_usd</tspan></text>
+  <text x="1030.9606666666666" y="682.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">decimal</tspan></text>
+  <text x="1254.1606666666667" y="682.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">rent_arrears_usd</tspan></text>
+  <text x="1030.9606666666666" y="704.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1254.1606666666667" y="704.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">months_in_arrears</tspan></text>
+  <text x="1030.9606666666666" y="726.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="1254.1606666666667" y="726.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">rent_escrow_eligible</tspan></text>
+  <text x="1030.9606666666666" y="748.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1254.1606666666667" y="748.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">lease_type</tspan></text>
+  <text x="1030.9606666666666" y="770.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="1254.1606666666667" y="770.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">intake_summary_text</tspan></text>
+  <text x="1030.9606666666666" y="792.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1254.1606666666667" y="792.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">version</tspan></text>
+  <text x="1030.9606666666666" y="814.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1254.1606666666667" y="814.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+  <text x="1030.9606666666666" y="836.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1254.1606666666667" y="836.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">updated_at</tspan></text>
+  <text x="1030.9606666666666" y="858.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1254.1606666666667" y="858.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">closed_at</tspan></text>
+</g>
+<g class="entity" data-id="CASE_ASSIGNMENTS" data-label="CASE_ASSIGNMENTS">
+  <rect x="1549.432" y="774.8" width="252.4" height="188" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1549.432" y="774.8" width="252.4" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1675.632" y="791.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">CASE_ASSIGNMENTS</text>
+  <line x1="1549.432" y1="808.8" x2="1801.832" y2="808.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1555.432" y="812.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="819.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1585.742" y="819.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1793.832" y="819.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">assignment_id</tspan></text>
+  <rect x="1555.432" y="834.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="841.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="841.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1793.832" y="841.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <rect x="1555.432" y="856.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="863.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="863.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1793.832" y="863.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">paralegal_id</tspan></text>
+  <rect x="1555.432" y="878.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="885.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="885.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1793.832" y="885.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">assigned_by_paralegal_id</tspan></text>
+  <text x="1557.432" y="907.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1793.832" y="907.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">handoff_reason</tspan></text>
+  <text x="1557.432" y="929.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1793.832" y="929.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">assigned_at</tspan></text>
+  <text x="1557.432" y="951.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1793.832" y="951.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">unassigned_at</tspan></text>
+</g>
+<g class="entity" data-id="CASE_NOTES" data-label="CASE_NOTES">
+  <rect x="1549.432" y="40" width="219.4" height="166" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1549.432" y="40" width="219.4" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1659.132" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">CASE_NOTES</text>
+  <line x1="1549.432" y1="74" x2="1768.832" y2="74" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1555.432" y="78" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="85" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1585.742" y="85" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1760.832" y="85" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">note_id</tspan></text>
+  <rect x="1555.432" y="100" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="107" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="107" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1760.832" y="107" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <rect x="1555.432" y="122" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="129" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="129" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1760.832" y="129" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">author_paralegal_id</tspan></text>
+  <text x="1557.432" y="151" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1760.832" y="151" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">note_type</tspan></text>
+  <text x="1557.432" y="173" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="1760.832" y="173" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">body</tspan></text>
+  <text x="1557.432" y="195" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1760.832" y="195" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+</g>
+<g class="entity" data-id="AGENT_RESEARCH_RUNS" data-label="AGENT_RESEARCH_RUNS">
+  <rect x="1549.432" y="1032.8" width="259" height="298" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1549.432" y="1032.8" width="259" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1678.932" y="1049.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">AGENT_RESEARCH_RUNS</text>
+  <line x1="1549.432" y1="1066.8" x2="1808.432" y2="1066.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1555.432" y="1070.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="1077.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1585.742" y="1077.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1800.432" y="1077.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">run_id</tspan></text>
+  <rect x="1555.432" y="1092.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="1099.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="1099.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1800.432" y="1099.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <rect x="1555.432" y="1114.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="1121.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="1121.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1800.432" y="1121.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">triggered_by_paralegal_id</tspan></text>
+  <text x="1557.432" y="1143.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1800.432" y="1143.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">trigger_type</tspan></text>
+  <text x="1557.432" y="1165.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1800.432" y="1165.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">external_job_id</tspan></text>
+  <text x="1557.432" y="1187.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1800.432" y="1187.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">agent_version</tspan></text>
+  <text x="1557.432" y="1209.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1800.432" y="1209.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">status</tspan></text>
+  <text x="1557.432" y="1231.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">json</tspan></text>
+  <text x="1800.432" y="1231.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">sanitized_request_payload</tspan></text>
+  <text x="1557.432" y="1253.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="1800.432" y="1253.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">error_message</tspan></text>
+  <text x="1557.432" y="1275.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1800.432" y="1275.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+  <text x="1557.432" y="1297.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1800.432" y="1297.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">started_at</tspan></text>
+  <text x="1557.432" y="1319.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1800.432" y="1319.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">completed_at</tspan></text>
+</g>
+<g class="entity" data-id="AGENT_GUIDANCE_REPORTS" data-label="AGENT_GUIDANCE_REPORTS">
+  <rect x="2061.0460000000003" y="227" width="252.4" height="430" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="2061.0460000000003" y="227" width="252.4" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="2187.246" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">AGENT_GUIDANCE_REPORTS</text>
+  <line x1="2061.0460000000003" y1="261" x2="2313.4460000000004" y2="261" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="2067.0460000000003" y="265" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2078.2010000000005" y="272" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="2097.356" y="272" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2305.4460000000004" y="272" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">report_id</tspan></text>
+  <rect x="2067.0460000000003" y="287" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2078.2010000000005" y="294" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="2097.356" y="294" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2305.4460000000004" y="294" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">run_id</tspan></text>
+  <rect x="2067.0460000000003" y="309" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2078.2010000000005" y="316" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="2097.356" y="316" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2305.4460000000004" y="316" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <text x="2069.0460000000003" y="338" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="2305.4460000000004" y="338" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">is_latest</tspan></text>
+  <text x="2069.0460000000003" y="360" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="2305.4460000000004" y="360" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">recommended_priority</tspan></text>
+  <text x="2069.0460000000003" y="382" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="2305.4460000000004" y="382" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">priority_rationale</tspan></text>
+  <text x="2069.0460000000003" y="404" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="2305.4460000000004" y="404" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">executive_summary</tspan></text>
+  <text x="2069.0460000000003" y="426" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="2305.4460000000004" y="426" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">guidance_markdown</tspan></text>
+  <text x="2069.0460000000003" y="448" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="2305.4460000000004" y="448" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">evidentiary_caveats</tspan></text>
+  <text x="2069.0460000000003" y="470" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">json</tspan></text>
+  <text x="2305.4460000000004" y="470" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">corroborated_findings</tspan></text>
+  <text x="2069.0460000000003" y="492" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">json</tspan></text>
+  <text x="2305.4460000000004" y="492" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">legal_references</tspan></text>
+  <text x="2069.0460000000003" y="514" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">json</tspan></text>
+  <text x="2305.4460000000004" y="514" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">relief_options</tspan></text>
+  <text x="2069.0460000000003" y="536" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">json</tspan></text>
+  <text x="2305.4460000000004" y="536" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">neighborhood_context</tspan></text>
+  <text x="2069.0460000000003" y="558" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="2305.4460000000004" y="558" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">review_status</tspan></text>
+  <rect x="2067.0460000000003" y="573" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2078.2010000000005" y="580" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="2097.356" y="580" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2305.4460000000004" y="580" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">reviewed_by_paralegal_id</tspan></text>
+  <text x="2069.0460000000003" y="602" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="2305.4460000000004" y="602" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">reviewed_at</tspan></text>
+  <text x="2069.0460000000003" y="624" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="2305.4460000000004" y="624" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">review_notes</tspan></text>
+  <text x="2069.0460000000003" y="646" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="2305.4460000000004" y="646" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+</g>
+<g class="entity" data-id="CASE_ACTION_ITEMS" data-label="CASE_ACTION_ITEMS">
+  <rect x="2547.052" y="141.5" width="232.6" height="298" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="2547.052" y="141.5" width="232.6" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="2663.3520000000003" y="158.5" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">CASE_ACTION_ITEMS</text>
+  <line x1="2547.052" y1="175.5" x2="2779.652" y2="175.5" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="2553.052" y="179.5" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2564.2070000000003" y="186.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="2583.362" y="186.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2771.652" y="186.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">action_item_id</tspan></text>
+  <rect x="2553.052" y="201.5" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2564.2070000000003" y="208.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="2583.362" y="208.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2771.652" y="208.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <rect x="2553.052" y="223.5" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2564.2070000000003" y="230.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="2583.362" y="230.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2771.652" y="230.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">source_report_id</tspan></text>
+  <rect x="2553.052" y="245.5" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="2564.2070000000003" y="252.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="2583.362" y="252.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="2771.652" y="252.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">assigned_paralegal_id</tspan></text>
+  <text x="2555.052" y="274.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="2771.652" y="274.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">source</tspan></text>
+  <text x="2555.052" y="296.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="2771.652" y="296.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">category</tspan></text>
+  <text x="2555.052" y="318.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="2771.652" y="318.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">title</tspan></text>
+  <text x="2555.052" y="340.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="2771.652" y="340.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">details</tspan></text>
+  <text x="2555.052" y="362.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="2771.652" y="362.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">status</tspan></text>
+  <text x="2555.052" y="384.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">date</tspan></text>
+  <text x="2771.652" y="384.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">due_date</tspan></text>
+  <text x="2555.052" y="406.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="2771.652" y="406.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">completed_at</tspan></text>
+  <text x="2555.052" y="428.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="2771.652" y="428.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+</g>
+<g class="entity" data-id="BUILDING_OWNERS" data-label="BUILDING_OWNERS">
+  <rect x="40" y="349.8" width="199.6" height="232" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="349.8" width="199.6" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="139.8" y="366.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">BUILDING_OWNERS</text>
+  <line x1="40" y1="383.8" x2="239.6" y2="383.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="46" y="387.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="57.155" y="394.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="76.31" y="394.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="231.6" y="394.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">owner_id</tspan></text>
+  <text x="48" y="416.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="416.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">owner_type</tspan></text>
+  <text x="48" y="438.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="438.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">legal_name</tspan></text>
+  <text x="48" y="460.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="460.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">management_company</tspan></text>
+  <text x="48" y="482.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="482.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">contact_phone</tspan></text>
+  <text x="48" y="504.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="504.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">contact_email</tspan></text>
+  <text x="48" y="526.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="526.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">mailing_address</tspan></text>
+  <text x="48" y="548.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="231.6" y="548.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+  <text x="48" y="570.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="231.6" y="570.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">updated_at</tspan></text>
+</g>
+<g class="entity" data-id="BUILDINGS" data-label="BUILDINGS">
+  <rect x="454.19800000000004" y="294.8" width="199.6" height="342" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="454.19800000000004" y="294.8" width="199.6" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="553.998" y="311.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">BUILDINGS</text>
+  <line x1="454.19800000000004" y1="328.8" x2="653.798" y2="328.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="460.19800000000004" y="332.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="471.353" y="339.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="490.50800000000004" y="339.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="645.798" y="339.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">building_id</tspan></text>
+  <rect x="460.19800000000004" y="354.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="471.353" y="361.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="490.50800000000004" y="361.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="645.798" y="361.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">owner_id</tspan></text>
+  <text x="462.19800000000004" y="383.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="383.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">street_address</tspan></text>
+  <text x="462.19800000000004" y="405.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="405.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">block_address</tspan></text>
+  <text x="462.19800000000004" y="427.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="427.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">city</tspan></text>
+  <text x="462.19800000000004" y="449.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="449.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">state_code</tspan></text>
+  <text x="462.19800000000004" y="471.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="471.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">postal_code</tspan></text>
+  <text x="462.19800000000004" y="493.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="493.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">metro_area</tspan></text>
+  <text x="462.19800000000004" y="515.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="515.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">census_tract_geoid</tspan></text>
+  <text x="462.19800000000004" y="537.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="645.798" y="537.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">property_type</tspan></text>
+  <text x="462.19800000000004" y="559.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="645.798" y="559.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">total_units</tspan></text>
+  <text x="462.19800000000004" y="581.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">float</tspan></text>
+  <text x="645.798" y="581.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">latitude</tspan></text>
+  <text x="462.19800000000004" y="603.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">float</tspan></text>
+  <text x="645.798" y="603.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">longitude</tspan></text>
+  <text x="462.19800000000004" y="625.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="645.798" y="625.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+</g>
+<g class="entity" data-id="CASE_OCCUPANTS" data-label="CASE_OCCUPANTS">
+  <rect x="1549.432" y="428.8" width="232.6" height="276" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1549.432" y="428.8" width="232.6" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1665.732" y="445.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">CASE_OCCUPANTS</text>
+  <line x1="1549.432" y1="462.8" x2="1782.032" y2="462.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1555.432" y="466.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="473.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1585.742" y="473.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1774.032" y="473.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">occupant_id</tspan></text>
+  <rect x="1555.432" y="488.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="495.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="495.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1774.032" y="495.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <text x="1557.432" y="517.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1774.032" y="517.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">full_name</tspan></text>
+  <text x="1557.432" y="539.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1774.032" y="539.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">role_in_household</tspan></text>
+  <text x="1557.432" y="561.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="1774.032" y="561.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">is_leaseholder</tspan></text>
+  <text x="1557.432" y="583.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="1774.032" y="583.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">is_minor</tspan></text>
+  <text x="1557.432" y="605.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="1774.032" y="605.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">has_vulnerability_flag</tspan></text>
+  <text x="1557.432" y="627.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1774.032" y="627.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">preferred_language</tspan></text>
+  <text x="1557.432" y="649.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1774.032" y="649.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">phone</tspan></text>
+  <text x="1557.432" y="671.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1774.032" y="671.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">email</tspan></text>
+  <text x="1557.432" y="693.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1774.032" y="693.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+</g>
+<g class="entity" data-id="CASE_COMPLAINT_REASONS" data-label="CASE_COMPLAINT_REASONS">
+  <rect x="1549.432" y="1400.8" width="218.90499999999992" height="144" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1549.432" y="1400.8" width="218.90499999999992" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1658.8845" y="1417.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">CASE_COMPLAINT_REASONS</text>
+  <line x1="1549.432" y1="1434.8" x2="1768.337" y2="1434.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1555.432" y="1438.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="1445.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="1445.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">uuid</tspan></text>
+  <text x="1760.337" y="1445.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">case_id</tspan></text>
+  <rect x="1555.432" y="1460.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1566.587" y="1467.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1585.742" y="1467.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1760.337" y="1467.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">reason_code</tspan></text>
+  <text x="1557.432" y="1489.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">date</tspan></text>
+  <text x="1760.337" y="1489.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">first_observed_date</tspan></text>
+  <text x="1557.432" y="1511.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="1760.337" y="1511.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">is_ongoing</tspan></text>
+  <text x="1557.432" y="1533.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="1760.337" y="1533.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">condition_details</tspan></text>
+</g>
+<g class="entity" data-id="LEGAL_COMPLAINT_REASONS" data-label="LEGAL_COMPLAINT_REASONS">
+  <rect x="997.294" y="1413.8" width="272.2" height="166" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="997.294" y="1413.8" width="272.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1133.394" y="1430.8" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">LEGAL_COMPLAINT_REASONS</text>
+  <line x1="997.294" y1="1447.8" x2="1269.494" y2="1447.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1003.294" y="1451.8" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1014.449" y="1458.8" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1033.604" y="1458.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1261.494" y="1458.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">reason_code</tspan></text>
+  <text x="1005.294" y="1480.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1261.494" y="1480.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">display_name</tspan></text>
+  <text x="1005.294" y="1502.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1261.494" y="1502.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">legal_category</tspan></text>
+  <text x="1005.294" y="1524.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1261.494" y="1524.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">default_severity</tspan></text>
+  <text x="1005.294" y="1546.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">boolean</tspan></text>
+  <text x="1261.494" y="1546.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">unlocks_habitability_defense</tspan></text>
+  <text x="1005.294" y="1568.8" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="1261.494" y="1568.8" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">description</tspan></text>
+</g>
+<line x1="657.798" y1="927.0999999999999" x2="657.798" y2="939.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="661.798" y1="927.0999999999999" x2="661.798" y2="939.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1018.9606666666666" y1="674.8" x2="1006.9606666666666" y2="667.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1018.9606666666666" y1="667.8" x2="1006.9606666666666" y2="667.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1018.9606666666666" y1="660.8" x2="1006.9606666666666" y2="667.8" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1002.9606666666666" cy="667.8" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="657.798" y1="957.0999999999999" x2="657.798" y2="969.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="661.798" y1="957.0999999999999" x2="661.798" y2="969.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="907.1333333333333" x2="1533.432" y2="900.1333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="900.1333333333333" x2="1533.432" y2="900.1333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="893.1333333333333" x2="1533.432" y2="900.1333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="900.1333333333333" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="657.798" y1="897.0999999999999" x2="657.798" y2="909.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="661.798" y1="897.0999999999999" x2="661.798" y2="909.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="102.33333333333334" x2="1533.432" y2="95.33333333333334" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="95.33333333333334" x2="1533.432" y2="95.33333333333334" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="88.33333333333334" x2="1533.432" y2="95.33333333333334" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="95.33333333333334" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="657.798" y1="987.0999999999999" x2="657.798" y2="999.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="661.798" y1="987.0999999999999" x2="661.798" y2="999.0999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1238.4666666666667" x2="1533.432" y2="1231.4666666666667" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1231.4666666666667" x2="1533.432" y2="1231.4666666666667" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1224.4666666666667" x2="1533.432" y2="1231.4666666666667" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="1231.4666666666667" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="657.798" y1="1017.0999999999999" x2="657.798" y2="1029.1" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="661.798" y1="1017.0999999999999" x2="661.798" y2="1029.1" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2057.0460000000003" y1="556.5" x2="2045.0460000000003" y2="549.5" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2057.0460000000003" y1="549.5" x2="2045.0460000000003" y2="549.5" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2057.0460000000003" y1="542.5" x2="2045.0460000000003" y2="549.5" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="2041.0460000000003" cy="549.5" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="657.798" y1="1047.1" x2="657.798" y2="1059.1" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="661.798" y1="1047.1" x2="661.798" y2="1059.1" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="372" x2="2531.052" y2="365" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="365" x2="2531.052" y2="365" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="358" x2="2531.052" y2="365" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="2527.052" cy="365" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="243.6" y1="459.8" x2="243.6" y2="471.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="247.6" y1="459.8" x2="247.6" y2="471.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="450.19800000000004" y1="472.8" x2="438.19800000000004" y2="465.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="450.19800000000004" y1="465.8" x2="438.19800000000004" y2="465.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="450.19800000000004" y1="458.8" x2="438.19800000000004" y2="465.8" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="434.19800000000004" cy="465.8" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="657.798" y1="459.8" x2="657.798" y2="471.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="661.798" y1="459.8" x2="661.798" y2="471.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1018.9606666666666" y1="472.8" x2="1006.9606666666666" y2="465.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1018.9606666666666" y1="465.8" x2="1006.9606666666666" y2="465.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1018.9606666666666" y1="458.8" x2="1006.9606666666666" y2="465.8" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1002.9606666666666" cy="465.8" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1266.1606666666667" y1="636.55" x2="1266.1606666666667" y2="648.55" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1270.1606666666667" y1="636.55" x2="1270.1606666666667" y2="648.55" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="844.4666666666666" x2="1533.432" y2="837.4666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="837.4666666666666" x2="1533.432" y2="837.4666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="830.4666666666666" x2="1533.432" y2="837.4666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="837.4666666666666" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1266.1606666666667" y1="560.8" x2="1266.1606666666667" y2="572.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1270.1606666666667" y1="560.8" x2="1270.1606666666667" y2="572.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="573.8" x2="1533.432" y2="566.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="566.8" x2="1533.432" y2="566.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="559.8" x2="1533.432" y2="566.8" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="566.8" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1266.1606666666667" y1="788.05" x2="1266.1606666666667" y2="800.05" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1270.1606666666667" y1="788.05" x2="1270.1606666666667" y2="800.05" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1455.8" x2="1533.432" y2="1448.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1448.8" x2="1533.432" y2="1448.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1441.8" x2="1533.432" y2="1448.8" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="1448.8" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1273.494" y1="1490.8" x2="1273.494" y2="1502.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1277.494" y1="1490.8" x2="1277.494" y2="1502.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1503.8" x2="1533.432" y2="1496.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1496.8" x2="1533.432" y2="1496.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1489.8" x2="1533.432" y2="1496.8" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="1496.8" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1266.1606666666667" y1="333.55" x2="1266.1606666666667" y2="345.55" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1270.1606666666667" y1="333.55" x2="1270.1606666666667" y2="345.55" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="157.66666666666669" x2="1533.432" y2="150.66666666666669" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="150.66666666666669" x2="1533.432" y2="150.66666666666669" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="143.66666666666669" x2="1533.432" y2="150.66666666666669" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="150.66666666666669" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1266.1606666666667" y1="712.3" x2="1266.1606666666667" y2="724.3" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1270.1606666666667" y1="712.3" x2="1270.1606666666667" y2="724.3" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1139.1333333333332" x2="1533.432" y2="1132.1333333333332" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1132.1333333333332" x2="1533.432" y2="1132.1333333333332" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1545.432" y1="1125.1333333333332" x2="1533.432" y2="1132.1333333333332" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1529.432" cy="1132.1333333333332" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1266.1606666666667" y1="485.05" x2="1266.1606666666667" y2="497.05" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1270.1606666666667" y1="485.05" x2="1270.1606666666667" y2="497.05" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2057.0460000000003" y1="341.5" x2="2045.0460000000003" y2="334.5" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2057.0460000000003" y1="334.5" x2="2045.0460000000003" y2="334.5" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2057.0460000000003" y1="327.5" x2="2045.0460000000003" y2="334.5" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="2041.0460000000003" cy="334.5" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1266.1606666666667" y1="409.3" x2="1266.1606666666667" y2="421.3" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1270.1606666666667" y1="409.3" x2="1270.1606666666667" y2="421.3" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="223" x2="2531.052" y2="216" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="216" x2="2531.052" y2="216" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="209" x2="2531.052" y2="216" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="2527.052" cy="216" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1812.432" y1="1175.8" x2="1812.432" y2="1187.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1816.432" y1="1175.8" x2="1816.432" y2="1187.8" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2057.0460000000003" y1="448" x2="2057.0460000000003" y2="436" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2053.0460000000003" y1="448" x2="2053.0460000000003" y2="436" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="2049.0460000000003" cy="442" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2317.446" y1="436" x2="2317.446" y2="448" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2321.446" y1="436" x2="2321.446" y2="448" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="297.5" x2="2531.052" y2="290.5" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="290.5" x2="2531.052" y2="290.5" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="2543.052" y1="283.5" x2="2531.052" y2="290.5" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="2527.052" cy="290.5" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<rect x="623.9813333333333" y="657.65" width="163.496" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="705.7293333333333" y="667.8" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">assigned_paralegal_id (primary)</text>
+<rect x="1065.0123333333333" y="952.9499999999999" width="136.17200000000003" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1133.0983333333334" y="963.0999999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">assigned_to / assigned_by</text>
+<rect x="662.6126666666667" y="85.18333333333332" width="70.238" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="697.7316666666667" y="95.33333333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">authored_by</text>
+<rect x="924.4436666666666" y="1221.3166666666666" width="115.976" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="982.4316666666666" y="1231.4666666666667" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">triggered_by (optional)</text>
+<rect x="1558.5090000000002" y="1579.6499999999999" width="71.42599999999999" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1594.2220000000002" y="1589.8" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">reviewed_by</text>
+<rect x="1910.5439999999999" y="1613.9499999999998" width="67.86200000000001" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1944.475" y="1624.1" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">assigned_to</text>
+<rect x="329.6" y="455.65000000000003" width="34.598" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="346.899" y="465.8" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">owns</text>
+<rect x="809.2003333333333" y="455.65000000000003" width="58.358" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="838.3793333333333" y="465.8" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">located_at</text>
+<rect x="1264.903" y="827.3166666666666" width="86.87" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1308.338" y="837.4666666666666" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">tracks_handoffs</text>
+<rect x="1364.1433333333332" y="556.65" width="83.30600000000001" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1405.7963333333332" y="566.8" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">has_occupants</text>
+<rect x="1257.443" y="1237.5773333333332" width="44.102" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1279.494" y="1247.7273333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">alleges</text>
+<rect x="1376.126" y="1486.6499999999999" width="66.674" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1409.463" y="1496.8" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">categorizes</text>
+<rect x="1261.3856666666666" y="140.51666666666668" width="99.93800000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1311.3546666666666" y="150.66666666666669" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">has_timeline_notes</text>
+<rect x="1266.2549999999999" y="1031.369" width="46.478" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1289.494" y="1041.519" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">spawns</text>
+<rect x="1557.1193333333333" y="324.35" width="52.418000000000006" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1583.3283333333334" y="334.5" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">receives</text>
+<rect x="1768.6493333333333" y="205.85" width="72.61400000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1804.9563333333333" y="216" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">tracks_tasks</text>
+<rect x="1953.055" y="848.0569999999999" width="55.982" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1981.046" y="858.2069999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">produces</text>
+<rect x="2440.2490000000003" y="392.90300000000013" width="53.606" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="2467.052" y="403.0530000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">suggests</text>
+</svg>
