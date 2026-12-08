@@ -9,13 +9,13 @@ These findings come directly from analyzing `notebooks/c_housing_01_load_explore
 | Metric | New York City | Comparison with Other Metros |
 |---|---:|---|
 | **Census Tracts** | **168 tracts** | 4x larger than SF, Chicago, Austin (42 tracts each) |
-| **Renter Households** | **437,111 units** | Massive renter density |
+| **Renter-Occupied Units** | **437,111** | Across the 168 tracts in our dataset |
 | **Severe Rent Burden (50%+ income on rent)** | **25.2%** | Over 1 in 4 families are one unexpected bill away from court |
 | **Annual Modeled Eviction Filings** | **45,471 filings** | Nearly **7x Chicago** (6,563) and **19x San Francisco** (2,359) |
-| **Open Residential 311 Complaints** | **165 complaints** | Real active municipal habitability files |
+| **Open Residential Records** | **165** | Real HPD violations, dated October 31 to November 1, 2026 |
 | **Planted Decoy Traps** | **9 decoys** | 3 Commercial, 3 Closed-Abated, 3 Closed-No Violation |
 
-**Key Takeaway for Deck/Video:** NYC faces an overwhelming volume problem (45,000+ filings). Legal-aid clinics have minutes per intake, making automated corroboration of building records essential.
+**Key Takeaway for Deck/Video:** The need is large, and clinics have minutes per intake. Always say the filing figure is **modeled**.
 
 ---
 
@@ -48,9 +48,9 @@ A naive SQL keyword search (`LIKE '%no heat%' OR LIKE '%mold%'`) fails in **both
 ## 4. Relief Gating: Why Habitability Corroboration is Critical (Section 7)
 
 NYC has **4 emergency rental relief programs**:
-- **2 General Arrears Funds** (`requires_open_habitability_case = FALSE`): Gated on Area Median Income (AMI) and rent debt.
-- **2 Habitability-Contingent Funds** (`requires_open_habitability_case = TRUE`): Code-enforcement repair revolving funds and tenant defense grants.
-- **Impact:** Corroborating an active, open 311 habitability violation **doubles the emergency funding options** available to a family facing Monday eviction.
+- **2 General Arrears Funds** (`requires_open_habitability_case = FALSE`): income capped at 200% of the Federal Poverty Level.
+- **2 Habitability-Contingent Programs** (`requires_open_habitability_case = TRUE`): one serves only the Bronx and Brooklyn.
+- **Careful:** a record on the block does not unlock anything by itself. Staff must confirm a violation at the tenant's own building.
 
 ---
 
@@ -61,8 +61,8 @@ NYC has **4 emergency rental relief programs**:
   - Landlord retaliation or immediate lease termination
   - Immigration enforcement concerns
   - Language and digital barriers
-- **The Finding:** Several NYC tracts exhibit severe rent burden (>30-50%) and high eviction filing volume, yet have **<=1 open 311 complaint**.
-- **Actionable Equity Remedy:** Our system flags these "silent distress" tracts so legal-aid teams can:
+- **The Finding:** 32 tracts have severe rent burden of 30%+ and 5+ modeled nonpayment filings per 100 renter units, but no open record in our data. The records span only two days, so this does not prove under-reporting.
+- **Proposed Remedy** (not built into the agent):
   1. Route tenants to funds where `requires_open_habitability_case = FALSE`.
   2. Deploy proactive mobile intake and bilingual outreach before filings turn into default judgments.
 
@@ -70,6 +70,6 @@ NYC has **4 emergency rental relief programs**:
 
 ## 6. PII Privacy Floor (Section 6)
 
-- Municipal 311 logs frequently contain self-disclosed citizen names, phone numbers, license plates, and unit numbers.
+- Municipal logs can contain names, license plates and unit numbers.
 - The pipeline verifies idempotent regex scrubbing (`[REDACTED NAME]`, `[REDACTED PLATE]`, `[REDACTED UNIT]`) and coarsens locations to the 100-block level (`1300 Block St Nicholas Ave`) before embedding.
-- Evidentiary boundary: Proves neighborhood/building conditions, not individual apartment leases.
+- Evidentiary boundary: shows conditions on the block, not in a particular building or apartment.

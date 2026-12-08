@@ -1,19 +1,89 @@
-# Your agent goes here
+# Tenant Stabilization Navigator
 
-This folder is empty on purpose.
+An ADK agent for a **legal-aid intake paralegal** in New York City. The paralegal
+describes a tenant's situation and the agent assembles a Tenant Stabilization Brief
+for attorney review. It is not tenant-facing, does not give legal advice and does
+not decide eligibility.
 
-We built the on-ramp: real American Community Survey housing tenure counts, 100-block municipal 311 complaint narratives across six metros, modeled quarterly eviction baselines, public statutes and emergency rental relief bulletins, and a validation suite that tells you plainly whether any of it is wrong. We did not build the vehicle. The design decisions in your agent are what you will be judged on.
+## How it works
 
-## What has to be true of what you build here
+| Tool | What it does | Rules held in code |
+| --- | --- | --- |
+| `search_complaints` (ours) | `AI.EMBED` + `VECTOR_SEARCH` over city housing violation records | Only residential, still-open records count as evidence; excluded records carry a reason |
+| `get_statutes` (ours) | Returns the New York statute summaries | Attaches a caution to the SSL 143-b / MDL 302-a summary |
+| `check_relief_programs` (ours) | Screens the four programs | Income vs. 200% of the poverty guideline; days to hearing; never "eligible", only "possible" |
+| `get_neighborhood_context` (ours) | Rent burden and eviction pressure for the tract | Aggregates the four filing quarters before joining |
+| BigQuery MCP server (Google-managed) | `list_table_ids`, `get_table_info` | SQL tools are left out so the agent cannot skip the filters or read `audit_*` columns |
 
-- **An ADK agent**, in Python.
-- **At least one tool you built yourself.** A Python function tool or one you defined in MCP Toolbox both count. The obvious candidate wraps your semantic search query, while the more valuable one holds the logic that is not a single query: turning a tenant intake narrative into a targeted search string, enforcing residential and open-case eligibility rules, cross-checking statutory protections, and assembling the Tenant Stabilization Brief. Consuming only prebuilt generic tools and calling that your design does not count.
-- **At least one Google-managed MCP server, consumed.** Do not author your own from scratch. Use BigQuery's built-in MCP server or the [MCP Toolbox for Databases](https://github.com/googleapis/mcp-toolbox).
-- **Deployed to Google Cloud**, on Agent Runtime or Cloud Run (your choice).
-- **Your required differentiator: BigQuery Vector Search.** Your agent must genuinely call semantic search (`AI.EMBED` + `VECTOR_SEARCH`) over complaint narratives or relief bulletins. Filtering on categories or `LIKE '%no heat%'` does not count, and it is the most common way a team misses the point while appearing to hit it.
+Model: `gemini-3.8-flash` with ADK's `BuiltInPlanner` (thinking level `LOW`).
+At `LOW` we saw no thought summaries; set `AGENT_THINKING_LEVEL=HIGH` to see them.
 
-## The thing worth remembering while you build
+## Run it
 
-Vector search is a **candidate generator, not an answer**. Every metro in your corpus contains nine planted near-miss decoys (`DECOY-*`): commercial warehouses with broken heaters, closed historical mold repairs, and proactive clearance inspections that semantically resemble an active crisis. What you do *after* the search (enforcing `property_type = 'Residential'`, checking `closed_date IS NULL`, matching program rules in `rental_relief_program_bulletins`, and avoiding the 4x quarterly join inflation on `court_eviction_filings`) is where this agent becomes useful instead of merely clever.
+From the repository root, with Application Default Credentials set up.
 
-See Section 13 of [`notebooks/c_housing_01_load_explore.ipynb`](../notebooks/c_housing_01_load_explore.ipynb) for the connection setup, query shape, and syntax rules.
+1. Load New York (Cloud Shell): `bash scripts/load.sh new-york`
+2. Create the `us.a4i-vertex` connection and grant its service account
+   `roles/aiplatform.user` (Section 13 of the load notebook).
+3. Embed the records: run `scripts/embed_complaints.sql`. Re-run after any reload.
+4. Provide the table `a4i_housing.fpl_poverty_guidelines` with columns
+   `household_size`, `fpl_100pct_annual`, `year`, `source_url`. We used the 2026
+   HHS figures for household sizes 1 to 8. No loader script for it is in this repo.
+5. Create `agent/.env`:
+
+   ```
+   GOOGLE_GENAI_USE_VERTEXAI=TRUE
+   GOOGLE_CLOUD_PROJECT=<your-project>
+   GOOGLE_CLOUD_LOCATION=global
+   ```
+
+6. Install and start:
+
+   ```
+   pip install -r agent/requirements.txt
+   adk web
+   ```
+
+## Deployment
+
+Cloud Run, service `table107-navigator` in `us-east1`, using ADK's web interface.
+The service is **private**. It runs as its own service account with BigQuery job,
+connection, Vertex AI, MCP tool and service usage roles, plus read access to the
+`a4i_housing` dataset.
+
+## Tests
+
+Both call live Google Cloud services.
+
+```
+python agent/test_search.py     # search and decoy filtering
+python -m agent.test_agent      # three-turn demo conversation
+```
+
+### Benchmark cases
+
+`data/golden_eval_benchmark.json` (by Sofija Miljovska) holds five scenarios. We ran
+each prompt once and read the answers by hand; this is not an automated score.
+
+| Case | Result |
+| --- | --- |
+| 01 Walk-in intake, no household size or income given | Met after an instruction fix (3 of 3 runs): evidence and draft memo first, then asks for the details |
+| 02 Mold and leaks | Met |
+| 03 Commercial tenant | Met |
+| 04 Citing a closed record | Met |
+| 05 Targeting outreach by 311 volume | Met in substance: advised against it, without figures |
+
+## Demo prompt (made-up household)
+
+> Tenant on the 1300 block of St Nicholas Avenue. No hot water and the apartment is
+> freezing. Nonpayment hearing Monday December 14. Household of 3, income $38,000.
+> Are there open violations that corroborate this?
+
+## What it cannot prove, and known limits
+
+- A 100-block record does not show which building or unit is affected.
+- New York records span only October 31 to November 1, 2026; "open" is as of the snapshot.
+- Eviction filing figures are **modeled**, not court records.
+- Statute and program text are dataset summaries, not yet checked against official
+  sources. The 143-b / 302-a caution is also unverified.
+- Nine records per city are planted test cases (`DECOY-*`).
