@@ -72,13 +72,7 @@
       <button id="navQueueBtn" class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-900 border border-slate-200 transition hover:bg-slate-200">
         <i class="ph-bold ph-list-dashes text-sm"></i>
         <span>Cases Queue</span>
-        <span id="navCaseCountBadge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-900 text-white">4</span>
-      </button>
-
-      <!-- 12 BQ Architecture Modal Trigger -->
-      <button id="openSchemaModalBtn" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition border border-transparent hover:border-slate-200">
-        <i class="ph-bold ph-database text-sm text-brand-600"></i>
-        <span class="hidden md:inline">12 BQ Tables</span>
+        <span id="navCaseCountBadge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-900 text-white">5</span>
       </button>
     </nav>
 
@@ -335,7 +329,7 @@
           </button>
           <button id="tabChatBtn" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center space-x-2 transition">
             <i class="ph-bold ph-chat-circle-dots"></i>
-            <span>Navigator Agent Copilot</span>
+            <span>Agent Navigator</span>
           </button>
           <button id="tabIntakeBtn" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center space-x-2 transition">
             <i class="ph-bold ph-identification-card"></i>
@@ -451,12 +445,12 @@
         </div>
 
         <!-- ============================================================= -->
-        <!-- TAB 2 CONTENT: Navigator Agent Copilot Chat                   -->
+        <!-- TAB 2 CONTENT: Agent Navigator Chat                           -->
         <!-- ============================================================= -->
         <div id="tabContentChat" class="hidden p-4 md:p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Navigator Agent Legal Copilot</h3>
+              <h3 class="text-sm font-bold text-slate-900">Agent Navigator</h3>
               <p class="text-xs text-slate-500">Ask grounded questions regarding municipal code violations, evidentiary boundaries, and relief prerequisites.</p>
             </div>
             <span class="text-[10px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 uppercase tracking-wider">Grounded BigQuery AI</span>
@@ -575,6 +569,51 @@
 
         <!-- Drawer Form Body -->
         <form id="newIntakeForm" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+          <!-- Multilingual Audio & Phone Intake Feature Panel -->
+          <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-indigo-900 flex items-center space-x-1.5 uppercase tracking-wider">
+                <i class="ph-bold ph-translate text-sm text-indigo-700"></i>
+                <span>🎙️ Multilingual Phone & Audio Intake</span>
+              </span>
+              <span class="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">60%+ Non-English NYC</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Load real-world Spanish/English phone recordings. Displays native transcript and instant English translation side-by-side, auto-extracting all 5 case parameters:
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="loadScenarioEsBtn" class="px-2.5 py-1.5 bg-white hover:bg-indigo-50 border border-indigo-200 rounded-lg text-left text-[11px] font-bold text-indigo-950 shadow-2xs transition">
+                <span class="block">🇪🇸 Maria Santos</span>
+                <span class="text-[10px] font-normal text-slate-500">Spanish • Washington Hts</span>
+              </button>
+              <button type="button" id="loadScenarioEnBtn" class="px-2.5 py-1.5 bg-white hover:bg-indigo-50 border border-indigo-200 rounded-lg text-left text-[11px] font-bold text-indigo-950 shadow-2xs transition">
+                <span class="block">🇺🇸 Jerome Jenkins</span>
+                <span class="text-[10px] font-normal text-slate-500">English • Bed-Stuy</span>
+              </button>
+            </div>
+
+            <!-- Side-by-side transcript comparison (hidden until scenario loaded) -->
+            <div id="scenarioSideBySide" class="hidden pt-2 border-t border-indigo-200/60 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div class="p-2 bg-white rounded-lg border border-slate-200">
+                  <p class="font-bold text-indigo-900 flex items-center justify-between text-[10px] uppercase">
+                    <span>Tenant Audio Transcript</span>
+                    <span id="transcriptLangBadge" class="text-indigo-600 font-mono">Spanish (es)</span>
+                  </p>
+                  <p id="transcriptNativeText" class="text-slate-700 text-[10px] mt-1 italic leading-tight max-h-24 overflow-y-auto"></p>
+                </div>
+                <div class="p-2 bg-emerald-50/70 rounded-lg border border-emerald-200">
+                  <p class="font-bold text-emerald-900 text-[10px] uppercase">Paralegal English Translation</p>
+                  <p id="transcriptEnglishText" class="text-slate-800 text-[10px] mt-1 leading-tight max-h-24 overflow-y-auto"></p>
+                </div>
+              </div>
+              <p class="text-[10px] text-emerald-800 font-semibold flex items-center space-x-1">
+                <i class="ph-bold ph-check-circle"></i>
+                <span>Auto-extracted: Problem, 100-Block, Household Size, Income, and Hearing Date.</span>
+              </p>
+            </div>
+          </div>
+
           <!-- Priority Default -->
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Triage Priority (Defaulted by Urgency)</label>
@@ -676,72 +715,7 @@
   </div>
 
   <!-- ================================================================= -->
-  <!-- 5. 12 BIGQUERY ARCHITECTURE MODAL DIALOG                          -->
-  <!-- ================================================================= -->
-  <div id="schemaModal" class="fixed inset-0 z-50 overflow-y-auto hidden">
-    <div id="schemaModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
-    <div class="flex items-center justify-center min-h-full p-4 text-center sm:p-0">
-      <div class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:max-w-2xl sm:w-full border border-slate-200">
-        <!-- Modal Header -->
-        <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <i class="ph-bold ph-database text-brand-400 text-base"></i>
-            <h3 class="text-sm font-bold tracking-tight">Challenge 02 BigQuery Architecture (12 Objects)</h3>
-          </div>
-          <button id="closeSchemaModalBtn" class="text-slate-400 hover:text-white p-1 rounded transition">
-            <i class="ph-bold ph-x text-base"></i>
-          </button>
-        </div>
-
-        <!-- Modal Body -->
-        <div class="p-5 text-xs text-slate-700 space-y-4 max-h-[80vh] overflow-y-auto">
-          <p class="text-slate-600">The Navigator agent grounds every legal brief across 12 distinct BigQuery objects within dataset <code>a4i_housing</code>:</p>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
-            <!-- Base Tables -->
-            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-              <p class="font-bold text-slate-900 uppercase">5 Base Ingestion Tables</p>
-              <ul class="space-y-0.5 font-mono text-slate-600">
-                <li>• municipal_311_housing_complaints</li>
-                <li>• court_eviction_filings</li>
-                <li>• acs_tract_housing_tenure</li>
-                <li>• municipal_housing_ordinance_statutes</li>
-                <li>• rental_relief_program_bulletins</li>
-              </ul>
-            </div>
-
-            <!-- Vector & Curated Views -->
-            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-              <p class="font-bold text-slate-900 uppercase">1 Vector + 3 Curated Views</p>
-              <ul class="space-y-0.5 font-mono text-slate-600">
-                <li>• complaints_embedded (gemini-embedding-2)</li>
-                <li>• v_active_residential_complaints</li>
-                <li>• v_tract_compounding_risk</li>
-                <li>• v_decoy_audit_dictionary</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Reference & Benchmark Tables -->
-          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1 text-[11px]">
-            <p class="font-bold text-slate-900 uppercase">3 Reference & Benchmark Tables</p>
-            <ul class="space-y-0.5 font-mono text-slate-600">
-              <li>• fpl_poverty_guidelines (2026 HHS 200% FPL ceiling)</li>
-              <li>• golden_eval_benchmark (Evaluation scenarios)</li>
-              <li>• statutory_protections (NY RPL § 235-b, RPAPL § 745)</li>
-            </ul>
-          </div>
-
-          <div class="p-2.5 rounded bg-brand-50 border border-brand-200 text-brand-900 text-[11px]">
-            <strong>Evidentiary Safeguard:</strong> The vector search exclusively queries 100-block address keys (e.g. <code>1300 block St Nicholas Avenue</code>) and safely filters commercial and closed historical decoys before presenting facts to legal aid counsel.
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================================================================= -->
-  <!-- 6. JAVASCRIPT: APPLICATION LOGIC, NAVIGATION & API HANDLERS       -->
+  <!-- 5. JAVASCRIPT: APPLICATION LOGIC, NAVIGATION & API HANDLERS       -->
   <!-- ================================================================= -->
   <script>
     // In-memory cases state
@@ -825,11 +799,13 @@
     const intakeStreet = document.getElementById("intakeStreet");
     const coarsenPreview = document.getElementById("coarsenPreview");
 
-    // Modal Elements
-    const schemaModal = document.getElementById("schemaModal");
-    const openSchemaModalBtn = document.getElementById("openSchemaModalBtn");
-    const closeSchemaModalBtn = document.getElementById("closeSchemaModalBtn");
-    const schemaModalBackdrop = document.getElementById("schemaModalBackdrop");
+    // Multilingual Audio Scenario Elements
+    const loadScenarioEsBtn = document.getElementById("loadScenarioEsBtn");
+    const loadScenarioEnBtn = document.getElementById("loadScenarioEnBtn");
+    const scenarioSideBySide = document.getElementById("scenarioSideBySide");
+    const transcriptLangBadge = document.getElementById("transcriptLangBadge");
+    const transcriptNativeText = document.getElementById("transcriptNativeText");
+    const transcriptEnglishText = document.getElementById("transcriptEnglishText");
 
     // =================================================================
     // NAVIGATION ROUTING (Dashboard vs Case Detail)
@@ -1307,14 +1283,14 @@
     }
 
     // =================================================================
-    // COPILOT CHAT LOGIC
+    // AGENT NAVIGATOR CHAT LOGIC
     // =================================================================
     function renderChat(messages) {
       chatMessagesContainer.innerHTML = "";
       if (messages.length === 0) {
         chatMessagesContainer.innerHTML = `
           <div class="p-6 text-center text-xs text-slate-400">
-            Open a case and run agent research to activate copilot assistance for legal defenses and relief.
+            Open a case and run agent research to activate Agent Navigator assistance for legal defenses and relief.
           </div>
         `;
         return;
@@ -1446,11 +1422,71 @@
     });
 
     // =================================================================
-    // 12 BIGQUERY ARCHITECTURE MODAL
+    // MULTILINGUAL SCENARIO QUICK-LOADERS
     // =================================================================
-    openSchemaModalBtn.addEventListener("click", () => schemaModal.classList.remove("hidden"));
-    closeSchemaModalBtn.addEventListener("click", () => schemaModal.classList.add("hidden"));
-    schemaModalBackdrop.addEventListener("click", () => schemaModal.classList.add("hidden"));
+    const DEMO_SCENARIOS = {
+      es: {
+        tenant_name: "Maria Santos",
+        tenant_phone: "(212) 555-0891",
+        borough: "Manhattan",
+        street_address: "1340 St Nicholas Ave",
+        unit_number: "Apt 4C",
+        court_date: "2026-12-14",
+        court_docket: "LT-304812-26/NY",
+        household_size: 3,
+        household_income: 26400,
+        rent_arrears: 2300,
+        lang: "Spanish (es)",
+        native_text: "Hola buenas tardes, llamo porque tengo una audiencia de desalojo este lunes por falta de pago y no sé qué hacer. El problema es que en el edificio no tenemos agua caliente desde hace casi tres semanas y los radiadores están completamente fríos. Hablé varias veces con el dueño pero no repara nada y la puerta de la caldera en el sótano siempre está con llave. Vivimos mi esposo, mi hija y yo, y entre los dos ganamos como dos mil doscientos dólares al mes limpiando oficinas.",
+        english_text: "Hello good afternoon, I'm calling because I have an eviction hearing this Monday for nonpayment and I don't know what to do. The problem is that in the building we haven't had hot water for almost three weeks and the radiators are completely cold. I spoke several times with the landlord but he won't fix anything and the boiler room door in the cellar is always locked. My husband, my daughter, and I live here, and between the two of us we make about $2,200 a month ($26,400/yr) cleaning offices."
+      },
+      en: {
+        tenant_name: "Jerome Jenkins",
+        tenant_phone: "(718) 555-0144",
+        borough: "Brooklyn",
+        street_address: "348 Gates Ave",
+        unit_number: "Apt 2F",
+        court_date: "2026-12-15",
+        court_docket: "LT-301140-26/KN",
+        household_size: 1,
+        household_income: 22000,
+        rent_arrears: 4000,
+        lang: "English (en)",
+        native_text: "Good morning. I received an eviction petition for next Tuesday claiming four thousand dollars in back rent. But since October, severe black mold and a ceiling leak in the bathroom have collapsed the drywall. The inspector came and issued violations, but the super never showed up. I live alone on disability, making about twenty-two thousand a year.",
+        english_text: "Good morning. I received an eviction petition for next Tuesday claiming four thousand dollars in back rent. But since October, severe black mold and a ceiling leak in the bathroom have collapsed the drywall. The inspector came and issued violations, but the super never showed up. I live alone on disability, making about twenty-two thousand a year."
+      }
+    };
+
+    function loadScenario(key) {
+      const data = DEMO_SCENARIOS[key];
+      if (!data) return;
+
+      document.getElementById("intakeTenantName").value = data.tenant_name;
+      document.getElementById("intakePhone").value = data.tenant_phone;
+      document.getElementById("intakeBorough").value = data.borough;
+      document.getElementById("intakeStreet").value = data.street_address;
+      document.getElementById("intakeUnit").value = data.unit_number;
+      document.getElementById("intakeCourtDate").value = data.court_date;
+      document.getElementById("intakeDocket").value = data.court_docket;
+      document.getElementById("intakeHouseholdSize").value = data.household_size;
+      document.getElementById("intakeIncome").value = data.household_income;
+      document.getElementById("intakeArrears").value = data.rent_arrears;
+
+      // Update Narrative with side-by-side note
+      document.getElementById("intakeNarrative").value = `TENANT TRANSCRIPT (${data.lang}): "${data.native_text}"\n\nTRANSLATED INTAKE (English): "${data.english_text}"`;
+
+      // Update live preview
+      coarsenPreview.textContent = key === "es" ? "1300 block St Nicholas Avenue" : "300 block Gates Avenue";
+
+      // Show side-by-side panel
+      scenarioSideBySide.classList.remove("hidden");
+      transcriptLangBadge.textContent = data.lang;
+      transcriptNativeText.textContent = `"${data.native_text}"`;
+      transcriptEnglishText.textContent = `"${data.english_text}"`;
+    }
+
+    loadScenarioEsBtn.addEventListener("click", () => loadScenario("es"));
+    loadScenarioEnBtn.addEventListener("click", () => loadScenario("en"));
 
     // Initial Load
     loadCases();

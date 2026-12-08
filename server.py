@@ -29,6 +29,33 @@ from agent.pipeline import generate_case_brief
 # Seeded Cases matching Team 107 Washington Heights & NYC Metro scenarios
 CASES = [
     {
+        "case_id": "case-nyc-107-000",
+        "case_number": "INT-2026-10700",
+        "status": "ready_for_triage",
+        "priority": "CRITICAL",
+        "priority_rationale": "Multilingual Spanish phone intake; eviction court hearing in 6 days (< 7 days threshold). 3 weeks without hot water, cold radiators, and locked boiler room.",
+        "tenant_name": "Maria Santos",
+        "tenant_phone": "(212) 555-0891",
+        "street_address": "1340 St Nicholas Ave",
+        "unit_number": "Apt 4C",
+        "block_address": "1300 block St Nicholas Avenue",
+        "borough": "Manhattan",
+        "census_tract": "36061026100",
+        "court_date": "2026-12-14",
+        "court_docket": "LT-304812-26/NY",
+        "household_size": 3,
+        "household_income": 26400,
+        "monthly_rent": 1150,
+        "rent_arrears": 2300,
+        "allegations": ["NO_HOT_WATER", "NO_HEAT", "BOILER_LOCKED", "NONPAYMENT_EVICTION"],
+        "intake_narrative": "TENANT TRANSCRIPT (Spanish): 'Hola buenas tardes, llamo porque tengo una audiencia de desalojo este lunes por falta de pago y no sé qué hacer. El problema es que en el edificio no tenemos agua caliente desde hace casi tres semanas y los radiadores están completamente fríos. Hablé varias veces con el dueño pero no repara nada y la puerta de la caldera en el sótano siempre está con llave. Vivimos mi esposo, mi hija y yo, y entre los dos ganamos como dos mil doscientos dólares al mes limpiando oficinas.'\n\nTRANSLATED INTAKE (English): 'Hello good afternoon, I am calling because I have an eviction hearing this Monday for nonpayment and I do not know what to do. The problem is that in the building we have not had hot water for almost three weeks and the radiators are completely cold. I spoke several times with the landlord but he will not fix anything and the boiler room door in the cellar is always locked. My husband, my daughter, and I live here, and between the two of us we make about $2,200 a month ($26,400/yr) cleaning offices. We cannot pay if we are freezing.'",
+        "created_at": "2026-12-08T09:00:00Z",
+        "assigned_paralegal": "Elena Rostova",
+        "has_agent_run": False,
+        "agent_brief": None,
+        "chat_history": []
+    },
+    {
         "case_id": "case-nyc-107-001",
         "case_number": "INT-2026-10701",
         "status": "ready_for_triage",
@@ -169,6 +196,15 @@ class NavigatorRequestHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/cases":
             self._send_json({"cases": CASES, "total": len(CASES)})
+            return
+
+        if path == "/api/scenarios":
+            scenarios_file = os.path.join(repo_root, "ui_data_package", "multilingual_intake_scenarios.json")
+            if os.path.exists(scenarios_file):
+                with open(scenarios_file, "r", encoding="utf-8") as f:
+                    self._send_json(json.load(f))
+            else:
+                self._send_json([])
             return
 
         if path.startswith("/api/cases/"):

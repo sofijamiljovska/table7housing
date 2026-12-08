@@ -1,0 +1,50 @@
+[
+  {
+    "total_renters": "437111", 
+    "tract_count": "168", 
+    "tract_group": "Citywide Overall (168 tracts)", 
+    "weighted_asian_share_pct": "12.35", 
+    "weighted_black_share_pct": "21.17", 
+    "weighted_filing_rate_per_100_renters": "8.65", 
+    "weighted_hispanic_share_pct": "36.31", 
+    "weighted_no_vehicle_pct": "72.88", 
+    "weighted_severe_rent_burden_pct": "25.25", 
+    "weighted_white_share_pct": "27.16"
+  }, 
+  {
+    "total_renters": "262020", 
+    "tract_count": "98", 
+    "tract_group": "Remaining City Baseline", 
+    "weighted_asian_share_pct": "13.48", 
+    "weighted_black_share_pct": "18.71", 
+    "weighted_filing_rate_per_100_renters": "6.53", 
+    "weighted_hispanic_share_pct": "26.23", 
+    "weighted_no_vehicle_pct": "72.78", 
+    "weighted_severe_rent_burden_pct": "20.35", 
+    "weighted_white_share_pct": "38.04"
+  }, 
+  {
+    "total_renters": "101409", 
+    "tract_count": "38", 
+    "tract_group": "Tract with Open 311 Complaints", 
+    "weighted_asian_share_pct": "4.55", 
+    "weighted_black_share_pct": "27.42", 
+    "weighted_filing_rate_per_100_renters": "11.14", 
+    "weighted_hispanic_share_pct": "55.61", 
+    "weighted_no_vehicle_pct": "72.99", 
+    "weighted_severe_rent_burden_pct": "28.71", 
+    "weighted_white_share_pct": "10.06"
+  }, 
+  {
+    "total_renters": "73682", 
+    "tract_count": "32", 
+    "tract_group": "Silent Distress Tract (High Need, Low 311)", 
+    "weighted_asian_share_pct": "19.06", 
+    "weighted_black_share_pct": "21.33", 
+    "weighted_filing_rate_per_100_renters": "12.73", 
+    "weighted_hispanic_share_pct": "45.58", 
+    "weighted_no_vehicle_pct": "73.07", 
+    "weighted_severe_rent_burden_pct": "37.92", 
+    "weighted_white_share_pct": "11.98"
+  }
+]
