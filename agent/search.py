@@ -8,6 +8,13 @@ from google.cloud import bigquery
 
 DATASET = os.getenv("A4I_DATASET", "a4i_housing")
 
+# Fixed in code so the model does not invent intake steps. Shared with tools.py.
+EVIDENCE_CHECKLIST = [
+    "Date- and time-stamped photos or video of the condition (e.g., thermometer reading, leak, mold)",
+    "Copies or screenshots of written repair requests sent to the landlord or super",
+    "Lease, rent receipts, or court papers showing the tenant's unit and hearing date",
+]
+
 # top_k => -1 ranks every row, so eligibility filtering can never starve the results.
 _SEARCH_SQL = f"""
 SELECT
@@ -75,21 +82,17 @@ def classify(rows: list[dict], block_address: str, limit: int) -> dict:
     if not matches:
         fallback = {
             "under_reporting_warning": (
-                "ZERO OPEN CITY RECORDS ON BLOCK: In high-burden areas (e.g. Baton Rouge where 94% of "
-                "complaints are closed) or uninspected blocks, 311 under-reporting is common due to "
-                "tenant fear of retaliation or municipal backlogs. Absence of 311 records does NOT disprove defects."
+                "No open record on this block in the data snapshot. That does not show the "
+                "condition is absent: it may not have been reported or inspected."
             ),
             "affirmative_inspection_draft": (
-                f"Draft formal municipal inspection request for {block_address}: Request immediate city inspector "
-                "dispatch for emergency habitability conditions under municipal housing code."
+                f"Residential tenant on {block_address} reporting: <condition>. "
+                "Requesting an HPD housing inspection for the apartment."
             ),
-            "tenant_evidence_checklist": [
-                "Dated timestamped photographs and video walkthrough with visible timestamp or news anchor",
-                "Daily room temperature log recorded 3x daily in primary living area",
-                "Copies of all written notices/texts sent to landlord or property manager",
-                "Receipts for emergency space heaters, portable hot water, or independent repair estimates",
-            ],
-            "relief_routing": "Route immediately to relief programs where requires_open_habitability_case = False while inspection is pending.",
+            "tenant_evidence_checklist": EVIDENCE_CHECKLIST,
+            "relief_routing": (
+                "Screen relief programs that do not require an open habitability case."
+            ),
         }
     return {
         "status": "ok" if matches else "no_open_records_on_block",

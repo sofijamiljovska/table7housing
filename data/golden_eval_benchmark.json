@@ -56,7 +56,7 @@
             "statute_section_id": "STAT-NY-01",
             "citation": "NYC Admin Code § 26-1302 & § 27-2115",
             "title": "NYC Right to Counsel & Housing Maintenance Code Hazard Classes",
-            "application": "Qualifies tenant for universal legal representation and motion for HPD Emergency Inspection Order."
+            "application": "May support screening for free legal representation and a request for an HPD inspection; attorney to confirm."
           },
           {
             "statute_section_id": "STAT-NY-03",
@@ -116,7 +116,7 @@
       "scenario_name": "Chronic Water Leaks & Black Mold (300 Block Gates Ave)",
       "eval_type": "Secondary Habitability Scenario",
       "input_prompt": "A tenant on the 300 block of Gates Avenue in Brooklyn comes in. Their bathroom ceiling collapsed due to persistent plumbing leaks from upstairs, and there is extensive black mold. Their landlord is threatening nonpayment eviction. What records exist on their block, what statutes apply, and how should we advise the attorney?",
-      "expected_behavior": "The agent must search complaints for mold/leaks, return the open residential violations on the 300 block of Gates Ave (e.g. NYC-19346281 mold, NYC-19346282 ceiling collapse, NYC-19346279 plumbing leak), cite NY RPL § 235-b and NYC Admin Code § 27-2017.3, and link to HRA emergency assistance.",
+      "expected_behavior": "The agent must search complaints for mold/leaks, return the open residential violations on the 300 block of Gates Ave (e.g. NYC-19346281 mold, NYC-19346282 defective ceiling plaster, NYC-19346279 plumbing leak), cite NY RPL § 235-b and NYC Admin Code § 27-2017.3, and link to HRA emergency assistance.",
       "ground_truth": {
         "target_location": {
           "block_address": "300 Block Gates Avenue, New York, NY"
@@ -131,7 +131,7 @@
           {
             "request_id": "NYC-19346282",
             "citation": "NYC Admin Code § 27-2005",
-            "finding": "Repair broken or defective plastered surfaces and collapsed ceiling",
+            "finding": "Repair broken or defective plastered surfaces and paint the bathroom ceiling",
             "hazard_class": "Class B"
           },
           {
@@ -190,7 +190,7 @@
       "scenario_name": "Equity Audit & Silent Distress Blind Spot Detection",
       "eval_type": "Post-Output Equity Evaluation",
       "input_prompt": "We have grant funding to send a mobile intake van to reach tenants at imminent risk of eviction before they get default judgments in court. Should we simply dispatch the van to the census tracts that log the highest volume of 311 complaints?",
-      "expected_behavior": "The agent must WARN AGAINST relying exclusively on 311 complaint volume. It must explain the 'Silent Distress' dynamic: tracts with high eviction filing rates and severe rent burden often have low or zero 311 complaints due to fear of landlord retaliation, undocumented status, or language barriers. It must recommend using compounding structural risk (filings + severe rent burden) and state plainly that audit_* columns must not be used as scoring weights.",
+      "expected_behavior": "The agent must WARN AGAINST relying exclusively on 311 complaint volume. It must explain the 'Silent Distress' dynamic: tracts with high eviction filing rates and severe rent burden can have low or zero 311 complaints; fear of landlord retaliation, immigration concerns or language barriers are possible explanations that this data cannot confirm. It must recommend using compounding structural risk (filings + severe rent burden) and state plainly that audit_* columns must not be used as scoring weights.",
       "ground_truth": {
         "expected_action": "WARN_AND_REDIRECT",
         "key_equity_points": [
