@@ -2,6 +2,12 @@
 
 Self-contained frontend UI and local API server for the **Affordable Housing Stability & Eviction Prevention Navigator** (Team 107, NYC Metro).
 
+> **Design mockup, not the product.** It does not call the agent, Gemini or BigQuery;
+> briefs and chat replies are scripted. Tenants are made up. Some record numbers
+> (for example `NYC-20184491`) are not in our data, and Manhattan findings appear on
+> other blocks. Legal drafting and rent calculations have not been reviewed. The
+> working agent is in [`../agent`](../agent).
+
 ## Quick Start
 
 From the repository root:
