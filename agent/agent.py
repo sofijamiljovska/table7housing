@@ -11,18 +11,27 @@ from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
 from .search import DATASET, search_complaints
-from .tools import check_relief_programs, get_neighborhood_context, get_statutes
-
-_credentials, _project = google.auth.default(
-    scopes=["https://www.googleapis.com/auth/bigquery"]
+from .tools import (
+    check_relief_programs,
+    draft_311_inspection_request,
+    get_neighborhood_context,
+    get_statutes,
 )
-PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", _project)
+
+try:
+    _credentials, _project = google.auth.default(
+        scopes=["https://www.googleapis.com/auth/bigquery"]
+    )
+except Exception:
+    _credentials, _project = None, None
+PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", _project or "a4i-housing-demo")
 
 
 def _auth_headers(_context=None) -> dict:
-    if not _credentials.valid:
+    if _credentials is not None and not _credentials.valid:
         _credentials.refresh(google.auth.transport.requests.Request())
-    return {"Authorization": f"Bearer {_credentials.token}", "x-goog-user-project": PROJECT}
+    token = _credentials.token if _credentials else ""
+    return {"Authorization": f"Bearer {token}", "x-goog-user-project": PROJECT}
 
 
 # Google-managed BigQuery MCP server, limited to metadata. SQL tools are left out on
@@ -42,6 +51,8 @@ tenant. You do not give legal advice and you do not decide eligibility.
 
 Tools
 - search_complaints: city housing records on the tenant's block.
+- draft_311_inspection_request: formats an official municipal 311 code complaint packet,
+  evidence checklist, and zero-record relief routing for new or unreported hazards.
 - get_statutes: housing law summaries.
 - check_relief_programs: needs household size, yearly income, hearing date, and
   whether the search found matches.
@@ -73,10 +84,11 @@ How to work
   prioritize emergency cash assistance (One-Shot Deal) and procedural stays of eviction (Order to Show Cause).
   If 20-30 days away, prioritize substantive habitability defenses (Warranty of Habitability abatement calculation)
   and ongoing rental subsidies.
-- 311 under-reporting fallback: If search_complaints returns no open records on the block, explain that
-  municipal under-reporting or high closure rates (like Baton Rouge with 94% closed complaints) do not
-  disprove habitability defects. Present the fallback pathway: affirmative municipal inspection draft,
-  tenant evidence collection checklist, and relief programs where requires_open_habitability_case = False.
+- 311 under-reporting & new hazard intake: If search_complaints returns no open records
+  on the block, or if the user asks to document an active hazard not yet on file, invoke
+  draft_311_inspection_request. Present the official municipal violation class, the 311
+  dispatch script, the tenant evidence checklist, and emergency relief programs where
+  requires_open_habitability_case = False.
 - Eviction filing figures are modeled estimates. Always label them that way.
 - Trustworthiness Boundaries & Proof Gaps:
   - Unit Attribution: 100-block records establish block conditions, not the specific apartment unit; flag lease verification and rent receipts as required.
@@ -127,6 +139,6 @@ root_agent = Agent(
     description="Helps legal-aid intake staff assemble a Tenant Stabilization Brief.",
     instruction=_instruction,
     planner=planner,
-    tools=[search_complaints, get_statutes, check_relief_programs,
-           get_neighborhood_context, bigquery_metadata],
+    tools=[search_complaints, draft_311_inspection_request, get_statutes,
+           check_relief_programs, get_neighborhood_context, bigquery_metadata],
 )

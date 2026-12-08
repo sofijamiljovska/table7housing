@@ -225,3 +225,131 @@ def get_neighborhood_context(block_address: str) -> dict:
         "provenance": "Rent burden: US Census ACS (real). Eviction filings: modeled. "
                       "'City' means the tracts in this dataset.",
     }
+
+
+def draft_311_inspection_request(
+    block_address: str,
+    hazard_category: str,
+    narrative_details: str,
+    affected_rooms: str = "entire apartment",
+    indoor_temp_f: int | None = None,
+    landlord_notified_date: str | None = None,
+) -> dict:
+    """Structure a new habitability complaint into an official municipal 311 inspection request.
+
+    Use when a tenant reports an active defect that has not yet been reported to 311,
+    or when search_complaints returns no open records on the tenant's block.
+
+    Args:
+        block_address: 100-block and street, e.g. "1300 block St Nicholas Avenue".
+        hazard_category: Primary hazard: "heat", "hot_water", "mold", "lead_paint",
+            "electrical", "plumbing_leak", or "structural".
+        narrative_details: Plain-English factual description of the issue.
+        affected_rooms: Specific rooms impacted, e.g. "living room and bedroom".
+        indoor_temp_f: Indoor ambient thermometer reading in degrees Fahrenheit if heat-related.
+        landlord_notified_date: Date or timeframe landlord/super was notified in writing.
+
+    Returns:
+        status "ok", municipal violation classification, statutory legal mandate,
+        official 311 submission text, tenant evidence gathering checklist, and
+        zero-record relief routing advice.
+    """
+    cat = hazard_category.strip().lower().replace(" ", "_")
+
+    if cat in ("heat", "heating", "no_heat"):
+        violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2029)"
+        statutory_mandate = (
+            "During heat season (October 1 - May 31), building owners must maintain indoor "
+            "temperatures of at least 68°F between 6:00 AM and 10:00 PM if outdoor temperatures "
+            "fall below 55°F, and at least 62°F inside between 10:00 PM and 6:00 AM regardless of outdoor temperature."
+        )
+        is_emergency = indoor_temp_f is not None and indoor_temp_f < 68
+    elif cat in ("hot_water", "no_hot_water"):
+        violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2031)"
+        statutory_mandate = (
+            "Building owners must provide hot water 365 days per year at a constant minimum temperature "
+            "of 120°F at all taps."
+        )
+        is_emergency = True
+    elif cat in ("lead", "lead_paint"):
+        violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2056.3 / Local Law 1)"
+        statutory_mandate = (
+            "Peeling paint in pre-1960 multi-family dwellings where a child under 6 resides is presumed "
+            "to be lead paint and constitutes an immediately hazardous Class C violation requiring prompt abatement."
+        )
+        is_emergency = True
+    elif cat in ("electrical", "fire_hazard", "water_intrusion_electrical"):
+        violation_class = "Class C - Immediately Hazardous (NYC Admin Code § 27-2033)"
+        statutory_mandate = (
+            "Exposed electrical wiring, sparks, or water infiltration into breaker boxes and fixtures "
+            "present imminent life-safety hazards requiring emergency code enforcement dispatch."
+        )
+        is_emergency = True
+    elif cat in ("mold", "dampness"):
+        violation_class = "Class B - Hazardous (NYC Admin Code § 27-2017.4 / Local Law 55)"
+        statutory_mandate = (
+            "Building owners must keep residential buildings free of indoor mold hazards and underlying "
+            "water leaks. Mold conditions covering 10+ square feet trigger mandatory certified remediation."
+        )
+        is_emergency = False
+    elif cat in ("plumbing", "plumbing_leak", "sewage"):
+        violation_class = "Class C - Immediately Hazardous" if "sewage" in narrative_details.lower() else "Class B - Hazardous"
+        statutory_mandate = (
+            "All plumbing fixtures and drainage systems must be maintained in good working condition without "
+            "active leaks or back-ups under NYC Admin Code § 27-2026."
+        )
+        is_emergency = "sewage" in narrative_details.lower()
+    else:
+        violation_class = "Class B - Hazardous (NYC Housing Maintenance Code)"
+        statutory_mandate = (
+            "The owner must keep the premises in good repair and comply with all applicable habitability standards."
+        )
+        is_emergency = False
+
+    submission_lines = [
+        f"MUNICIPAL HOUSING INSPECTOR DISPATCH REQUEST [{violation_class.upper()}]",
+        f"Target Location: {block_address}",
+        f"Hazard Category: {hazard_category.title()} | Affected Area: {affected_rooms}",
+        f"Condition Description: {narrative_details}",
+    ]
+    if indoor_temp_f is not None:
+        submission_lines.append(
+            f"Observed Indoor Temperature: {indoor_temp_f}°F (Legally deficient under NYC Heat Mandate)"
+        )
+    if landlord_notified_date:
+        submission_lines.append(
+            f"Prior Notice to Landlord: Yes (Notified on or around {landlord_notified_date})"
+        )
+    else:
+        submission_lines.append("Prior Notice to Landlord: Tenant reported to landlord/super; condition uncorrected.")
+    submission_lines.append(
+        "Request: Immediate physical inspection by Department of Housing Preservation & Development (HPD)."
+    )
+
+    checklist = [
+        "Photographic & Video Evidence: Take timestamped, wide-angle and close-up photos/videos of the defective condition.",
+        "Written Notice Archive: Preserve copies, screenshots, or delivery receipts of all text messages, emails, or certified letters sent to landlord/super.",
+        "Out-of-Pocket Receipts: Retain receipts for any mitigation expenses (space heaters, bottled water, repair supplies).",
+    ]
+    if "heat" in cat or "hot_water" in cat:
+        checklist.insert(
+            0,
+            "Daily Room Temperature Log: Record indoor temperature 3 times daily (morning ~7am, midday ~2pm, evening ~9pm) with a photo of the thermometer alongside a visible date/clock.",
+        )
+
+    return {
+        "status": "ok",
+        "block_address": block_address,
+        "hazard_category": hazard_category,
+        "violation_classification": violation_class,
+        "is_emergency_priority": is_emergency,
+        "statutory_mandate": statutory_mandate,
+        "official_311_submission_script": "\n".join(submission_lines),
+        "tenant_evidence_checklist": checklist,
+        "zero_record_relief_guidance": (
+            "While municipal inspection is pending, immediately screen tenant for emergency programs that "
+            "do NOT require an open city habitability record (requires_open_habitability_case = False), "
+            "such as HRA One-Shot Deal or HEAP Emergency Cash Assistance."
+        ),
+    }
+

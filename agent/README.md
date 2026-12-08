@@ -15,6 +15,7 @@ not decide eligibility.
 | `search_complaints` (ours) | `AI.EMBED` + `VECTOR_SEARCH` over city housing violation records | Only residential, still-open records count as evidence; excluded records carry a reason |
 | `get_statutes` (ours) | Returns the New York statute summaries | Attaches a caution to the SSL 143-b / MDL 302-a summary |
 | `check_relief_programs` (ours) | Screens the four programs | Income vs. 200% of the poverty guideline; days to hearing; never "eligible", only "possible" |
+| `draft_311_inspection_request` (ours) | Structures unreported or zero-record hazards into formal 311 packets | Classifies violation severity (Class C emergency vs Class B), quotes statutory mandate, outputs dispatch script, evidence checklist, and zero-record relief routing |
 | `get_neighborhood_context` (ours) | Rent burden and eviction pressure for the tract | Aggregates the four filing quarters before joining |
 | BigQuery MCP server (Google-managed) | `list_table_ids`, `get_table_info` | SQL tools are left out so the agent cannot skip the filters or read `audit_*` columns |
 
@@ -29,6 +30,7 @@ At `LOW` we saw no thought summaries; set `AGENT_THINKING_LEVEL=HIGH` to see the
 | [`search.py`](search.py) | `search_complaints` tool: `AI.EMBED` + `VECTOR_SEARCH` execution, address normalization, and domain-based decoy isolation |
 | [`tools.py`](tools.py) | Custom tools: `get_statutes`, `check_relief_programs` (FPL poverty guideline screening), and `get_neighborhood_context` (4x join-safe) |
 | [`test_agent.py`](test_agent.py) | Automated 3-turn integration test exercising the full intake scenario against live BigQuery / Vertex AI |
+| [`test_311_drafter.py`](test_311_drafter.py) | Unit tests verifying statutory classification, Class C emergency flags, and checklist generation for new 311 intake |
 | [`test_search.py`](test_search.py) | Unit test suite verifying vector search distance ranking and clean exclusion of planted `DECOY-*` test cases |
 | [`requirements.txt`](requirements.txt) | Python dependencies (`google-adk`, `google-genai`, `google-cloud-bigquery`, `pydantic`) |
 
